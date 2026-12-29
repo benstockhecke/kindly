@@ -1,0 +1,44 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n admin_ui %}
+{% block page_actions %}{% if perms.accounts.invite_user %}<a class="button" href="{% url 'administration:invite' %}">{% translate "Invite someone" %}</a>{% endif %}{% endblock %}
+{% block intro %}<p class="page-intro">{% blocktranslate %}What running {{ brand }} needs: who, what kind of account, whether it can sign in, how it came and when it was last used. Nothing about health, modules or data sources.{% endblocktranslate %}</p>{% endblock %}
+{% block filters %}
+  {% include "administration/_page/tabs.html" %}
+  <form method="get" class="filter-form" role="search">
+    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    <label>{% translate "Search" %} <input type="search" name="q" value="{{ query }}" placeholder="{% translate 'Email address or name' %}"></label>
+    <label>{% translate "Kind" %} <select name="kind"><option value="">{% translate "all" %}</option>{% for key, label in kinds %}<option value="{{ key }}"{% if kind == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>{% translate "Came by" %} <select name="link"><option value="">{% translate "all" %}</option><option value="personal"{% if link == "personal" %} selected{% endif %}>{% translate "personal invitation" %}</option>{% for l in links %}<option value="{{ l.pk }}"{% if link == l.pk|stringformat:"s" %} selected{% endif %}>{% blocktranslate with name=l.label %}link “{{ name }}”{% endblocktranslate %}</option>{% endfor %}</select></label>
+    <label>{% translate "Sort by" %} <select name="order"><option value="email"{% if order == "email" %} selected{% endif %}>{% translate "email address" %}</option><option value="joined"{% if order == "joined" %} selected{% endif %}>{% translate "newest first" %}</option><option value="login"{% if order == "login" %} selected{% endif %}>{% translate "last sign-in" %}</option></select></label>
+    <button type="submit" class="button-secondary">{% translate "Filter" %}</button>
+    {% if filtered %}<a href="?{% if status %}status={{ status }}{% endif %}">{% translate "Reset" %}</a>{% endif %}
+  </form>
+{% endblock %}
+{% block list %}
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{{ admin_nav.here.label }}">
+  <table class="user-table">
+    <thead><tr>
+      <th scope="col">{% translate "Email address" %}</th><th scope="col">{% translate "Kind" %}</th>
+      <th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Second factor" %}</th>
+      <th scope="col">{% translate "Came by" %}</th><th scope="col">{% translate "Since" %}</th>
+      <th scope="col">{% translate "Last sign-in" %}</th><th scope="col">{% translate "Reports" %}</th>
+    </tr></thead>
+    <tbody>
+      {% for u in users %}
+        <tr>
+          <td><a href="{% url 'administration:user' u.pk %}">{{ u.mail_to }}</a>{% if u.login_id %} <span class="badge">{% translate "second role" %}</span>{% endif %}{% if u.first_name %}<br><small>{{ u.first_name }}</small>{% endif %}</td>
+          <td>{% if u.is_superuser %}{% translate "Administration" %} ({% translate "owner" %}){% elif u.is_staff %}{% translate "Administration" %}{% for g in u.groups.all %}{% if forloop.first %}: {% endif %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% elif u.account_type == "relative" %}{% translate "Caring relative" %}{% elif u.account_type == "professional" %}{% translate "Professional" %}{% if u.review == "pending" %} <span class="badge {{ "professional:pending"|badge }}">{% translate "to check" %}</span>{% endif %}{% else %}{% translate "Person" %}{% endif %}</td>
+          <td><span class="badge {{ "account:"|add:u.status|badge }}">{{ u.status_label }}</span></td>
+          <td>{% if u.factors %}{% translate "yes" %}{% else %}<span class="badge{% if u.is_staff or u.is_superuser %} badge--warn{% endif %}">{% translate "no" %}</span>{% endif %}</td>
+          <td>{% if u.way.0 == "link" %}<a href="{% url 'administration:invitation' u.way.1.pk %}">{{ u.way.1.label }}</a>{% elif u.way.0 == "personal" %}{% translate "personally" %}<br><small>{{ u.way.1.email|default:"–" }}</small>{% else %}–{% endif %}</td>
+          <td>{{ u.date_joined|date:"SHORT_DATE_FORMAT" }}</td>
+          <td>{{ u.last_login|date:"SHORT_DATETIME_FORMAT"|default:"–" }}</td>
+          <td>{% if u.reports and perms.feedback.view_feedback %}<a href="{% url 'administration:feedback' %}?status=all&amp;user={{ u.pk }}">{{ u.reports }}</a>{% else %}{{ u.reports|default:"–" }}{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8">{% translate "No accounts found." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endblock %}

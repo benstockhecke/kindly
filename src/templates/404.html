@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Page not found" %}{% endblock %}
+{% block content %}
+  {# own error pages with title and language (B17, FA-03) #}
+  <h1>{% translate "This page does not exist" %}</h1>
+  <p>{% translate "Perhaps the topic is switched off, or the address is old." %}</p>
+  <p><a class="button" href="{% url 'home' %}">{% translate "To the start page" %}</a></p>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% load i18n static %}<!DOCTYPE html>
+{# The shell of the app without a network (ADR-0163): no data of a person, no head built by the server. #}
+<html lang="{{ boot.language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% translate "Without a connection" %} · {{ boot.brand }}</title>
+  <link rel="stylesheet" href="{% static 'css/kindly.css' %}">
+  {% for style in app.styles %}<link rel="stylesheet" href="{% static style %}">{% endfor %}
+  <link rel="icon" href="{% static 'brand/favicon.svg' %}" type="image/svg+xml">
+  <meta name="theme-color" content="#3f7d6e">
+</head>
+<body class="offline-shell">
+  <main class="content content--wide" id="main" tabindex="-1">
+    <div id="app" aria-busy="true"><p class="muted">{% translate "Loading …" %}</p></div>
+    <noscript><p class="callout">{% blocktranslate with brand=boot.brand %}This page of {{ brand }} needs JavaScript.{% endblocktranslate %}</p></noscript>
+  </main>
+  {{ boot|json_script:"app-boot" }}
+  <div class="chart-tooltip" data-tooltip hidden></div>
+  {% include "analysis/_chart_i18n.html" %}
+  {% include "includes/_axis_i18n.html" %}
+  <span data-i18n hidden data-no-values="{% translate 'No values in this period' %}"
+        data-days="{% translate 'days' %}" data-average="{% translate 'your average' %}" data-day="{% translate 'Day' %}"
+        data-few="{% translate 'Too few days for a trend line' %}" data-unadjusted="{% translate 'Plain correlation, without adjustment.' %}"
+        data-common-hint="{% translate 'One scale: each value as its distance from its average, in its usual variation.' %}"
+        data-period="{% translate 'Period' %}" data-month="{% translate 'Month' %}" data-week="{% translate 'Week' %}"
+        data-mean="{% translate '7-day average' %}" data-latest="{% translate 'latest' %}" data-lowest="{% translate 'lowest' %}" data-highest="{% translate 'highest' %}"></span>
+  <script src="{% static 'js/chartkit.js' %}"></script><script src="{% static 'js/boardcharts.js' %}"></script><script src="{% static 'js/values.js' %}"></script>
+  <script type="module" src="{% static app.script %}"></script>
+</body>
+</html>

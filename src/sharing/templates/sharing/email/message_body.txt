@@ -1,0 +1,5 @@
+{% load i18n %}{% blocktranslate %}There is a new message for you in {{ brand }}. Sign in to read it:{% endblocktranslate %}
+
+{{ url }}
+
+{% translate "This email says nothing about who wrote or what. You can change how you are notified in your settings under Notifications." %}

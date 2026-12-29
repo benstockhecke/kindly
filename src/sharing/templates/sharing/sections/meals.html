@@ -1,0 +1,4 @@
+{% load i18n %}<section>
+  <h2>{% translate "Meals of the last week" %}</h2>
+  {% for d in shown.meals %}<details><summary>{{ d.day|date:"l, j. F" }}: {{ d.totals.kcal|floatformat:0 }} kcal</summary>{% include "health/_meals.html" with m=d %}</details>{% endfor %}
+</section>

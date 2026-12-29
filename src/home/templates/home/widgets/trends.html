@@ -1,0 +1,7 @@
+{% load i18n %}{% if b.cards %}<ul class="w-list w-trends">
+  {% for c in b.cards %}<li><span><a href="{{ c.explore }}"><strong>{{ c.name }}</strong></a>: {{ c.text }}</span>
+    <svg viewBox="0 0 300 110" preserveAspectRatio="none" class="mini mini--row" role="img" aria-label="{{ c.name }}: {{ c.text }}"><path d="{{ c.path }}" class="mini-line"/><path d="{{ c.line }}" class="mini-steps"/></svg></li>{% endfor %}
+</ul>{% elif b.mine %}<p class="note">{% translate "You watch no trend yet. Choose values on the trends tab." %}</p>
+{% elif b.updating %}<p class="note">{% blocktranslate %}{{ brand }} is looking for trends; reload the page in a minute.{% endblocktranslate %}</p>
+{% else %}<p class="note">{% translate "No striking trend today." %}</p>{% endif %}
+<p class="w-foot"><a href="{% url 'analysis:trends' %}">{% translate "All trends" %}</a></p>

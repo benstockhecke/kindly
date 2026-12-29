@@ -1,0 +1,8 @@
+{% load i18n %}<p class="w-sub">{% translate "Who may see your data" %}</p>
+{% if b.mine %}<ul class="w-list">{% for s in b.mine %}<li><strong>{{ s.label }}</strong> · {{ s.domains }}<br>
+  <span class="note">{% if s.last %}{% blocktranslate with when=s.last|timesince %}last looked {{ when }} ago{% endblocktranslate %}{% else %}{% translate "has not looked yet" %}{% endif %}{% if s.until %} · {% blocktranslate with day=s.until|date:"SHORT_DATE_FORMAT" %}until {{ day }}{% endblocktranslate %}{% endif %}</span></li>{% endfor %}</ul>
+{% else %}<p class="note">{% translate "Nobody: you share nothing." %}</p>{% endif %}
+{% if b.to_me %}<p class="w-sub">{% translate "Shared with you" %}</p>
+<ul class="w-list">{% for s in b.to_me %}<li><a href="{{ s.href }}">{{ s.email }}</a></li>{% endfor %}</ul>{% endif %}
+<p class="note">{% blocktranslate %}We sell no data. {{ brand }} is financed by private donations.{% endblocktranslate %}</p>
+<p class="w-foot"><a href="{% url 'sharing:index' %}">{% translate "Manage shares" %}</a></p>

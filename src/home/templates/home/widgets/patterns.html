@@ -1,0 +1,5 @@
+{% load i18n %}{% if b.cards %}<p class="note">{% translate "Described, not explained." %}</p><ul class="w-list">
+  {% for p in b.cards %}<li><a href="{{ p.explore }}"><strong>{{ p.name }}</strong></a>: {{ p.text }}{% if p.also %} <span class="muted small">{% blocktranslate with names=p.also|join:", " %}{{ names }} the same (they move in step).{% endblocktranslate %}</span>{% endif %}</li>{% endfor %}
+</ul>{% elif b.updating %}<p class="note">{% blocktranslate %}{{ brand }} is looking for patterns; reload the page in a minute.{% endblocktranslate %}</p>
+{% else %}<p class="note">{% translate "No striking pattern found." %}</p>{% endif %}
+<p class="w-foot"><a href="{% url 'analysis:explore' %}">{% translate "All patterns" %}</a></p>

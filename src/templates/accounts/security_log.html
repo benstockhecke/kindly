@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "My security log" %}{% endblock %}
+{% block main_class %}content--settings{% endblock %}
+
+{% block content %}
+  <h1>{% translate "My security log" %}</h1>
+  <p>{% blocktranslate %}Sign-ins and changes to your account. Network addresses are shortened, so they show roughly where a sign-in came from. Do you see something you did not do? Change your password and sign out your other sessions.{% endblocktranslate %}</p>
+  {% include "includes/security_events.html" with events=events show_account=False %}
+{% endblock %}

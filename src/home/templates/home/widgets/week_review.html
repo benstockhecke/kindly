@@ -1,0 +1,7 @@
+{% load i18n %}<p class="w-meta">{{ b.first|date:"j. M" }} – {{ b.last|date:"j. M" }} · {% translate "against the week before" %}</p>
+{% if b.watch or b.good %}
+  {% if b.watch %}<p class="w-sub">{% translate "To keep an eye on" %}</p>
+    <ul class="w-list w-review w-review--watch">{% for f in b.watch %}<li>{{ f.text }}</li>{% endfor %}</ul>{% endif %}
+  {% if b.good %}<p class="w-sub">{% translate "What went well" %}</p>
+    <ul class="w-list w-review w-review--good">{% for f in b.good %}<li>{{ f.text }}</li>{% endfor %}</ul>{% endif %}
+{% else %}<p class="note">{% blocktranslate %}For a review {{ brand }} needs at least four days of values in each of the two weeks.{% endblocktranslate %}</p>{% endif %}

@@ -1,0 +1,4 @@
+{% load i18n %}{% if b.talks %}<ul class="w-list">{% for t in b.talks|slice:":8" %}<li><a href="{% url 'care:message_thread' t.share.pk %}"><strong>{{ t.entry.person.name|default:t.share.label }}</strong></a>{% if t.unread %} <span class="badge">{% blocktranslate count n=t.unread %}{{ n }} unread{% plural %}{{ n }} unread{% endblocktranslate %}</span>{% endif %}<br>
+  <span class="note">{{ t.last.created_at|date:"d.m. H:i" }} · {{ t.last_text|truncatechars:80 }}</span></li>{% endfor %}</ul>
+<p class="w-foot"><a href="{% url 'care:messages' %}">{% translate "All messages" %}</a></p>
+{% else %}<p class="note">{% translate "No messages yet." %}</p>{% endif %}

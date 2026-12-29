@@ -1,0 +1,18 @@
+{% load i18n %}{# Reports from the beta (ADR-0074). Opened from "Report a bug" in the head (ADR-0110, ADR-0167 E8). #}
+<dialog class="editor feedback-dialog" id="feedback-dialog" aria-labelledby="feedback-title">
+  <form class="feedback-form" action="{% url 'feedback:submit' %}" method="post">{% csrf_token %}
+    <h2 id="feedback-title">{% translate "What did you notice?" %}</h2>
+    <label for="feedback-text">{% translate "In a few words is enough." %}</label>
+    <textarea id="feedback-text" name="text" rows="4" maxlength="3000" required
+              placeholder="{% translate 'For example: “Saving does not react.” or “I would like to …”' %}"></textarea>
+    <label class="feedback-check"><input type="checkbox" name="with_snapshot" value="yes">
+      {% translate "Send an image of this page along" %}</label>
+    <p class="feedback-hint">{% blocktranslate %}It shows what you see right now, your values too. Only the {{ brand }} team sees it; it is deleted after 90 days. Your choice is remembered.{% endblocktranslate %}</p>
+    <p class="feedback-status" role="status" aria-live="polite"></p>
+    <div class="actions">
+      <button type="submit">{% translate "Send" %}</button>
+      <button type="button" class="button-secondary" data-feedback-close>{% translate "Cancel" %}</button>
+    </div>
+    <span hidden data-sent="{% translate 'Thank you! We will look at it.' %}" data-failed="{% translate 'That did not work. Please try again in a moment.' %}" data-sending="{% translate 'Sending …' %}"></span>
+  </form>
+</dialog>

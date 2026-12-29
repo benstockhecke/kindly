@@ -1,0 +1,4 @@
+/* "My values" in the app: the tiles keep the classes of the site's stylesheet; here is only what the app adds. */
+.values-tip {
+  position: fixed;
+}

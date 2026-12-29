@@ -1,0 +1,70 @@
+{% extends "administration/_page/detail.html" %}
+{% load i18n icons %}
+{% block head_title %}{{ item.name }}{% endblock %}
+{% block heading %}{% if row.kind == "theme" %}{% icon item.icon %} {% endif %}{{ item.name }}{% endblock %}
+{% block subtitle %}<p class="page-subtitle">{{ item.description }}</p>{% endblock %}
+{% block detail %}
+  <dl class="facts">
+    <dt>{% translate "Kind" %}</dt><dd>{% if row.kind == "theme" %}{% translate "Theme" %}{% else %}{% translate "Building block" %}{% endif %}, {% if row.source == "definition" %}{% translate "definition file" %}{% else %}{% translate "code of the release" %}{% endif %} · <code>{{ row.key }}</code></dd>
+    <dt>{% translate "State" %}</dt><dd>{{ row.state_name }}</dd>
+    <dt>{% translate "Released for" %}</dt><dd>{% if row.trial is None %}{% translate "everybody" %}{% else %}{% translate "groups only (trial):" %} {% for g in row.trial %}<a href="{% url 'administration:group' g.pk %}">{{ g.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}{% translate "none – nobody" %}{% endfor %}{% endif %}</dd>
+    <dt>{% translate "Version" %}</dt><dd>{{ row.version }}</dd>
+    <dt>{% translate "Medical purpose" %}</dt><dd>{{ row.medical_name }}{% if item.certificate %} · {{ item.certificate }}{% endif %}</dd>
+    {% if row.kind == "module" %}
+      {% if facts.purpose %}<dt>{% translate "Purpose" %}</dt><dd>{{ facts.purpose }}</dd>{% endif %}
+      <dt>{% translate "Area" %}</dt><dd>{{ facts.area.name|default:"–" }}{% if facts.advanced %} · {% translate "in the detailed view" %}{% endif %}</dd>
+      <dt>{% translate "Needs" %}</dt><dd>{% for m in facts.requires %}<a href="{% url 'administration:block' 'module' m.key %}">{{ m.name }}</a> ({{ m.state }}){% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</dd>
+      <dt>{% translate "Needed by" %}</dt><dd>{% for m in facts.required_by %}<a href="{% url 'administration:block' 'module' m.key %}">{{ m.name }}</a> ({{ m.state }}){% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</dd>
+      <dt>{% translate "In themes" %}</dt><dd>{% for t in row.all_themes %}<a href="{% url 'administration:block' 'theme' t.key %}">{% icon t.icon %} {{ t.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}
+        {% if row.shared == "own" %}<br><span class="muted small">{% translate "only in this theme" %}</span>{% elif row.shared == "shared" %}<br><span class="muted small">{% translate "shared by several themes" %}</span>{% endif %}</dd>
+      {% if item.presets %}<dt>{% translate "A theme may set" %}</dt><dd>{% for p in item.presets %}<code>{{ p }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+      <dt>{% translate "Technical details" %}</dt><dd><details class="tech-details"><summary>{% blocktranslate count n=facts.pages|length %}{{ n }} page, data and sharing area{% plural %}{{ n }} pages, data and sharing area{% endblocktranslate %}</summary>
+        <dl class="facts">
+          <dt>{% translate "Pages" %}</dt><dd>{% for p in facts.pages %}<code>{{ p }}</code>{% if not forloop.last %}, {% endif %}{% empty %}{% translate "none of its own" %}{% endfor %}</dd>
+          <dt>{% translate "Data it shows" %}</dt><dd>{% for d in facts.data %}<code>{{ d }}</code>{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</dd>
+          <dt>{% translate "Area when sharing" %}</dt><dd>{% for a in facts.share_areas %}<code>{{ a }}</code>{% if not forloop.last %}, {% endif %}{% empty %}{% translate "no area of its own" %}{% endfor %}</dd>
+        </dl></details></dd>
+      {% if facts.switch %}<dt>{% translate "Server switch" %}</dt><dd><code>{{ facts.switch }}</code> – {% translate "needs the operator's legal check; set on the server, not here" %}</dd>{% endif %}
+      {% if facts.condition %}<dt>{% translate "Condition" %}</dt><dd>{% translate "a person can switch it on only when a condition holds" %}</dd>{% endif %}
+    {% else %}
+      <dt>{% translate "For whom" %}</dt><dd>{{ facts.for_whom|default:"–" }}</dd>
+      <dt>{% translate "Area of life" %}</dt><dd>{{ facts.group.name|default:"–" }}</dd>
+      <dt>{% translate "Building blocks" %}</dt><dd>{% for m in facts.modules %}<a href="{% url 'administration:block' 'module' m.key %}">{{ m.name }}</a> ({{ m.state }}){% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+      {% if item.presets %}<dt>{% translate "Settings for its blocks" %}</dt><dd>{% for block, name, values in item.presets %}<code>{{ block }}.{{ name }}</code>: {{ values|join:", "|default:"–" }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
+      {% if facts.page %}<dt>{% translate "Topic page" %}</dt><dd><code>{{ facts.page }}</code></dd>{% endif %}
+      {% if facts.switch %}<dt>{% translate "Server switch" %}</dt><dd><code>{{ facts.switch }}</code></dd>{% endif %}
+    {% endif %}
+  </dl>
+
+  <h2 id="audience">{% translate "For everybody or for groups" %}</h2>
+  <p class="small muted">{% translate "Try something new with a few people first: given to groups, only their members see it and can switch it on. For everybody else it is off, as if it were not installed; whoever used it before keeps the data. It can be given to groups before it is installed." %}</p>
+  {% if along %}<p class="small">{% translate "Its own building blocks go along:" %} {{ along|join:", " }}</p>{% endif %}
+  {% if may_audience %}
+    {% if groups %}
+      <form method="post" action="{% url 'administration:block_audience' row.kind row.key %}" class="audience-form">{% csrf_token %}
+        <fieldset><legend>{% translate "Only for these groups" %}</legend>
+          <ul class="plain-list">{% for g in groups %}<li><input type="checkbox" name="groups" value="{{ g.pk }}" id="aud-{{ g.pk }}"{% if g.pk in chosen %} checked{% endif %}> <label for="aud-{{ g.pk }}">{{ g.name }}</label></li>{% endfor %}</ul>
+        </fieldset>
+        <button type="submit" class="button-secondary">{% translate "Give to these groups only" %}</button>
+      </form>
+    {% else %}<p>{% url 'administration:groups' as groups_url %}{% blocktranslate %}There are no groups yet. <a href="{{ groups_url }}">Create a group</a> for the people who try it.{% endblocktranslate %}</p>{% endif %}
+    {% if row.trial is not None %}
+      <form method="post" action="{% url 'administration:block_audience' row.kind row.key %}">{% csrf_token %}<input type="hidden" name="everyone" value="yes">
+        <button type="submit" class="button-secondary">{% translate "Release for everybody" %}</button></form>
+    {% endif %}
+  {% endif %}
+
+  <h2>{% translate "Actions" %}</h2>
+  {% if waiting %}<p>{% blocktranslate with change=waiting.get_action_display %}Waiting for approval: {{ change }}.{% endblocktranslate %}</p>{% endif %}
+  {% for action, label, explained, also in row.actions %}
+    <div class="action-row">
+      <p>{{ explained }}{% if also %}<br><span class="small">{% translate "Along with it:" %} {% for a in also %}{{ a.name }} ({{ a.action }}){% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</p>
+      <form method="post" action="{% url 'administration:block_action' row.kind row.key action %}">{% csrf_token %}
+        {% if action in confirm %}<button type="submit" class="button-consequential">{% icon "triangle-alert" %} {{ label }}</button>{% else %}<button type="submit" class="button-secondary">{{ label }}</button>{% endif %}</form>
+    </div>
+  {% empty %}<p class="muted">{% translate "No change possible now, or not with your rights." %}</p>{% endfor %}
+
+  <h2>{% translate "Change history" %}</h2>
+  {% if history %}<ul>{% for entry in history %}<li>{{ entry.0.action_time|date:"SHORT_DATETIME_FORMAT" }} · {{ entry.0.user.email|default:"–" }} · {{ entry.1 }}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">{% translate "Nothing yet." %}</p>{% endif %}
+{% endblock %}

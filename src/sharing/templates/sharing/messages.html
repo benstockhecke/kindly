@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n icons %}
+{% block head_title %}{% translate "Messages" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "Messages" %}</h1>
+  <p class="lead-muted">{% if side == "person" %}{% translate "Write with the professionals you share with. A conversation is possible while the sharing lasts; you can close it on its page." %}{% else %}{% translate "Write with the people who share with you, while their sharing lasts." %}{% endif %}</p>
+  {% include "sharing/_not_urgent.html" %}
+  {% if talks %}
+    <ul class="plain-list talk-list">{% for t in talks %}
+      <li><a class="talk-row{% if t.unread %} is-unread{% endif %}" href="{% if side == 'person' %}{% url 'sharing:message_thread' t.share.pk %}{% else %}{% url 'care:message_thread' t.share.pk %}{% endif %}">
+        <span class="avatar avatar--person" aria-hidden="true">{{ t.who.initials|default:"?" }}</span>
+        <span class="talk-main">
+          <span class="person-name">{{ t.who.name|default:_("Someone") }}{% if t.unread %} <span class="due-dot" title="{% translate 'unread' %}">{{ t.unread }}</span>{% endif %}</span>
+          <span class="person-meta">{% if t.last %}{{ t.last.created_at|date:"SHORT_DATETIME_FORMAT" }} · {{ t.last_text|truncatechars:90 }}{% else %}{% translate "No messages yet." %}{% endif %}</span>
+          {% if not t.open %}<span class="person-meta">{% if not t.active %}{% translate "sharing ended, read only" %}{% else %}{% translate "messages switched off" %}{% endif %}</span>{% endif %}
+        </span></a></li>{% endfor %}</ul>
+  {% else %}
+    <p>{% if side == "person" %}{% url 'sharing:index' as share_url %}{% blocktranslate %}No conversation yet. Messages are possible with professionals you <a href="{{ share_url }}">share with</a>.{% endblocktranslate %}{% else %}{% translate "Nobody shares with you yet." %}{% endif %}</p>
+  {% endif %}
+{% endblock %}

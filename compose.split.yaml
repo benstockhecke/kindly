@@ -1,0 +1,80 @@
+# Stage 3 of ADR-0008 as a test (DA-17, ADR-0116): the two databases on two
+# PostgreSQL servers. "db" holds only kindly_accounts and sits on a network of
+# its own, which the worker and the assistant are not on: they have no route
+# to it at all. "db-data" holds kindly_data. Used on top of compose.yaml, with
+# its own project name so it leaves the normal stack alone:
+#
+#   docker compose -p kindly-split -f compose.yaml -f compose.split.yaml --profile test run --rm --build test
+#
+# Each connection takes its own host from POSTGRES_ACCOUNTS_HOST / POSTGRES_DATA_HOST
+# (config/settings.py); user and password could differ the same way.
+
+x-data-host: &data-host
+  POSTGRES_DATA_HOST: db-data
+
+services:
+  db:
+    environment:
+      KINDLY_DATABASES: accounts
+    networks: !override [accounts]
+
+  db-data:
+    logging:
+      driver: json-file
+    image: kindly-db:dev
+    environment:
+      POSTGRES_DB: kindly_data
+      POSTGRES_PASSWORD_FILE: /run/kindly-secrets/postgres_password
+      KINDLY_DATABASES: data
+    volumes:
+      - pgdata-data:/var/lib/postgresql
+      - type: volume
+        source: secrets
+        target: /run/kindly-secrets
+        read_only: true
+        volume:
+          subpath: db
+    networks: [backend]
+    depends_on:
+      secrets-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d kindly_data"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    environment: *data-host
+    networks: [backend, accounts]
+    depends_on:
+      db-data:
+        condition: service_healthy
+
+  web:
+    environment: *data-host
+    networks: [backend, frontend, accounts]
+
+  housekeeping:
+    environment: *data-host
+    networks: [backend, accounts]
+
+  worker:
+    environment: *data-host
+
+  assistant:
+    environment: *data-host
+
+  test:
+    environment: *data-host
+    networks: [backend, accounts]
+    depends_on:
+      db-data:
+        condition: service_healthy
+
+networks:
+  accounts:
+    internal: true
+
+volumes:
+  pgdata-data:

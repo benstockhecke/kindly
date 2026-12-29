@@ -1,0 +1,12 @@
+{% load i18n %}{% if not shown.since.notes and not shown.since.scores and shown.since.diary_days is None and not conversation.unread %}
+<p class="since-line muted">{% if since %}{% blocktranslate with date=since|date:"SHORT_DATETIME_FORMAT" %}Nothing new in notes and questionnaires since your last look ({{ date }}).{% endblocktranslate %}{% else %}{% translate "Nothing new in notes and questionnaires." %}{% endif %}{% if conversation.open %} <a href="{% url 'care:message_thread' share.pk %}">{% translate "Write a message" %}</a>{% endif %}</p>
+{% else %}<section class="diary-card since-box">
+  <h2>{% if since %}{% blocktranslate with date=since|date:"SHORT_DATETIME_FORMAT" %}Since your last look ({{ date }}){% endblocktranslate %}{% else %}{% translate "New for you" %}{% endif %}</h2>
+  {% if shown.since.notes %}<h3>{% translate "Notes of the person for you" %}</h3>
+    <ul>{% for n in shown.since.notes %}<li><span class="muted small">{{ n.at|date:"SHORT_DATETIME_FORMAT" }}</span> {{ n.text|linebreaksbr }}</li>{% endfor %}</ul>{% endif %}
+  {% if shown.since.scores %}<h3>{% translate "Questionnaires" %}</h3>
+    <ul>{% for q in shown.since.scores %}<li>{{ q.day|date:"SHORT_DATE_FORMAT" }}: {{ q.name }} <strong>{{ q.value }}</strong></li>{% endfor %}</ul>{% endif %}
+  {% if shown.since.diary_days is not None %}<p>{% blocktranslate with n=shown.since.diary_days %}Days with a diary entry: {{ n }}{% endblocktranslate %}</p>{% endif %}
+  {% if conversation %}<div class="since-talk">{% if conversation.unread %}<p><strong>{% blocktranslate count n=conversation.unread %}{{ n }} unread message{% plural %}{{ n }} unread messages{% endblocktranslate %}</strong>: {{ conversation.last_text|truncatechars:140 }}</p>{% endif %}
+    {% if conversation.open %}<a class="button-secondary button-small" href="{% url 'care:message_thread' share.pk %}">{% if conversation.unread %}{% translate "Answer" %}{% else %}{% translate "Write a message" %}{% endif %}</a>{% endif %}</div>{% endif %}
+</section>{% endif %}

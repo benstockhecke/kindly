@@ -1,0 +1,18 @@
+{% extends "allauth/layouts/base.html" %}
+{% load i18n icons %}
+{% comment %}
+  Sign in, sign up, password reset (allauth's entrance pages): kindly's
+  greeting above, the way to a professional account below (ADR-0033).
+{% endcomment %}
+{% block before_content %}{# the word mark with its line underneath and a quiet picture (design review 2026-12-08, DR-01) #}
+<div class="entrance-brand">
+  <svg class="entrance-picture" viewBox="0 0 120 80" aria-hidden="true" focusable="false"><circle cx="46" cy="44" r="30" class="pic-a"/><circle cx="76" cy="36" r="26" class="pic-b"/><circle cx="64" cy="58" r="14" class="pic-c"/></svg>
+  <p class="entrance-mark">{{ brand }}</p>
+  <p class="entrance-welcome">{% translate "A calm place for your health data. Only for you and the people you choose." %}</p>
+</div>
+{% if invited %}<p class="entrance-invited">{% translate "You have been invited. Create your account here with your own email address; you will then get a mail to confirm it." %}</p>{% endif %}{% endblock %}
+{% block content %}{% endblock %}
+{% block after_content %}
+{% url 'signup_professional' as pro_url %}{% if professional_signup_open and request.resolver_match.url_name != "signup_professional" %}
+  <p class="entrance-foot">{% blocktranslate with url=pro_url %}Do you work in a health profession and want to see what people share with you? <a href="{{ url }}">Sign up as a professional</a>.{% endblocktranslate %}</p>
+{% endif %}{% endblock %}

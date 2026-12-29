@@ -1,0 +1,376 @@
+/* The night's page (ADR-0161): rows on one shared time axis. Colours: the device blue, the watch orange (slots 1
+   and 2 of the dataviz reference palette, checked with its validator on kindly's light and dark surfaces; orange is
+   below 3:1 on white, so the legend and the table carry the assignment too). Tokens (--surface, --border ...) come
+   from the site's stylesheet until the shell moves to the app (ADR-0162, stage 2). */
+.night-chart {
+  --night-device: #257de0;
+  --night-watch: #f47230;
+  --night-grid: #ebe6de;
+  --night-axis: #c9c2b7;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1rem 0.75rem;
+  margin: 0 0 1rem;
+}
+@media (prefers-color-scheme: dark) {
+  .night-chart {
+    --night-device: #338ced;
+    --night-watch: #e76624;
+    --night-grid: #34322e;
+    --night-axis: #4a4741;
+  }
+}
+:root[data-theme="dark"] .night-chart {
+  --night-device: #338ced;
+  --night-watch: #e76624;
+  --night-grid: #34322e;
+  --night-axis: #4a4741;
+}
+:root[data-theme="light"] .night-chart {
+  --night-device: #257de0;
+  --night-watch: #f47230;
+  --night-grid: #ebe6de;
+  --night-axis: #c9c2b7;
+}
+.night-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.night-head h1 {
+  margin: 0;
+}
+.night-step {
+  display: flex;
+  gap: 0.5rem;
+}
+.night-figures {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: 0.75rem;
+}
+.night-figures li {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.8rem;
+  display: grid;
+}
+.night-figure-label {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.night-figure-value {
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.night-figure-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.night-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+.night-chart-head h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+.night-legend {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.night-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.night-key {
+  display: inline-block;
+  width: 1.1rem;
+  height: 0;
+  border-top: 2px solid;
+  border-radius: 2px;
+}
+.night-key--device {
+  border-color: var(--night-device);
+}
+.night-key--watch {
+  border-color: var(--night-watch);
+}
+.night-rows {
+  margin: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr) 3.5rem;
+  row-gap: 0;
+  outline-offset: 4px;
+}
+.night-row {
+  display: contents;
+}
+.night-name {
+  grid-column: 1;
+  align-self: center;
+  font-size: 0.85rem;
+  padding-right: 0.75rem;
+  line-height: 1.2;
+}
+.night-name small {
+  display: block;
+  color: var(--muted);
+}
+.night-plot {
+  grid-column: 2;
+  position: relative;
+  border-left: 1px solid var(--night-axis);
+}
+.night-scale {
+  grid-column: 3;
+  position: relative;
+  font-size: 0.75rem;
+  color: var(--muted);
+  padding-left: 0.4rem;
+  align-self: center;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.night-axis {
+  height: 1.4rem;
+  border-left: 0;
+  display: flex;
+}
+.night-axis span {
+  flex: 1 1 0;
+  position: relative;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.night-axis span {
+  text-indent: -0.6em;
+}
+.night-axis .night-axis-end {
+  flex: 0 0 0;
+  text-indent: -0.6em;
+}
+.night-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.night-vline {
+  stroke: var(--night-grid);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.night-row--span .night-plot {
+  height: 1.75rem;
+}
+.night-bar--device {
+  fill: var(--night-device);
+}
+.night-bar--watch {
+  fill: var(--night-watch);
+}
+.night-group-title {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0.6rem 0 0.1rem;
+}
+.night-row--event .night-plot {
+  height: 1.35rem;
+}
+.night-tick {
+  stroke: var(--night-device);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.night-row--line .night-plot {
+  height: 4.5rem;
+  margin: 0.35rem 0;
+}
+.night-row--line .night-name,
+.night-row--line .night-scale {
+  margin: 0.35rem 0;
+}
+.night-hline {
+  stroke: var(--night-grid);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.night-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.night-line--device {
+  stroke: var(--night-device);
+}
+.night-line--watch {
+  stroke: var(--night-watch);
+}
+.night-row--line .night-scale {
+  align-self: start;
+}
+.night-ticks {
+  width: 3rem;
+  height: 4.5rem;
+  overflow: visible;
+}
+.night-ticks text {
+  font-size: 11px;
+  fill: var(--muted);
+  dominant-baseline: middle;
+  font-variant-numeric: tabular-nums;
+}
+.night-cross {
+  position: absolute;
+  top: 1.4rem;
+  bottom: 0;
+  width: 1px;
+  background: var(--text);
+  pointer-events: none;
+}
+.night-tip {
+  position: absolute;
+  top: 1.6rem;
+  z-index: 5;
+  min-width: 11rem;
+  max-width: 16rem;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.15);
+  pointer-events: none;
+}
+.night-tip p {
+  margin: 0 0 0.25rem;
+}
+.night-tip dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.1rem 0.6rem;
+  margin: 0;
+}
+.night-tip dt {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+}
+.night-tip dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.night-table {
+  margin: 0 0 1.5rem;
+}
+@media (max-width: 40rem) {
+  .night-rows {
+    grid-template-columns: minmax(0, 1fr) 2.6rem;
+  }
+  .night-name {
+    grid-column: 1 / -1;
+    padding: 0.4rem 0 0.15rem;
+  }
+  .night-plot {
+    grid-column: 1;
+  }
+  .night-scale {
+    grid-column: 2;
+  }
+  .night-row--axis .night-name {
+    display: none;
+  }
+  .night-row--line .night-name {
+    margin: 0.4rem 0 0;
+  }
+  .night-axis span:nth-child(even) {
+    display: none;
+  }
+  .night-row--span .night-scale {
+    font-size: 0.7rem;
+  }
+}
+.night-tip dl > div {
+  display: contents;
+}
+.night-stale {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+.night-cross {
+  margin-left: -0.5px;
+}
+
+/* The list of nights (DR-08): a time bar from 18:00 to 12:00 per night and source. */
+.nights-table {
+  width: 100%;
+  font-size: 0.92rem;
+}
+.nights-table tbody + tbody {
+  border-top: 1px solid var(--border);
+}
+.nights-table th[scope="rowgroup"] {
+  white-space: nowrap;
+  font-weight: 600;
+  vertical-align: top;
+}
+.nights-bar {
+  min-width: 10rem;
+  width: 34%;
+}
+.nights-bar svg {
+  display: block;
+  width: 100%;
+  height: 0.75rem;
+}
+.nights-bar rect {
+  fill: var(--series);
+}
+.nights-bar .nights-midnight {
+  stroke: var(--border);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.nights-times {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.nights-scale {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.nights-values {
+  font-size: 0.85rem;
+}
+.nights-fix td {
+  padding-top: 0;
+}

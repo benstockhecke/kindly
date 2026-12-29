@@ -1,0 +1,14 @@
+{% load i18n mail %}{% autoescape off %}{% blocktranslate %}Hello,
+
+{{ sharer }} uses {{ brand }}, a calm place for their own health data, and would like to share part of it with you ({{ relation }}).
+
+To see it, please create your account by choosing a password with this link:{% endblocktranslate %}
+
+{{ invitation_url }}
+
+{% if professional %}{% blocktranslate %}Your account is a professional account: you see only what people share with you, in a view made for your work. After signing in you can add your profession and practice in your profile.{% endblocktranslate %}
+
+{% endif %}{% blocktranslate %}The link can be used once and expires after a day. If you do not know {{ sharer }} or did not expect this, you can ignore it.{% endblocktranslate %}
+
+{% mail_footer %}
+{% endautoescape %}

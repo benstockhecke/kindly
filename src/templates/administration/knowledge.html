@@ -1,0 +1,33 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n %}
+{% block intro %}
+  <p class="page-intro">{% blocktranslate count n=count %}{{ n }} statement the assistant may use.{% plural %}{{ n }} statements the assistant may use.{% endblocktranslate %}
+    {% translate "Each one was found by the researcher and checked against the official record of its study (PubMed, Crossref) or guideline (NICE). It is used once its publication came up again in a second, separate research, or once you approve it. Nothing here is about a person. Take out what is wrong or misleading; it is then not added again." %}</p>
+{% endblock %}
+{% block filters %}
+  {% include "administration/_page/tabs.html" %}
+  <form method="get" class="filter-form" role="search">
+    <input type="hidden" name="show" value="{{ show }}">
+    <label>{% translate "Search" %} <input type="search" name="q" value="{{ query }}"></label>
+    <button type="submit" class="button-secondary">{% translate "Search" %}</button>
+  </form>
+{% endblock %}
+{% block list %}
+  {% if items %}
+  <table>
+    <thead><tr><th scope="col">{% translate "Statement" %}</th><th scope="col">{% translate "Publication" %}</th><th scope="col">{% translate "Evidence" %}</th><th scope="col">{% translate "Found" %}</th><th scope="col">{% translate "Used" %}</th><th scope="col">{% translate "Checked" %}</th><th scope="col"></th></tr></thead>
+    <tbody>
+      {% for k in items %}
+        <tr><td>{{ k.claim }}{% if k.topic %}<br><span class="muted small">{{ k.topic }}</span>{% endif %}</td>
+          <td><a href="{{ k.url }}" target="_blank" rel="noopener noreferrer">{{ k.title|truncatechars:120 }}</a><br><span class="muted small">{{ k.journal }}{% if k.year %}, {{ k.year }}{% endif %} · {{ k.source_kind|upper }} {{ k.source_id }}</span></td>
+          <td>{{ k.get_evidence_display }}</td><td class="num">{{ k.sightings }}×{% if k.approved %}<br><span class="badge">{% translate "approved" %}</span>{% endif %}</td><td class="num">{{ k.uses }}</td><td>{{ k.checked_at|date:"SHORT_DATE_FORMAT" }}</td>
+          <td>{% if show != "removed" and perms.assistant.change_knowledge %}
+            {% if show == "waiting" %}<form method="post">{% csrf_token %}<input type="hidden" name="uid" value="{{ k.uid }}"><input type="hidden" name="show" value="{{ show }}"><input type="hidden" name="action" value="approve">
+              <button type="submit" class="button-small">{% translate "Approve" %}</button></form>{% endif %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="uid" value="{{ k.uid }}"><input type="hidden" name="show" value="{{ show }}">
+            <button type="submit" class="link-button danger" data-confirm="{% translate 'Take this statement out?' %}" data-ask>{% translate "Take out" %}</button></form>{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">{% translate "Nothing yet." %}</p>{% endif %}
+{% endblock %}

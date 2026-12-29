@@ -1,0 +1,5 @@
+{% load i18n %}<section>
+  <h2>{% translate "Training week" %}</h2>
+  <dl class="facts">{% for t in shown.training_week %}<dt>{{ t.short }}</dt><dd><strong>{{ t.main }}</strong>{% if t.unit %} {{ t.unit }}{% endif %} <span class="muted small">{{ t.caption }}</span></dd>{% endfor %}</dl>
+  <p class="muted small">{% translate "The last seven days against the four weeks before, as numbers, without a judgement." %}</p>
+</section>

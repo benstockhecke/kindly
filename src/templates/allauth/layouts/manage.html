@@ -1,0 +1,8 @@
+{% extends "allauth/layouts/base.html" %}
+{% comment %}
+  allauth's account pages (email, password, two-factor, sessions) share
+  kindly's settings layout (ADR-0032): the settings menu on the side.
+{% endcomment %}
+{% block main_class %}content--settings{% endblock %}
+
+{% block content %}{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Not possible here" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "That does not work here" %}</h1>
+  <p>{% translate "This address cannot be opened like this. Please go back and use the button on the page." %}</p>
+  <p><a class="button" href="{% url 'home' %}">{% translate "To the start page" %}</a></p>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% load i18n %}{# Paging, 50 a page (ADR-0152, AP4): "x–y of z" and the neighbours; the filters stay in the address. #}
+<nav class="pager" aria-label="{% translate 'Pages' %}">
+  <p class="pager-count">{% blocktranslate with first=page_obj.start_index last=page_obj.end_index total=page_obj.paginator.count %}{{ first }}–{{ last }} of {{ total }}{% endblocktranslate %}</p>
+  {% if page_obj.paginator.num_pages > 1 %}<p class="pager-links">
+    {% if page_obj.has_previous %}<a href="?{{ page_query }}page={{ page_obj.previous_page_number }}" rel="prev">← {% translate "previous" %}</a>{% endif %}
+    <span>{% blocktranslate with n=page_obj.number of=page_obj.paginator.num_pages %}page {{ n }} of {{ of }}{% endblocktranslate %}</span>
+    {% if page_obj.has_next %}<a href="?{{ page_query }}page={{ page_obj.next_page_number }}" rel="next">{% translate "next" %} →</a>{% endif %}
+  </p>{% endif %}
+</nav>

@@ -1,0 +1,57 @@
+# Every push and pull request, and once a week for newly known vulnerabilities. No secrets, only invented data.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: docker compose --profile test build -q
+      - name: Interface (contract, style, tests, build)
+        run: docker build -q --target frontend-check -f docker/web/Dockerfile .
+      - name: Server tests
+        run: docker compose run --rm -T test
+      # GHSA-rr9w-vmjp-9cg9 (Pillow's ImageMath, no fix yet): kindly does not use ImageMath.
+      - name: Known vulnerabilities (Python)
+        if: always()
+        run: docker run --rm -w /app -e UV_NO_CACHE=1 kindly-web:dev uv audit --frozen --preview-features audit-command --ignore-until-fixed GHSA-rr9w-vmjp-9cg9
+      - name: Known vulnerabilities (interface)
+        if: always()
+        run: docker run --rm -v "$PWD/frontend:/w:ro" -w /w node:22.21.1-trixie-slim npm audit --omit=dev --audit-level=high
+
+  scripts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Installation scripts
+        run: docker run --rm -v "$PWD:/mnt:ro" koalaman/shellcheck:v0.12.0 -x -P install -S warning install/*.sh
+      - name: No secrets
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo --config /repo/.gitleaks.toml --redact --no-banner
+      - name: Compose files are valid
+        run: |
+          docker compose config -q
+          KINDLY_VERSION=v0 KINDLY_HOSTS=localhost KINDLY_DEFAULT_SNI=localhost \
+            docker compose -f compose.yaml -f compose.release.yaml config -q

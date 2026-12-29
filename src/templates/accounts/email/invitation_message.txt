@@ -1,0 +1,12 @@
+{% load i18n mail %}{% autoescape off %}{% blocktranslate %}Hello,
+
+an account has been created for you at {{ brand }}.
+
+Please choose your password using this link:{% endblocktranslate %}
+
+{{ invitation_url }}
+
+{% blocktranslate %}The link can be used once and expires after a few days. If you did not expect this invitation, you can ignore this email.{% endblocktranslate %}
+
+{% mail_footer %}
+{% endautoescape %}

@@ -1,0 +1,5 @@
+{% load i18n %}<section>
+  <h2>{% translate "Glucose, last two weeks" %}</h2>
+  {% include "glucose/_report.html" with data=shown.glucose %}
+  <p class="muted small">{% blocktranslate %}The target range is the one the person entered; {{ brand }} sets none of its own.{% endblocktranslate %}</p>
+</section>

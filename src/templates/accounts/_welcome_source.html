@@ -1,0 +1,3 @@
+{% load icons %}<label class="welcome-choice"><input type="checkbox" name="source" value="{{ row.adapter.source }}"{% if row.adapter.source in picked %} checked{% endif %}>
+  <span class="module-logo" aria-hidden="true">{% if row.logo %}<img src="{{ row.logo }}" alt="">{% else %}{% icon row.icon %}{% endif %}</span>
+  <span><strong>{{ row.adapter.label }}</strong>{% if row.adapter.summary %}<br><small>{{ row.adapter.summary }}</small>{% endif %}</span></label>

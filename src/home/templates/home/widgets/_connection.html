@@ -1,0 +1,2 @@
+{% load i18n analysis_text %}{# one connection for the API of the start page (home/api.py): the sentence and its strength, brief: the explanations and the caveat are on the page of the analyses, the widget says the caveat once (request, 2026-12-12 #}{% include "analysis/_sentence.html" with brief=True %}
+{% include "analysis/_strength.html" with level=f.level effect=f.effect uncertain=f.uncertain %}

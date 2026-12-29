@@ -1,0 +1,4 @@
+{% load i18n %}<section>
+  <h2>{% translate "Medications and supplements" %}</h2>
+  {% include "meds/_table.html" with meds=shown.meds %}
+</section>

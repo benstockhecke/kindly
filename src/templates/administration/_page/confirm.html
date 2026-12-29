@@ -1,0 +1,18 @@
+{% extends "administration/_page/form.html" %}
+{% load i18n icons %}{# The own step of an action that works on many (ADR-0152, E5): what happens, whom it concerns, a typed word. #}
+{% block head_title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block form %}
+  <div class="consequence">
+    <p><strong>{% translate "What happens:" %}</strong> {{ what }}</p>
+    <p><strong>{% translate "Whom it concerns:" %}</strong> {{ whom }}</p>
+  </div>
+  <form method="post" action="{{ action }}">{% csrf_token %}
+    {% for name, value in fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    {% for name, label, value in ask %}<p><label for="ask-{{ name }}">{{ label }}</label><input type="text" id="ask-{{ name }}" name="{{ name }}" value="{{ value }}" maxlength="200"></p>{% endfor %}
+    <p><label for="confirm-word">{% blocktranslate %}To confirm, type “{{ word }}”.{% endblocktranslate %}</label>
+      <input type="text" id="confirm-word" name="confirm_word" autocomplete="off" autocapitalize="off" spellcheck="false" required{% if wrong %} aria-invalid="true" aria-describedby="confirm-wrong"{% endif %}>
+      {% if wrong %}<span class="errorlist" id="confirm-wrong">{% translate "That is not the word. Nothing has been changed." %}</span>{% endif %}</p>
+    <div class="form-actions"><button type="submit" class="button-consequential">{% icon "triangle-alert" %} {{ button }}</button> <a href="{{ back }}">{% translate "Cancel" %}</a></div>
+  </form>
+{% endblock %}

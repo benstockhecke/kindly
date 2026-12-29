@@ -1,0 +1,6 @@
+{% load i18n analysis_text %}{% if b.rows %}<ul class="w-list">
+  {% for f in b.rows %}<li>{% include "analysis/_sentence.html" %}
+    {% include "analysis/_strength.html" with level=f.level effect=f.effect uncertain=f.uncertain %}</li>{% endfor %}
+</ul>{% elif b.updating %}<p class="note">{% blocktranslate %}{{ brand }} is looking for connections; reload the page in a minute.{% endblocktranslate %}</p>
+{% else %}<p class="note">{% translate "No connection worth a closer look yet." %}</p>{% endif %}
+<p class="w-foot"><a href="{% url 'analysis:index' %}">{% translate "All connections" %}</a></p>

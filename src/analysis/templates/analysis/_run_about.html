@@ -1,0 +1,7 @@
+{% load i18n %}<ul>
+      {% for label, value in param_rows %}<li>{{ label }}: {{ value }}</li>{% endfor %}
+      <li>{% blocktranslate with who=run.get_requested_by_display version=run.recipe_version %}Made by {{ who }} · recipe version {{ version }}{% endblocktranslate %}</li>
+      {% if run.recipe == "discover" and run.result %}<li>{% blocktranslate with features=run.result.features tested=run.result.tested significant=run.result.significant stable=run.result.stable %}{{ features }} features, {{ tested }} pairs and delays tested. Holding up against chance: {{ significant }}; of these, pointing the same way in both halves of your data: {{ stable }}.{% endblocktranslate %}</li>{% endif %}
+      {% if discovery.twins %}<li>{% translate "Shown as one because they move almost in step on the same day:" %} {% for g in discovery.twins %}{{ g|join:" · " }}{% if not forloop.last %}; {% endif %}{% endfor %}</li>{% endif %}
+      {% if rarely_changing %}<li>{% translate "Not tested because they rarely change (a baseline or an estimate updated now and then):" %} {{ rarely_changing|join:", " }}</li>{% endif %}
+    </ul>

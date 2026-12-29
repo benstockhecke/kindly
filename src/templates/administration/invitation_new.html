@@ -1,0 +1,11 @@
+{% extends "administration/_page/form.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "New invitation link" %}{% endblock %}
+{% block heading %}{% translate "New invitation link" %}{% endblock %}
+{% block form %}
+  <p>{% translate "Whoever opens the link signs up with their own email address, as often as you allow and until it expires. You see the link once after saving; later again with “Show link”." %}</p>
+  <form method="post" class="invite-link-form">{% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions"><button type="submit">{% translate "Create link" %}</button> <a href="{% url 'administration:invitations' %}">{% translate "Cancel" %}</a></div>
+  </form>
+{% endblock %}

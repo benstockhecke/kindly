@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Practice and team" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "Practice and team" %}</h1>
+  <p class="lead-muted">{% translate "Colleagues in a practice can be shared with together: a person who shares with you can include your team in one step. Each colleague gets a share of their own, so the person always sees who." %}</p>
+  {% if not member %}
+    <form method="post" class="plan-add diary-card">{% csrf_token %}<input type="hidden" name="action" value="create">
+      <h2 class="h2-like">{% translate "Set up a practice" %}</h2>
+      <p><label for="p-name">{% translate "Name" %}</label><input type="text" id="p-name" name="name" maxlength="120" required></p>
+      <p><label for="p-address">{% translate "Address" %}</label><input type="text" id="p-address" name="address" maxlength="200"></p>
+      <p><label for="p-phone">{% translate "Phone" %}</label><input type="text" id="p-phone" name="phone" maxlength="40"></p>
+      <button type="submit">{% translate "Set up" %}</button>
+    </form>
+  {% elif not member.accepted %}
+    <section class="diary-card"><p>{% blocktranslate with name=member.practice.name %}You are invited to the practice {{ name }}.{% endblocktranslate %}</p>
+      <form method="post">{% csrf_token %}<button type="submit" name="action" value="accept">{% translate "Accept" %}</button> <button type="submit" name="action" value="decline" class="link-button">{% translate "Decline" %}</button></form></section>
+  {% else %}
+    <section class="diary-card">
+      <h2 class="h2-like">{{ member.practice.name }}</h2>
+      {% if member.practice.address %}<p class="muted">{{ member.practice.address }}{% if member.practice.phone %} · {{ member.practice.phone }}{% endif %}</p>{% endif %}
+      <ul>{% for m in members %}<li>{{ m.user.first_name|default:m.user.email }}{% if m.admin %} <span class="badge">{% translate "manages" %}</span>{% endif %}{% if not m.accepted %} <span class="muted small">({% translate "invited" %})</span>{% endif %}
+        {% if member.admin and m.user != user %}<form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="id" value="{{ m.pk }}"><button type="submit" name="action" value="remove" class="link-button">{% translate "Remove" %}</button></form>{% endif %}</li>{% endfor %}</ul>
+      {% if member.admin %}<form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="invite"><label for="p-email">{% translate "Invite a colleague (email of their professional account)" %}</label> <input type="email" id="p-email" name="email" required> <button type="submit" class="button-small">{% translate "Invite" %}</button></form>{% endif %}
+      <form method="post">{% csrf_token %}<button type="submit" name="action" value="leave" class="link-button">{% translate "Leave the practice" %}</button></form>
+    </section>
+  {% endif %}
+{% endblock %}

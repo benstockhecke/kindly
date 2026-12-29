@@ -1,0 +1,5 @@
+{% load i18n %}{% with e=b.entry %}{% if e and e.focus %}
+  <ul class="w-list">{% for f in e.focus.rows|slice:":6" %}<li><span title="{{ f.name }}">{{ f.short }}</span>: <strong>{{ f.main }}</strong> {{ f.unit }}{% if f.normal and f.normal.state != "within" %} <span class="note">({{ f.normal.words }})</span>{% endif %}</li>{% endfor %}</ul>
+  <p class="w-foot"><a href="{% url 'care:person' e.share.pk %}">{% translate "Open" %}</a></p>
+{% elif e %}<p class="note">{% translate "This person shares no values with you." %}</p>
+{% else %}<p class="note">{% translate "Choose a person in the settings." %}</p>{% endif %}{% endwith %}

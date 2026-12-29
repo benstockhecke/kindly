@@ -1,0 +1,23 @@
+{% load i18n static %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE|slice:":2" }}">
+<head>
+  {# Public pages (Zielgruppen Z0.4, ADR-0122): no script, no cookie, nothing from another server #}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block head_title %}{% endblock head_title %} · {{ brand }}</title>
+  <meta name="description" content="{% block description %}{% endblock %}">
+  <link rel="icon" href="{% static 'brand/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/kindly.css' %}">
+</head>
+<body class="public">
+  <header class="public-head"><a class="brand" href="{% url 'account_login' %}">{{ brand }}</a>
+    <a class="button-secondary button-small" href="{% url 'account_login' %}">{% translate "Sign in" %}</a></header>
+  <main id="main" class="public-main">{% block content %}{% endblock %}</main>
+  <footer class="public-foot">
+    <ul class="entrance-promises">{% for p in promises %}<li><span>{{ p }}</span></li>{% endfor %}</ul>
+    <p class="muted small">{% blocktranslate %}{{ brand }} is no medical device: it makes no diagnoses, gives no treatment advice and replaces no doctor or therapist. In an emergency call 112.{% endblocktranslate %}</p>
+    <p class="small"><a href="{% url 'public:professionals' %}">{% translate "For professionals" %}</a> · <a href="{% url 'privacy' %}">{% translate "Privacy notice" %}</a> · <a href="{% url 'imprint' %}">{% translate "Imprint" %}</a></p>
+  </footer>
+</body>
+</html>

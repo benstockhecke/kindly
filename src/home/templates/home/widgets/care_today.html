@@ -1,0 +1,8 @@
+{% load i18n %}{% with e=b.entry %}{% if e %}
+  <div class="w-today">
+    {% if e.today.plan is not None %}<div><p class="w-sub">{% translate "Medications today" %}</p>{% if e.today.plan %}<ul class="w-list">{% for r in e.today.plan %}<li>{{ r.slot }} {{ r.label }}{% if r.dose %} <span class="note">{{ r.dose }}</span>{% endif %} – {% if r.state == "taken" %}<strong>{% translate "taken" %}</strong>{% elif r.state == "skipped" %}{% translate "skipped" %}{% else %}<span class="note">{% translate "open" %}</span>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="note">{% translate "No intakes planned for today." %}</p>{% endif %}</div>{% endif %}
+    <div><p class="w-sub">{% translate "Latest blood pressure" %}</p><p>{% if e.bp %}<strong>{{ e.bp.last }}</strong> {{ e.bp.unit }} <span class="note">{{ e.bp.day|date:"d.m." }}</span>{% else %}<span class="note">{% translate "none shared" %}</span>{% endif %}</p>
+      <p class="w-sub">{% translate "Drunk today" %}</p><p>{% if e.today.drunk %}<strong>{{ e.today.drunk }}</strong> {{ e.today.drunk_unit }}{% else %}<span class="note">{% translate "nothing entered yet" %}</span>{% endif %}</p></div>
+  </div>
+  <p class="w-foot"><a href="{% url 'care:person' e.share.pk %}">{% translate "Open the view" %}</a>{% if e.today.act %} · <form method="post" action="{% url 'care:act' e.share.pk %}" class="inline-form">{% csrf_token %}<button type="submit" class="button-small">{% blocktranslate with name=e.person.name|default:e.share.label %}Act for {{ name }}{% endblocktranslate %}</button></form>{% endif %}</p>
+{% else %}<p class="note">{% translate "Choose the person in the settings." %}</p>{% endif %}{% endwith %}

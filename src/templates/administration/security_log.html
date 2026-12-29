@@ -1,0 +1,16 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Security log" %}{% endblock %}
+{% block content %}
+  <div class="page-head"><div class="page-title"><h1>{% translate "Security log" %}</h1></div><div class="page-actions"></div></div>
+  <p class="page-intro">{% translate "Sign-ins, failed sign-ins, password and second-factor changes, locks and sessions of every account, with a shortened network address. Entries are deleted automatically after one year." %}</p>
+  {% include "administration/_page/tabs.html" %}
+  <form method="get" class="filter-form" role="search">
+    <label>{% translate "Account" %} <input type="search" name="q" value="{{ query }}" placeholder="{% translate 'Search by email address' %}"></label>
+    <label>{% translate "Event" %} <select name="kind"><option value="">{% translate "All events" %}</option>
+      {% for value, label in kinds %}<option value="{{ value }}"{% if value == kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <button type="submit" class="button-secondary">{% translate "Filter" %}</button>
+  </form>
+  {% include "includes/security_events.html" with events=events show_account=True %}
+  {% include "administration/_page/pager.html" %}
+{% endblock %}

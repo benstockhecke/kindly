@@ -1,0 +1,46 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n icons %}
+{% block page_actions %}{% if perms.notices.add_announcement %}<a class="button" href="{% url 'administration:announcement_new' %}">{% translate "New announcement" %}</a> <a class="button button-secondary" href="{% url 'administration:announcement_new' %}?template=maintenance">{% translate "Announce a maintenance" %}</a>{% endif %}{% endblock %}
+{% block intro %}<p class="page-intro">{% translate "The maintenance mode and the announcements to the people who use the site." %}</p>{% endblock %}
+{% block list %}
+
+  <section aria-labelledby="h-maintenance">
+    <h2 id="h-maintenance">{% translate "Maintenance mode" %}</h2>
+    {% if maintenance %}
+      <p><span class="badge badge--warn">{% translate "on" context "switch" %}</span>
+        {% blocktranslate with since=maintenance.since|date:"SHORT_DATETIME_FORMAT" by=maintenance.by|default:"–" %}Since {{ since }}, by {{ by }}. Everybody sees the maintenance page; only browsers with access get through.{% endblocktranslate %}</p>
+      <p>{% if has_pass %}{% translate "This browser has access." %}{% else %}<strong>{% translate "This browser has no access:" %}</strong> {% translate "after leaving this page you would see the maintenance page too." %}{% endif %}</p>
+      <p class="small">{% translate "Access for another browser (keep it to yourself; it changes with every maintenance):" %}<br><code class="break-all">{{ pass_url }}</code></p>
+    {% else %}
+      <p><span class="badge">{% translate "off" context "switch" %}</span> {% translate "Everybody can use the site." %}</p>
+    {% endif %}
+    <p class="small muted">{% translate "While on, the web server in front (not the application) shows the maintenance page: it stays when the application is updated, restarted or down, until it is switched off here or with manage.py maintenance off." %}</p>
+    {% if may_switch %}
+      <form method="post" action="{% url 'administration:maintenance_change' %}">{% csrf_token %}
+        {{ form.as_p }}
+        {% if maintenance %}
+          <button type="submit" name="action" value="text" class="button-secondary">{% translate "Save the text" %}</button>
+          {% if not has_pass %}<button type="submit" name="action" value="pass" class="button-secondary">{% translate "Give this browser access" %}</button>{% endif %}
+          <button type="submit" name="action" value="off" class="button-secondary">{% translate "Switch the maintenance mode off" %}</button>
+        {% else %}
+          <button type="submit" name="action" value="on" class="button-consequential">{% icon "triangle-alert" %} {% translate "Switch the maintenance mode on" %}</button>
+        {% endif %}
+      </form>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="h-announcements">
+    <h2 id="h-announcements">{% translate "Announcements" %}</h2>
+    <p class="small muted">{% translate "A strip above every page, or a window that has to be closed once; for everybody, for personal or professional accounts or for members of groups; from a start until an end." %}</p>
+    <h3>{% translate "Shown now" %}</h3>
+    {% include "administration/_announcements.html" with items=running %}
+    <h3>{% translate "Planned" %}</h3>
+    {% include "administration/_announcements.html" with items=planned %}
+    <h3>{% translate "Over" %}</h3>
+    {% include "administration/_announcements.html" with items=over %}
+  </section>
+
+  <h2>{% translate "Change history" %}</h2>
+  {% if history %}<ul>{% for entry in history %}<li>{{ entry.0.action_time|date:"SHORT_DATETIME_FORMAT" }} · {{ entry.0.user.email|default:"–" }} · {% if entry.0.object_repr != "maintenance" %}{{ entry.0.object_repr|slice:"13:" }}: {% endif %}{{ entry.1 }}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">{% translate "Nothing yet." %}</p>{% endif %}
+{% endblock %}

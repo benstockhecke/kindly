@@ -1,0 +1,6 @@
+{% load i18n %}{% if b.empty %}<p class="note">{% translate "Choose one of your own analyses in the settings. You start them on the analysis page." %}</p>
+{% else %}<p class="w-text"><strong>{{ b.name }}</strong> · {{ b.run.created_at|date:"SHORT_DATE_FORMAT" }}{% if b.run.status != "done" %} · {{ b.run.get_status_display }}{% endif %}</p>
+  {% if b.findings %}<ul class="findings w-findings">{% for f in b.findings %}{% include "analysis/_finding.html" %}{% endfor %}</ul>{% endif %}
+  {% if b.cards %}<ul class="w-list">{% for c in b.cards %}<li><strong>{{ c.name }}</strong>: {{ c.text }}</li>{% endfor %}</ul>{% endif %}
+  {% if b.text %}<p class="w-text">{{ b.text }}</p>{% endif %}
+  <p class="w-foot"><a href="{{ b.href }}">{% translate "Whole analysis" %}</a></p>{% endif %}

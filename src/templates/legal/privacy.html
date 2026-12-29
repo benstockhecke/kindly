@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Privacy notice" %}{% endblock %}
+{% block content %}
+  <article class="legal" lang="de">
+    <h1>{% translate "Privacy notice" %}</h1>
+    {% get_current_language as lang %}{% if lang|slice:":2" != "de" %}<p class="callout" lang="{{ lang|slice:":2" }}">{% translate "This privacy notice is available in German only for now." %}</p>{% endif %}
+    <p class="muted">Stand: {{ version }}. Entwurf, noch nicht anwaltlich geprüft.</p>
+
+    <h2>1. Wer verantwortlich ist</h2>
+    {% include "legal/_operator.html" %}
+    <p>{% if kindly_beta %}{{ brand }} ist eine private, nicht kommerzielle Plattform in einer geschlossenen Testphase. {% endif %}Es gibt keine Werbung, kein Tracking und keine Weitergabe an Dritte zu Werbezwecken.</p>
+
+    <h2>2. Was {{ brand }} ist</h2>
+    <p>{{ brand }} ist ein persönliches Tagebuch für Gesundheits-, Fitness- und Lebensstildaten. Du sammelst Daten aus Geräten und Apps, die du selbst verbindest, und aus deinen eigenen Einträgen. {{ brand }} zeigt sie verständlich an, vergleicht sie mit deinem eigenen Verlauf und du kannst sie mit Menschen deiner Wahl teilen. {{ brand }} stellt keine Diagnosen und ersetzt keine ärztliche oder psychotherapeutische Behandlung.</p>
+
+    <h2>3. Welche Daten, wofür und auf welcher Grundlage</h2>
+    <ul>
+      <li><strong>Konto:</strong> E-Mail-Adresse, Passwort (nur als Hash), Spitzname, auf Wunsch voller Name, Sprache, zweiter Faktor. Zweck: Anmeldung und Betrieb deines Kontos. Grundlage: Vertrag (Art. 6 Abs. 1 lit. b DSGVO).</li>
+      <li><strong>Gesundheitsdaten:</strong> alles, was du einträgst oder aus verbundenen Quellen holst, etwa Schlaf, Schritte, Training, Puls, Gewicht, Ernährung, Laborwerte, Medikamente, Stimmung, Tagebuch, Zyklus, Dokumente. Zweck: sammeln, anzeigen, auswerten und auf deinen Wunsch teilen. Grundlage: deine <strong>ausdrückliche Einwilligung</strong> (Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO), die du beim ersten Anmelden gibst.</li>
+      <li><strong>Sicherheit:</strong> Sicherheitsprotokoll (Anmeldungen, fehlgeschlagene Versuche, Änderungen an Sicherheitseinstellungen, nur das Netz statt der vollen IP-Adresse), Sitzungen, technische Protokolle ohne Gesundheitsdaten. Zweck: Schutz deines Kontos und des Dienstes. Grundlage: berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO).</li>
+      {% if kindly_beta %}<li><strong>Rückmeldungen in der Testphase:</strong> was du über „Rückmeldung“ schickst, auf Wunsch mit einem Abbild der Seite. Grundlage: deine Einwilligung beim Absenden.</li>{% endif %}
+    </ul>
+    <p>Deine Gesundheitsdaten liegen getrennt von deinem Konto unter einem zufälligen Pseudonym. Notizen, Dokumente, Medikamente und die Zugangsdaten deiner Quellen sind zusätzlich verschlüsselt. Die Verwaltung von {{ brand }} sieht keine Gesundheitsdaten.</p>
+
+    <h2>4. Wer Daten bekommt</h2>
+    <ul>
+      <li><strong>Betrieb:</strong> {% if operator.hosting %}{{ operator.hosting }}{% else %}<mark class="legal-gap">[{% translate "missing: where it runs and which providers take part (server, mail)" %}]</mark>{% endif %} E-Mails enthalten Einladungen, Bestätigungen und Erinnerungen, aber keine Gesundheitsinhalte.</li>
+      <li><strong>Quellen, die du selbst verbindest</strong> (zum Beispiel Garmin, Polar, Hevy, Habitify, Todoist, ClickUp, fddb, YAZIO, Kalender): {{ brand }} holt mit deinen Zugangsdaten deine Daten dort ab. Welche Daten die Anbieter selbst verarbeiten, regeln deren eigene Bedingungen.</li>
+      <li><strong>Assistent (nur wenn du ihn einrichtest):</strong> Er arbeitet mit deinem eigenen Zugang bei Anthropic PBC oder OpenAI, L.L.C. in den USA. Dorthin gehen deine Nachrichten, der Chatverlauf, das Gedächtnis des Assistenten und die Daten der Bereiche, die du ihm freigibst. Bevor du die erste Nachricht schickst, willigst du dort ausdrücklich ein (Art. 49 Abs. 1 lit. a DSGVO). In den USA können Behörden auf Daten zugreifen; ein mit der EU gleichwertiges Schutzniveau ist dort nicht in jedem Fall gesichert. Der Anbieter darf die Daten nach seinen Bedingungen für API-Kunden für eine begrenzte Zeit zur Missbrauchserkennung speichern.</li>
+      <li><strong>Recherche des Assistenten:</strong> allgemeine Fragen ohne deine Daten gehen an die Websuche deines Anbieters; Veröffentlichungen prüft {{ brand }} in PubMed (National Library of Medicine, USA) und bei NICE (Vereinigtes Königreich), ohne Bezug zu dir.</li>
+      <li><strong>Neue Passwörter:</strong> Wenn du ein Passwort wählst, prüft {{ brand }} bei Have I Been Pwned, ob es aus einem Datenleck bekannt ist. Dorthin gehen nur die ersten fünf Zeichen eines Prüfwerts, weder das Passwort noch dein Name oder deine Adresse.</li>
+      <li><strong>Medikamente nachschlagen (auf Wunsch):</strong> Produktname und Stärke gehen ohne deinen Namen an die Suchmaschine Kagi Inc. (USA).</li>
+      <li><strong>Wetter am Wohnort (auf Wunsch):</strong> dein Ort, auf etwa 10 km gerundet, geht an Open-Meteo (Schweiz) und, mit deinem eigenen Schlüssel, an Kachelmannwetter (Deutschland).</li>
+      <li><strong>Menschen, mit denen du teilst:</strong> nur die Bereiche und Zeiträume, die du in einer Freigabe wählst. Du kannst jede Freigabe jederzeit beenden.</li>
+    </ul>
+
+    <h2>5. Wie lange</h2>
+    <ul>
+      <li>Gesundheitsdaten und Konto: bis du sie oder dein Konto löschst. Beim Löschen des Kontos verschwinden alle Daten aus beiden Datenbanken.</li>
+      <li>Chatverlauf des Assistenten: 90 Tage; sein Gedächtnis, bis du es löschst.</li>
+      {% if kindly_beta %}<li>Abbild einer Seite in einer Rückmeldung: 90 Tage.</li>{% endif %}
+      <li>Sicherheitsprotokoll: 1 Jahr. Protokolle der Abrufe: 1 Jahr. Technische Protokolle: wenige Wochen.</li>
+      <li>Sicherungen: verschlüsselt, nur der Betreiber kann sie öffnen. Gelöschte Daten können bis zum Überschreiben der Sicherungen dort noch enthalten sein.</li>
+    </ul>
+
+    <h2>6. Im Browser</h2>
+    <p>{{ brand }} setzt nur Cookies und Speicher, die für den Dienst nötig sind: Anmeldung, Schutz vor gefälschten Anfragen, Sprache, gewählte Zeiträume und das kurzzeitige Sichern eines Formulars, falls beim Absenden ein Fehler passiert (§ 25 Abs. 2 TDDDG). Damit Seiten schneller laden und bei fehlender Verbindung ein Hinweis erscheint, legt {{ brand }} außerdem sein eigenes Programm (Skripte und Gestaltung) und eine Hinweisseite im Gerät ab; Gesundheitsdaten werden dabei nicht im Gerät gespeichert. Es gibt keine Analyse- oder Werbedienste und keine Inhalte von fremden Servern.</p>
+
+    <h2>7. Deine Rechte</h2>
+    <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO). Vieles davon kannst du selbst tun: Unter „Einstellungen“ lädst du alle deine Daten herunter und löschst dein Konto.</p>
+    <p><strong>Widerruf:</strong> Du kannst deine Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, indem du einzelne Bereiche löschst oder dein Konto löschst. Den Assistenten widerrufst du, indem du seinen Schlüssel löschst.</p>
+    <p>Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, etwa bei der Behörde deines Bundeslandes.</p>
+
+    <h2>8. Alter</h2>
+    <p>{{ brand }} ist für Menschen ab {{ minimum_age }} Jahren.</p>
+  </article>
+{% endblock %}

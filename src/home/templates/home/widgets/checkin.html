@@ -1,0 +1,5 @@
+{% load i18n %}<form method="post" action="{% url 'mind:moment' %}" class="w-form w-checkin">{% csrf_token %}
+  <input type="hidden" name="next" value="home">
+  {% for s in b.scales %}{% include "mind/_scale.html" with prefix=w.id|add:"-" %}{% endfor %}
+  <div class="w-form-row"><a href="{% url 'mind:diary' %}">{% translate "More in the diary" %}</a><button type="submit">{% translate "Save" %}</button></div>
+</form>

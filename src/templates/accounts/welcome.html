@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load i18n icons %}
+{% block head_title %}{% translate "Welcome" %}{% endblock %}
+{% block content %}
+{# The guided start (ADR-0079), topics first (design review 2026-12-08, DR-03) #}
+<div class="welcome">
+  <p class="welcome-steps" aria-label="{% translate 'Steps' %}">
+    <span{% if step == "topics" %} aria-current="step"{% endif %}>1 · {% translate "Topics" %}</span>
+    <span{% if step == "sources" %} aria-current="step"{% endif %}>2 · {% translate "Data sources" %}</span>
+    <span{% if step == "done" %} aria-current="step"{% endif %}>3 · {% translate "Done" %}</span>
+  </p>
+
+  {% if step == "topics" %}
+    <h1>{% translate "What is it about for you?" %}</h1>
+    <p>{% blocktranslate %}Tick what fits. {{ brand }} then shows just that; you can change it any time.{% endblocktranslate %}</p>
+    <form method="post" action="?step=topics">{% csrf_token %}
+      <p class="welcome-start">{% icon start.icon %} <span><strong>{{ start.name }}</strong> {% translate "is always there:" %} {{ start.description }}</span></p>
+      {# at most six topics at first (MD-01, Zielgruppen Z0.1) #}
+      <fieldset class="welcome-choices welcome-featured" data-featured><legend class="visually-hidden">{% translate "Topics" %}</legend>
+        {% for p in featured %}
+          <label class="welcome-choice"><input type="checkbox" name="package" value="{{ p.key }}"{% if p.key in chosen %} checked{% endif %}{% if consent_module in p.modules %} data-consent{% endif %}>
+            <span class="module-logo" aria-hidden="true">{% icon p.icon %}</span>
+            <span><strong>{{ p.name }}</strong><br><small>{{ p.for_whom }}</small></span></label>
+        {% endfor %}
+      </fieldset>
+      {% if groups %}<details class="welcome-more" data-more-topics><summary>{% translate "More topics" %}</summary>
+      <div class="welcome-topics">
+        {% for g in groups %}
+          <details class="welcome-topic"{% for p in g.packages %}{% if p.key in chosen %} open{% endif %}{% endfor %}>
+            <summary>{% icon g.group.icon %}<span><strong>{{ g.group.name }}</strong>
+              <small>{% for p in g.packages %}{{ p.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</small></span></summary>
+            <fieldset class="welcome-choices"><legend class="visually-hidden">{{ g.group.name }}</legend>
+              {% for p in g.packages %}
+                <label class="welcome-choice"><input type="checkbox" name="package" value="{{ p.key }}"{% if p.key in chosen %} checked{% endif %}{% if consent_module in p.modules %} data-consent{% endif %}>
+                  <span><strong>{{ p.name }}</strong><br><small>{{ p.for_whom }}</small></span></label>
+              {% endfor %}
+            </fieldset>
+          </details>
+        {% endfor %}
+      </div>
+      </details>{% endif %}
+      <details class="welcome-consent"><summary>{% translate "Only for “Tension and strong feelings”: a note about urges" %}</summary>
+        <p>{{ consent_text }}</p>
+        <label class="inline-label"><input type="checkbox" name="consent"> {% translate "I have read the note about urges." %}</label></details>
+      <div class="actions">
+        <button type="submit">{% translate "Next" %}</button>
+        <button type="submit" name="action" value="later" class="button-secondary" formnovalidate>{% translate "Later" %}</button>
+      </div>
+    </form>
+
+  {% elif step == "sources" %}
+    <h1>{% translate "Where should your data come from?" %}</h1>
+    <p>{% translate "Tick what you use. You connect it in the next step or later under Data sources." %}</p>
+    <form method="post" action="?step=sources">{% csrf_token %}
+      <div class="welcome-choices welcome-sources">
+        {% for row in fitting %}{% include "accounts/_welcome_source.html" %}{% endfor %}
+        <label class="welcome-choice"><input type="checkbox" name="source" value="{{ own }}"{% if own in picked %} checked{% endif %}>
+          <span class="module-logo" aria-hidden="true">{% icon "pencil" %}</span>
+          <span><strong>{% translate "I enter my values myself" %}</strong><br><small>{% translate "Weight, blood pressure, how you feel, meals – by hand." %}</small></span></label>
+      </div>
+      {% if others %}<details class="welcome-more"{% if not fitting %} open{% endif %}><summary>{% translate "More sources" %}</summary>
+        <div class="welcome-choices welcome-sources">{% for row in others %}{% include "accounts/_welcome_source.html" %}{% endfor %}</div>
+      </details>{% endif %}
+      <div class="actions">
+        <button type="submit">{% translate "Next" %}</button>
+        <button type="submit" name="action" value="later" class="button-secondary" formnovalidate>{% translate "Later" %}</button>
+      </div>
+    </form>
+
+  {% else %}
+    <h1>{% blocktranslate %}{{ brand }} is ready{% endblocktranslate %}</h1>
+    {% if packages %}<p>{% translate "Your start page now shows what is due today, how your values are and these topics:" %} {% for p in packages %}<strong>{{ p.name }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}. {% translate "You can change this any time under Modules and packages." %}</p>{% endif %}
+    {% if connect %}
+      <h2>{% translate "Connect your data sources" %}</h2>
+      <ul class="welcome-connect">{% for a in connect %}<li><a href="{% url 'sources:detail' a.source %}" target="_blank" rel="noopener">{{ a.label }}</a>{% if a.summary %} <small>– {{ a.summary }}</small>{% endif %}</li>{% endfor %}</ul>
+      <p class="muted">{% translate "Each opens in a new tab; this page stays open." %}</p>
+    {% endif %}
+    <form method="post" action="?step=done">{% csrf_token %}<button type="submit">{% translate "To my start page" %}</button></form>
+  {% endif %}
+</div>
+{% endblock %}

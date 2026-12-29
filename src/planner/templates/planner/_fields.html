@@ -1,0 +1,8 @@
+{% load i18n %}<div class="entry-grid">
+        <p><label for="p-title">{% translate "What" %}</label><input type="text" id="p-title" name="title" maxlength="200" required value="{{ e.title|default:'' }}" placeholder="{% translate 'e.g. therapy, walk, call a friend' %}"></p>
+        <p><label for="p-kind">{% translate "Kind" %}</label><select id="p-kind" name="kind">{% for key, label in kinds %}<option value="{{ key }}"{% if e.kind == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></p>
+        <p><label for="p-day">{% translate "Day" %}</label><input type="date" id="p-day" name="day" value="{% if e %}{{ e.day|date:'Y-m-d' }}{% else %}{{ form_day|date:'Y-m-d' }}{% endif %}" required></p>
+        <p><label>{% translate "Time (optional)" %}</label><span class="time-span"><input type="time" id="p-start" name="start" value="{{ e.start|time:'H:i' }}" aria-label="{% translate 'from' %}"> – <input type="time" id="p-end" name="end" value="{{ e.end|time:'H:i' }}" aria-label="{% translate 'to' %}"></span></p>
+      </div>
+      <p><input type="checkbox" name="weekly" id="p-weekly"{% if e.weekly %} checked{% endif %}> <label for="p-weekly" class="inline-label">{% translate "Every week on this weekday (routine)" %}</label></p>
+      <p><label for="p-note">{{ note_label }}</label><input type="text" id="p-note" name="note" maxlength="1000" value="{{ e.note|default:'' }}"></p>

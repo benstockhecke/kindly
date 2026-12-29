@@ -1,0 +1,2 @@
+{% load i18n %}{% if b.entries %}<ul class="w-list">{% for e in b.entries %}<li><a href="{% url 'care:person' e.share.pk %}">{{ e.person.name|default:e.share.label }}</a> <span class="note">{% blocktranslate count n=e.quiet %}nothing for {{ n }} day{% plural %}nothing for {{ n }} days{% endblocktranslate %} · {% blocktranslate with day=e.last|date:"d.m." %}last {{ day }}{% endblocktranslate %}</span></li>{% endfor %}</ul>
+{% else %}<p class="note">{% translate "Everyone sent values in the last seven days." %}</p>{% endif %}

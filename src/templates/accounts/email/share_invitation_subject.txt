@@ -1,0 +1,1 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}{{ sharer }} wants to show you health data in {{ brand }}{% endblocktranslate %}{% endautoescape %}

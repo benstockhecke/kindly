@@ -1,0 +1,11 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n %}
+{% block page_actions %}{% if perms.accounts.add_persongroup %}<a class="button" href="{% url 'administration:group_new' %}">{% translate "New group" %}</a>{% endif %}{% endblock %}
+{% block intro %}<p class="page-intro">{% translate "Groups of personal and professional accounts, e.g. to give them a medical function. Administration accounts have roles instead." %}</p>{% endblock %}
+{% block list %}
+  {% if groups %}
+    <div class="table-scroll" tabindex="0" role="region" aria-label="{{ admin_nav.here.label }}"><table><thead><tr><th scope="col">{% translate "Name" %}</th><th scope="col" class="num">{% translate "Members" %}</th><th scope="col">{% translate "Medical functions" %}</th></tr></thead>
+      <tbody>{% for x in groups %}<tr><td><a href="{% url 'administration:group' x.g.pk %}">{{ x.g.name }}</a>{% if x.protected %} <span class="badge">{% translate "protected" %}</span>{% endif %}{% if x.g.description %}<br><span class="muted small">{{ x.g.description }}</span>{% endif %}</td><td class="num">{{ x.count }}</td><td>{{ x.parts|join:", "|default:"–" }}</td></tr>{% endfor %}</tbody></table></div>
+    <p class="small muted">{% translate "Protected: the group gets medical functions. Only owners change its members or delete it." %}</p>
+  {% else %}<p class="muted">{% translate "No groups yet." %}</p>{% endif %}
+{% endblock %}

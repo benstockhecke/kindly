@@ -1,0 +1,16 @@
+{% load i18n %}<strong>{{ r.title }}</strong>
+<span class="muted small">{{ r.kind_label }}{% if r.times %} · {{ r.times|join:", " }}{% endif %} · {% translate "from" %} {{ r.start|date:"SHORT_DATE_FORMAT" }}{% if r.end %} {% translate "to" %} {{ r.end|date:"SHORT_DATE_FORMAT" }}{% endif %}{% if r.by %} · {% blocktranslate with who=r.by %}suggested by {{ who }}{% endblocktranslate %}{% endif %}</span>
+{% if r.note %}<span class="small">{{ r.note }}</span>{% endif %}
+{% if r.adapt %}{# stage C (ADR-0135) #}<div class="plan-adapt small">
+  {% if r.status == "suggested" %}<p>{% blocktranslate with low=r.adapt.low high=r.adapt.high %}{{ brand }} may adapt the amount of this plan week by week, between {{ low }} % and {{ high }} % of the repetitions and weight written here, from how your sessions went. You can keep last week's amount any time; your professional sees each week.{% endblocktranslate %}</p>
+  {% else %}<p><strong>{% blocktranslate with level=r.adapt.level %}This week: {{ level }} % of the plan{% endblocktranslate %}</strong>{% if r.adapt.why %} · {{ r.adapt.why|join:"; " }}{% endif %}</p>
+  {% if r.adapt.paused %}{% include "mind/_help.html" %}{% endif %}{% endif %}
+</div>{% elif r.task.spec.adapt.off and r.adapt_switch %}<p class="small muted">{% translate "Adapting the amount is stopped: the plan applies as written." %}</p>{% endif %}
+{% if r.kind == "training" %}<ul class="small exercise-list">{% for e in r.adapt.exercises|default:r.task.spec.exercises %}<li>{{ e.name }}: {{ e.sets }} × {{ e.reps|default:"–" }}{% if e.weight_kg %} · {{ e.weight_kg }} kg{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if r.progress %}<span class="small">{% if r.progress.planned is None %}{% blocktranslate count n=r.progress.done %}filled in once{% plural %}filled in {{ n }} times{% endblocktranslate %}{% else %}{% blocktranslate with done=r.progress.done planned=r.progress.planned %}{{ done }} of {{ planned }} days{% endblocktranslate %}{% endif %}</span>{% endif %}
+{% if r.feedback %}<table class="small plan-feedback-table"><caption class="visually-hidden">{% translate "How the sessions went" %}</caption>
+  <thead><tr><th scope="col">{% translate "Session" %}</th><th scope="col" class="num">{% translate "Effort (0–10)" %}</th><th scope="col">{% translate "Mood afterwards" %}</th></tr></thead>
+  <tbody>{% for f in r.feedback %}<tr><td>{{ f.day|date:"D d.m." }}</td><td class="num">{{ f.effort|default_if_none:"–" }}</td><td>{{ f.mood|default:"–" }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if r.adapt.history|length > 1 %}<details class="small"><summary>{% translate "Amount by week" %}</summary><table class="small"><thead><tr><th scope="col">{% translate "Week" %}</th><th scope="col" class="num">%</th><th scope="col">{% translate "Why" %}</th></tr></thead>
+  <tbody>{% for w in r.adapt.history %}<tr><td>{% translate "from" %} {{ w.week|date:"d.m." }}</td><td class="num">{{ w.level }}</td><td>{{ w.why|join:"; " }}</td></tr>{% endfor %}</tbody></table></details>{% endif %}
+{% if r.replaces %}<span class="small muted">{% translate "replaces the plan before; it ends when you accept" %}</span>{% endif %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n icons %}
+{% block title %}{% translate "Let an advisor in" %}{% endblock %}
+{% block content %}
+<section class="diary-card" aria-labelledby="authorize-title">
+  <h1 id="authorize-title">{% icon "shield" %} {% translate "Let an advisor in" %}</h1>
+  {% if blocked %}
+    {% if not second_factor %}<p>{% translate "An advisor may only get in with two-factor sign-in. Set it up first, then try again." %}</p>
+      <p><a class="button" href="{% url 'mfa_index' %}">{% translate "Set up two-factor sign-in" %}</a></p>
+    {% else %}<p>{% translate "The assistant is not available for this account." %}</p>{% endif %}
+  {% elif error %}
+    <p class="field-error">{% translate "This request to sign in is not valid." %} {{ error.error }}</p>
+  {% else %}
+    <p>{% blocktranslate with name=application.name %}<strong>{{ name }}</strong> asks to work with {{ brand }} as your health advisor.{% endblocktranslate %}</p>
+    <p>{% translate "If you agree, it may:" %}</p>
+    <ul>
+      <li>{% translate "read the assistant's view of your days for planning: energy, limits, what should find room, your sleep window and the assistant's trainings, in plain words;" %}</li>
+      <li>{% translate "let the assistant check plans, with ok, concerns or a veto;" %}</li>
+      <li>{% translate "ask the assistant short questions (they use your own access to the AI provider);" %}</li>
+      <li>{% translate "tell the assistant what you decided; decisions against its advice go into its memory." %}</li>
+    </ul>
+    <p>{% blocktranslate %}It never gets your values, findings, notes or diary. What it receives leaves {{ brand }} for the provider of that advisor. Every call is logged under Assistant → Settings → Time advisor, where you can also take the access back at any time.{% endblocktranslate %}</p>
+    <form method="post">{% csrf_token %}
+      {% for field in form %}{% if field.is_hidden %}{{ field }}{% endif %}{% endfor %}
+      <button type="submit" name="allow" value="Authorize">{% translate "Agree and let it in" %}</button>
+      <button type="submit" class="button-secondary">{% translate "Cancel" %}</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% load i18n %}{% if early %}<aside class="callout early-signs" role="status">
+  <strong>{% translate "Your entries changed together" %}</strong>
+  <ul>{% for s in early %}<li>{{ s }}</li>{% endfor %}</ul>
+  <p>{% translate "This can have many reasons. If you know such phases: look at your own warning signs in the crisis plan, do something that helps you, or talk to someone. Only you see this hint." %} <a href="{% url 'mind:crisis' %}">{% translate "My crisis plan" %}</a></p>
+</aside>{% endif %}

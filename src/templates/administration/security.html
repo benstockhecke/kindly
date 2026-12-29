@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{{ admin_nav.here.label }}{% endblock %}
+{% block main_class %}admin-page admin-page--form{% endblock %}
+{% block content %}
+  {% include "administration/_page/title.html" %}
+  <p>{% translate "Changes apply to everybody within half a minute and are recorded in the change history." %}</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <p>
+        {% if field.field.widget.input_type == "checkbox" %}
+          {{ field }} {{ field.label_tag }}
+        {% else %}
+          {{ field.label_tag }} {{ field }}
+        {% endif %}
+        <br><small>{{ field.help_text }}</small>
+        {{ field.errors }}
+      </p>
+    {% endfor %}
+    {% if can_change %}
+      <div class="form-actions"><button type="submit">{% translate "Save" %}</button> <a href="{% url 'administration:index' %}">{% translate "Cancel" %}</a></div>
+    {% else %}
+      <p class="secondary-link">{% translate "You can see these settings but not change them." %}</p>
+    {% endif %}
+  </form>
+{% endblock %}

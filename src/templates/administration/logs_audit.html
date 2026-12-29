@@ -1,0 +1,22 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Audit log" %}{% endblock %}
+{% block content %}
+  <div class="page-head"><div class="page-title"><h1>{% translate "Audit log" %}</h1></div>
+    <div class="page-actions"><form method="get">{% if action %}<input type="hidden" name="action" value="{{ action }}">{% endif %}<button type="submit" name="verify" value="1" class="button-secondary">{% translate "Check the chain" %}</button></form></div></div>
+  <p class="page-intro">{% translate "What administration accounts changed and which accounts and reports they looked at, also what was done on the command line. Entries cannot be changed; a chain of checksums shows a missing or changed entry. Two years." %}</p>
+  {% include "administration/_page/tabs.html" %}
+  <form method="get" class="filter-form" role="search">
+    {% if action %}<input type="hidden" name="action" value="{{ action }}">{% endif %}
+    <label>{% translate "Search" %} <input type="search" name="q" value="{{ query }}"></label>
+    <button type="submit" class="button-secondary">{% translate "Search" %}</button>
+  </form>
+  {% if chain %}<p class="message {% if chain.broken %}message-error{% else %}message-success{% endif %}" role="status">{% if chain.broken %}{% blocktranslate with id=chain.broken %}The chain is broken at entry {{ id }}: an entry was changed or removed outside of {{ brand }}.{% endblocktranslate %}{% else %}{% blocktranslate count n=chain.entries %}The chain is intact ({{ n }} entry).{% plural %}The chain is intact ({{ n }} entries).{% endblocktranslate %}{% endif %}</p>{% endif %}
+  {% if entries %}
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Audit log' %}"><table>
+    <thead><tr><th scope="col">{% translate "When" %}</th><th scope="col">{% translate "Who" %}</th><th scope="col">{% translate "Action" %}</th><th scope="col">{% translate "What" %}</th><th scope="col">{% translate "Detail" %}</th><th scope="col">{% translate "Network" %}</th></tr></thead>
+    <tbody>{% for e, label in entries %}<tr><td>{{ e.at|date:"SHORT_DATETIME_FORMAT" }}</td><td>{{ e.actor|default:"–" }}</td><td>{{ label }}</td><td><code>{{ e.target }}</code></td><td class="small">{{ e.detail }}</td><td class="small">{{ e.ip|default:"–" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "administration/_page/pager.html" %}
+  {% else %}<p class="muted">{% translate "Nothing yet." %}</p>{% endif %}
+{% endblock %}

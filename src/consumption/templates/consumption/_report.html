@@ -1,0 +1,5 @@
+{% load i18n %}<section><h3>{% translate "Drinks per week" %}</h3>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table><thead><tr><th scope="col">{% translate "Week" %}</th><th scope="col" class="num">{% translate "Alcohol" %}</th><th scope="col" class="num">{% translate "Standard glasses" %}</th><th scope="col" class="num">{% translate "Days entered" %}</th><th scope="col" class="num">{% translate "of which without alcohol" %}</th></tr></thead>
+    <tbody>{% for r in data.rows %}<tr><td>{{ r.first|date:"d.m." }}–{{ r.last|date:"d.m." }}</td><td class="num">{% if r.grams is None %}–{% else %}{{ r.grams }} g{% endif %}</td><td class="num">{{ r.drinks|default_if_none:"–" }}</td><td class="num">{{ r.entered }}</td><td class="num">{{ r.without }}</td></tr>{% endfor %}</tbody></table></div>
+  <p class="muted small">{% translate "As noted by the person; a standard glass is 10 g of alcohol." %}</p>
+</section>

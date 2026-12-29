@@ -1,0 +1,17 @@
+{% load i18n icons %}{# Announcements of the administration (ADR-0146): strips above the page, at most one window. #}
+{% for a in announcement_strips %}
+  <aside class="announcement announcement--{{ a.kind }}" aria-labelledby="ann-{{ a.pk }}">
+    <span class="announcement-icon">{% if a.kind == "maintenance" %}{% icon "wrench" %}{% elif a.kind == "important" %}{% icon "triangle-alert" %}{% else %}{% icon "megaphone" %}{% endif %}</span>
+    <div class="announcement-body"><p class="announcement-title" id="ann-{{ a.pk }}">{{ a.title }}</p>{% if a.text %}<p>{{ a.text|linebreaksbr }}</p>{% endif %}</div>
+    {% if a.dismissible %}<form method="post" action="{% url 'notices:dismiss' a.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="icon-button" aria-label="{% blocktranslate with title=a.title %}Close: {{ title }}{% endblocktranslate %}" title="{% translate 'Close' %}">{% icon "x" %}</button></form>{% endif %}
+  </aside>
+{% endfor %}
+{% if announcement_window %}{% with a=announcement_window %}
+  <dialog class="announcement-window announcement--{{ a.kind }}" data-announcement-window open aria-labelledby="annw-{{ a.pk }}">
+    <h2 id="annw-{{ a.pk }}">{% if a.kind == "maintenance" %}{% icon "wrench" %}{% elif a.kind == "important" %}{% icon "triangle-alert" %}{% else %}{% icon "megaphone" %}{% endif %} {{ a.title }}</h2>
+    {% if a.text %}<p>{{ a.text|linebreaksbr }}</p>{% endif %}
+    <form method="post" action="{% url 'notices:dismiss' a.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" autofocus>{% translate "Understood" %}</button></form>
+  </dialog>
+{% endwith %}{% endif %}

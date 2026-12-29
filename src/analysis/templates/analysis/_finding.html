@@ -1,0 +1,16 @@
+{% load i18n analysis_text %}<li><details class="finding">
+  <summary><span class="finding-text">{% include "analysis/_sentence.html" %} {% include "analysis/_therapy_hint.html" %}{% for b in f.backed|slice:":1" %} <span class="badge {% if b.agrees %}badge--ok{% else %}badge--soon{% endif %}">{% if b.agrees %}{% translate "backed by studies" %}{% else %}{% translate "studies mostly find the opposite" %}{% endif %}</span>{% endfor %}</span>
+    {% include "analysis/_strength.html" with level=f.level effect=f.effect uncertain=f.uncertain %}</summary>
+  <dl>
+    {% if f.why and f.obvious %}<dt>{% translate "Why obvious" %}</dt><dd>{{ f.why }}</dd>{% elif f.why %}<dt>{% translate "Why expected" %}</dt><dd>{{ f.why }}</dd>{% endif %}
+    {% if f.backed %}<dt>{% translate "What studies show" %}</dt><dd>{% for b in f.backed %}<p>{{ b.claim }}{% if not b.agrees %} <strong>{% translate "Your data point the other way." %}</strong>{% endif %}</p>
+      <ul class="sources">{% for s in b.studies %}<li><a href="{{ s.url }}" rel="noopener noreferrer" target="_blank">{{ s.title }}</a> · {{ s.kind_name }}, {{ s.year }}</li>{% endfor %}</ul>{% endfor %}
+      <p class="small muted">{% translate "Studies describe many people; in you the connection can be stronger, weaker or absent. Tested as a hypothesis fixed beforehand." %}</p></dd>{% endif %}
+    <dt>{% translate "Values" %}</dt><dd>{{ f.first_full }} · {{ f.second_full }}</dd>
+    <dt>{% translate "Strength" %}</dt><dd>{{ f.effect|num }} ({% translate "95 % range" %} {{ f.low|num }} … {{ f.high|num }})</dd>
+    <dt>{% translate "Days with both values" %}</dt><dd>{{ f.n }}{% if f.few_days %} · {% translate "few days, the result is uncertain" %}{% endif %}</dd>
+    <dt>{% translate "Same direction in both halves of your data" %}</dt><dd>{% if f.stable %}{% translate "yes" %}{% else %}{% translate "no" %}{% endif %}</dd>
+    {% if f.also %}<dt>{% translate "Also with another delay" %}</dt><dd>{% for a in f.also %}{{ a.when }} ({{ a.effect|num }}){% if not forloop.last %} · {% endif %}{% endfor %}</dd>{% endif %}
+    {% if f.q is not None %}<dt>{% translate "Chance of a false discovery (q)" %}</dt><dd>{{ f.q|pvalue }}</dd>{% endif %}
+  </dl>
+</details></li>

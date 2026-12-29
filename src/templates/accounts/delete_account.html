@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Delete account" %}{% endblock %}
+{% block main_class %}content--settings{% endblock %}
+
+{% block content %}
+  <h1>{% translate "Delete your account" %}</h1>
+  {% if only_role %}
+    <p>{% translate "This role and all its data are deleted permanently: what you entered and what was shared with you in it. Your sign-in and your other role stay. This cannot be undone." %}</p>
+  {% else %}
+    <p>{% translate "Your account, all connections, stored keys and all imported data are deleted permanently. You are signed out on all devices. This cannot be undone." %}</p>
+    {% if other_roles %}<p><strong>{% translate "Your second role behind this sign-in and all its data are deleted too." %}</strong></p>{% endif %}
+  {% endif %}
+  <p><a href="{% url 'export_data' %}">{% translate "Download your data first" %}</a></p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">{% translate "Delete account permanently" %}</button>
+    <a href="{% url 'personal_settings' %}">{% translate "Cancel" %}</a>
+  </form>
+{% endblock %}

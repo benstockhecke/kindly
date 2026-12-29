@@ -1,0 +1,17 @@
+{% load i18n icons %}
+<table>
+  <thead><tr><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "State" %}</th><th scope="col">{% translate "Kind" %}</th><th scope="col" class="num">{% translate "Version" %}</th></tr></thead>
+  {% for s in sections %}
+  <tbody>
+    <tr><th scope="colgroup" colspan="4">{% if themes %}{% if s.group %}{{ s.group.name }}{% else %}{% translate "For everybody" %}{% endif %}{% else %}{% if s.area %}{{ s.area.name }}{% else %}{% translate "Other" %}{% endif %}{% endif %}</th></tr>
+    {% for r in s.rows %}
+    <tr><td>{% if themes %}{% icon r.item.icon %} {% endif %}<a href="{% url 'administration:block' r.kind r.key %}">{{ r.item.name }}</a>{% if r.medical != "no" %} <span class="badge">{% translate "medical" %}</span>{% endif %}
+        {% if not themes %}<br><span class="theme-icons">{% for t in r.themes %}<a href="{% url 'administration:block' 'theme' t.key %}" title="{{ t.name }}">{% icon t.icon t.name %}</a>{% endfor %}{% if r.more %} <span class="muted small">+{{ r.more }}</span>{% endif %}</span>
+        <br><span class="muted small">{% if r.shared == "shared" %}{% blocktranslate count n=r.all_themes|length %}shared by {{ n }} theme{% plural %}shared by {{ n }} themes{% endblocktranslate %}{% elif r.shared == "own" %}{% translate "only in this theme" %}{% else %}{% translate "in no theme" %}{% endif %}</span>{% endif %}</td>
+      <td>{% if r.state == "active" %}<span class="badge">{{ r.state_name }}</span>{% else %}<span class="muted">{{ r.state_name }}</span>{% endif %}{% if r.trial is not None %}<br><span class="badge" title="{% for g in r.trial %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% translate "groups only" %}</span>{% endif %}</td>
+      <td>{% if r.source == "definition" %}{% translate "definition" %}{% else %}{% translate "code" %}{% endif %}</td>
+      <td class="num">{{ r.version }}</td></tr>
+    {% endfor %}
+  </tbody>
+  {% endfor %}
+</table>

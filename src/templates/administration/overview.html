@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{{ admin_nav.here.label }}{% endblock %}
+{% block main_class %}content--wide{% endblock %}
+{% block content %}
+  {% include "administration/_page/title.html" %}
+  {% if no_rights %}
+    <div class="mfa-required" role="status">
+      <h2>{% translate "This administration account has no rights yet" %}</h2>
+      <p>{% translate "Until then you only see the overview and the state of the system. An owner can give it roles under Accounts → the account → Roles. For the very first account, on the server: python manage.py invite_user <address> --grant --superuser" %}</p>
+    </div>
+  {% endif %}
+
+  {# A work list in two levels (ADR-0152, E3): red only for what has to be dealt with now. #}
+  {% if now %}
+    <section class="callout callout--problem attention attention--now" aria-labelledby="h-now">
+      <h2 id="h-now">{% translate "Act now" %}</h2>
+      <ul>{% for item in now %}<li><a href="{{ item.url }}">{{ item.text }}</a></li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+  {% if soon %}
+    <section class="attention attention--soon" aria-labelledby="h-soon">
+      <h2 id="h-soon">{% translate "Soon" %}</h2>
+      <ul>{% for item in soon %}<li><a href="{{ item.url }}">{{ item.text }}</a></li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+  {% if not now and not soon and not no_rights %}<p class="attention-none">{% translate "Nothing needs your attention right now." %}</p>{% endif %}
+
+  {% if perms.accounts.view_user or perms.accounts.review_professional %}
+  <div class="figures">
+    {% if perms.accounts.view_user %}
+      <a class="figure" href="{% url 'administration:users' %}?status=invited"><strong>{{ counts.invited }}</strong><span>{% translate "invitations not yet accepted" %}</span></a>
+      <a class="figure" href="{% url 'administration:users' %}?status=no_factor"><strong>{{ counts.without_mfa }}</strong><span>{% translate "active accounts without a second factor" %}</span></a>
+      <a class="figure" href="{% url 'administration:users' %}?status=locked"><strong>{{ counts.locked }}</strong><span>{% translate "locked accounts" %}</span></a>
+    {% endif %}
+    {% if perms.accounts.review_professional %}<a class="figure" href="{% url 'administration:professionals' %}"><strong>{{ counts.professionals_waiting }}</strong><span>{% translate "professional accounts waiting for review" %}</span></a>{% endif %}
+  </div>
+  {% endif %}
+
+  <section class="source" id="status" aria-labelledby="h-status">
+    <h2 id="h-status">{% translate "State" %}</h2>
+    <dl class="facts">
+      <dt>{% translate "Import worker" %}</dt>
+      <dd>{% if worker.ok %}<span class="badge badge--ok">{% translate "running" %}</span>{% else %}<span class="badge badge--warn">{% translate "no sign of life" %}</span>{% endif %}
+        {% if worker.seen_at %}<small>{% blocktranslate with t=worker.seen_at|date:"SHORT_DATETIME_FORMAT" %}last seen {{ t }}{% endblocktranslate %}</small>{% endif %}</dd>
+      <dt>{% translate "Import runs today" %}</dt>
+      <dd>{% blocktranslate with ok=worker.today.runs_ok|default:0 failed=worker.today.runs_failed|default:0 %}{{ ok }} successful, {{ failed }} failed{% endblocktranslate %}
+        <small>({% translate "yesterday" %}: {{ worker.yesterday.runs_ok|default:0 }} / {{ worker.yesterday.runs_failed|default:0 }})</small></dd>
+      {% if perms.sources.view_schedule %}<dt>{% translate "Data sources" %}</dt>
+      <dd>{% if paused %}<a href="{% url 'administration:sources' %}"><span class="badge badge--soon">{% blocktranslate count n=paused %}{{ n }} paused{% plural %}{{ n }} paused{% endblocktranslate %}</span></a>{% else %}{% translate "all running" %}{% endif %}</dd>{% endif %}
+      {% if perms.core.view_medicalpart %}<dt>{% translate "Medical functions" %}</dt>
+      <dd><a href="{% url 'administration:medical' %}">{% if medical.on %}{% blocktranslate with on=medical.on allowed=medical.allowed %}{{ on }} of {{ allowed }} on{% endblocktranslate %}{% else %}{% translate "all off: only the wellness product" %}{% endif %}</a></dd>{% endif %}
+      <dt>{% translate "Second factor for all" %}</dt>
+      <dd>{% if policy.require_mfa_for_all %}<span class="badge badge--ok">{% translate "required" %}</span>{% else %}<span class="badge badge--soon">{% translate "not required" %}</span> {% translate "Switch on before real use." %}{% endif %}{% if perms.accounts.view_securitypolicy %} · <a href="{% url 'administration:security' %}">{% translate "Security settings" %}</a>{% endif %}</dd>
+      <dt>{% translate "Uploads waiting" %}</dt>
+      <dd>{{ worker.uploads_waiting }}</dd>
+      <dt>{% translate "Wrong passwords (24 h)" %}</dt>
+      <dd>{% if counts.failed_passwords_24h and perms.accounts.view_securityevent %}<a href="{% url 'administration:security_log' %}?kind=login_failed">{{ counts.failed_passwords_24h }}</a>{% else %}{{ counts.failed_passwords_24h }}{% endif %}</dd>
+      <dt>{% translate "Wrong codes of the second factor (24 h)" %}</dt>
+      <dd>{% if counts.failed_codes_24h and perms.accounts.view_securityevent %}<a href="{% url 'administration:security_log' %}?kind=mfa_failed">{{ counts.failed_codes_24h }}</a>{% else %}{{ counts.failed_codes_24h }}{% endif %}</dd>
+      <dt>{% translate "Version" %}</dt>
+      <dd><code>{{ release.version }}</code> · <a href="{% url 'administration:system' %}">{% translate "State of the system" %}</a></dd>
+    </dl>
+  </section>
+
+  <p class="secondary-link">{% translate "Administrators do not see health data: it is stored under pseudonyms in a separate database. The only exception are page images of reports people sent, and only if the person agreed." %}</p>
+{% endblock %}

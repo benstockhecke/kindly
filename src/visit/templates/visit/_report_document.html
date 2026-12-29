@@ -1,0 +1,54 @@
+{% load i18n health_units %}{# The report as a document (ADR-0052): printed, shown by the app (ADR-0162), never built there. #}
+  {# a head on every printed page: name, period, source (DR-25); a table head repeats on each page #}
+  <table class="print-frame"><thead class="print-only"><tr><td class="print-running">{{ user.official_name|default:user.mail_to }} · {% blocktranslate with start=start|date:"SHORT_DATE_FORMAT" end=end|date:"SHORT_DATE_FORMAT" %}{{ start }} to {{ end }}{% endblocktranslate %} · {% blocktranslate with today=today|date:"SHORT_DATE_FORMAT" %}from {{ brand }}, as of {{ today }}{% endblocktranslate %}</td></tr></thead><tbody><tr><td>
+  <article class="report">
+    <header class="report-head">
+      <h2>{% if kind.key == "general" %}{% translate "Health report" %}{% else %}{{ kind.title }}{% endif %}</h2>
+      <p>{{ user.official_name|default:user.mail_to }}{% if user.birth_year %} · {% blocktranslate with year=user.birth_year %}born {{ year }}{% endblocktranslate %}{% endif %}<br>
+        {% blocktranslate with start=start|date:"SHORT_DATE_FORMAT" end=end|date:"SHORT_DATE_FORMAT" %}Period {{ start }} to {{ end }}{% endblocktranslate %} · {% blocktranslate %}from {{ brand }}, values as recorded by the person and their devices{% endblocktranslate %}</p>
+    </header>
+
+    <section><h3>{% translate "My questions" %}</h3>
+      {% if questions %}<p class="report-questions">{{ questions|linebreaksbr }}</p>{% else %}<p class="muted">–</p>{% endif %}
+    </section>
+
+    {% if show_meds %}<section><h3>{% translate "Medications and supplements" %}</h3>{% include "meds/_table.html" with meds=meds %}</section>{% endif %}
+
+    {% for x in extra %}{% include x.template with data=x.data %}{% endfor %}
+
+    {% if values %}<section><h3>{% translate "Values in this period" %}</h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table><thead><tr><th scope="col">{% translate "Value" %}</th><th scope="col" class="num">{% translate "Mean" %}</th><th scope="col" class="num">{% translate "Period before" %}</th><th scope="col" class="num">{% translate "Range" %}</th><th scope="col" class="num">{% translate "Latest" %}</th><th scope="col" class="num">{% translate "Days" %}</th></tr></thead>
+        <tbody>{% for v in values %}<tr><td>{{ v.name }} <span class="muted small">{{ v.concept|shown_unit }}</span></td><td class="num">{{ v.mean }}</td><td class="num">{{ v.before|default_if_none:"–" }}</td><td class="num">{{ v.low }}–{{ v.high }}</td><td class="num">{{ v.last }} <span class="muted small">{{ v.last_day|date:"d.m." }}</span></td><td class="num">{{ v.days }}</td></tr>{% endfor %}</tbody></table></div>
+    </section>{% endif %}
+
+    {% if cpap %}<section><h3>{% translate "CPAP use" %}</h3>
+      <p>{% blocktranslate with used=cpap.used nights=cpap.nights compliant=cpap.compliant percent=cpap.percent hours=cpap.hours %}Used on {{ used }} of {{ nights }} nights; at least 4 hours on {{ compliant }} nights ({{ percent }} %). On average {{ hours }} hours per night of use.{% endblocktranslate %}
+        {% if cpap.ahi is not None %}{% blocktranslate with ahi=cpap.ahi %}AHI on average {{ ahi }}/h.{% endblocktranslate %}{% endif %}
+        {% if cpap.leak is not None %}{% blocktranslate with leak=cpap.leak %}Leak (95th percentile, median) {{ leak }} L/s.{% endblocktranslate %}{% endif %}
+        {% if cpap.pressure is not None %}{% blocktranslate with pressure=cpap.pressure %}Pressure (95th percentile, median) {{ pressure }} cmH₂O.{% endblocktranslate %}{% endif %}</p>
+    </section>{% endif %}
+
+    {% if menopause %}<section><h3>{% translate "Menopause" %}</h3>
+      <ul>
+        {% if menopause.flushes %}<li>{% blocktranslate with mean=menopause.flushes.mean days=menopause.flushes.days high=menopause.flushes.high %}Hot flushes: {{ mean }} a day on average ({{ days }} days entered, at most {{ high }}){% endblocktranslate %}{% if menopause.flushes.before is not None %}; {% blocktranslate with before=menopause.flushes.before %}period before: {{ before }}{% endblocktranslate %}{% endif %}.
+          {% if menopause.severity_days %}{% blocktranslate with n=menopause.strong_days of=menopause.severity_days %}Severe on {{ n }} of {{ of }} days.{% endblocktranslate %}{% endif %}</li>{% endif %}
+        {% if menopause.bother is not None %}<li>{% blocktranslate with b=menopause.bother %}How much they got in the way: {{ b }} on average (0 not at all to 3 strongly).{% endblocktranslate %}</li>{% endif %}
+        {% if menopause.sweats %}<li>{% blocktranslate with n=menopause.sweats.nights of=menopause.sweats.of %}Night sweats in {{ n }} of {{ of }} nights entered.{% endblocktranslate %}
+          {% if menopause.sleep %}{% blocktranslate with w=menopause.sleep.with wo=menopause.sleep.without %}Sleep after nights with sweats {{ w }} h, otherwise {{ wo }} h.{% endblocktranslate %}{% endif %}</li>{% endif %}
+        <li>{% if menopause.bleeding_days %}{% blocktranslate count n=menopause.bleeding_days %}Bleeding in this period: on {{ n }} day.{% plural %}Bleeding in this period: on {{ n }} days.{% endblocktranslate %}{% else %}{% translate "No bleeding in this period." %}{% endif %}
+          {% if menopause.last_bleeding %}{% blocktranslate with date=menopause.last_bleeding|date:"SHORT_DATE_FORMAT" %}Last bleeding: {{ date }}.{% endblocktranslate %}{% endif %}</li>
+        {% if menopause.symptoms %}<li>{% translate "Other complaints (days)" %}: {% for label, n in menopause.symptoms %}{{ label }} ({{ n }}){% if not forloop.last %}, {% endif %}{% endfor %}</li>{% endif %}
+        {% if menopause.triggers %}<li>{% translate "Noted with it" %}: {% for label, n in menopause.triggers %}{{ label }} ({{ n }}){% if not forloop.last %}, {% endif %}{% endfor %}</li>{% endif %}
+      </ul>
+    </section>{% endif %}
+
+    {% if questionnaires %}<section><h3>{% translate "Questionnaires" %}</h3>
+      <ul>{% for q in questionnaires %}<li><strong>{{ q.name }}</strong>: {% for r in q.rows|slice:":4" %}{{ r.day|date:"d.m.y" }} <strong>{{ r.score }}</strong>{% if r.band %} ({{ r.band }}){% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</li>{% endfor %}</ul>
+    </section>{% endif %}
+
+    {% if lab %}<section><h3>{% translate "Latest laboratory values" %}</h3>
+      {% include "health/_lab_table.html" with lab=lab %}
+    </section>{% endif %}
+    <p class="muted small">{% translate "Means: one value per day (the most reliable source), blood pressure and blood glucose: every measurement. No diagnosis; for the conversation." %}</p>
+  </article>
+  </td></tr></tbody></table>

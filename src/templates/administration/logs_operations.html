@@ -1,0 +1,33 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Operations log" %}{% endblock %}
+{% block content %}
+  <div class="page-head"><div class="page-title"><h1>{% translate "Operations log" %}</h1></div><div class="page-actions"></div></div>
+  <p class="page-intro">{% blocktranslate %}For the quality of {{ brand }}: synchronisations per source and data type, file imports, background jobs, mails, requests to the assistant's provider, errors and slow pages - how often, how long, which kind of error. No person, no address, no content. 90 days.{% endblocktranslate %}</p>
+  {% include "administration/_page/tabs.html" %}
+  <form method="get" class="filter-form">
+    <input type="hidden" name="period" value="{{ period }}">
+    <label>{% translate "Area" %} <select name="kind"><option value="">{% translate "all" %}</option>{% for k, v in kinds.items %}<option value="{{ k }}"{% if k == kind %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+    <button type="submit" class="button-secondary">{% translate "Show" %}</button>
+  </form>
+
+  <h2>{% translate "Summary" %}</h2>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Summary' %}"><table>
+    <thead><tr><th scope="col">{% translate "Area" %}</th><th scope="col" class="num">{% translate "Runs" %}</th><th scope="col" class="num">{% translate "Failed" %}</th><th scope="col" class="num">{% translate "Median" %}</th><th scope="col" class="num">{% translate "95 %" %}</th></tr></thead>
+    <tbody>{% for s in summary %}<tr><th scope="row"><a href="?period={{ period }}&amp;kind={{ s.kind }}">{{ s.name }}</a></th><td class="num">{{ s.total }}</td>
+      <td class="num">{% if s.failed %}<strong>{{ s.failed }}</strong> ({{ s.rate }} %){% else %}0{% endif %}</td>
+      <td class="num">{% if s.median is not None %}{{ s.median|floatformat:0 }} ms{% else %}–{% endif %}</td><td class="num">{% if s.p95 is not None %}{{ s.p95|floatformat:0 }} ms{% else %}–{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h2>{% translate "By source, job or page" %}</h2>
+  {% if names %}<div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'By source, job or page' %}"><table>
+    <thead><tr><th scope="col">{% translate "Area" %}</th><th scope="col">{% translate "Name" %}</th><th scope="col" class="num">{% translate "Runs" %}</th><th scope="col" class="num">{% translate "Failed" %}</th><th scope="col" class="num">{% translate "Median" %}</th><th scope="col">{% translate "Last failure" %}</th></tr></thead>
+    <tbody>{% for n in names %}<tr><td>{{ n.kind }}</td><td><code>{{ n.name|default:"–" }}</code></td><td class="num">{{ n.total }}</td><td class="num">{% if n.failed %}<strong>{{ n.failed }}</strong> ({{ n.rate }} %){% else %}0{% endif %}</td><td class="num">{% if n.median is not None %}{{ n.median|floatformat:0 }} ms{% else %}–{% endif %}</td><td>{{ n.last_failed|date:"SHORT_DATETIME_FORMAT"|default:"–" }}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}<p class="muted">{% translate "Nothing in this period." %}</p>{% endif %}
+
+  <h2>{% translate "Kinds of errors" %}</h2>
+  {% if codes %}<div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Kinds of errors' %}"><table>
+    <thead><tr><th scope="col">{% translate "Area" %}</th><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Kind of error" %}</th><th scope="col" class="num">{% translate "How often" %}</th><th scope="col">{% translate "Last" %}</th></tr></thead>
+    <tbody>{% for c in codes %}<tr><td>{{ c.kind }}</td><td><code>{{ c.name|default:"–" }}</code></td><td><code>{{ c.code }}</code></td><td class="num">{{ c.count }}</td><td>{{ c.last|date:"SHORT_DATETIME_FORMAT" }}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}<p class="muted">{% translate "No failures in this period." %}</p>{% endif %}
+{% endblock %}

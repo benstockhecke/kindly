@@ -1,0 +1,31 @@
+{% load i18n %}<!DOCTYPE html>
+{# Shown by Caddy while the maintenance mode is on (ADR-0146): self-contained, so that it never depends on a file of the release. #}
+<html lang="{{ LANGUAGE_CODE|default:'de'|slice:':2' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% translate "Maintenance" %} · {{ brand }}</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #f7f5f0; --fg: #1f2a28; --muted: #55625f; --accent: #3f7d6e; --card: #ffffff; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #151b1a; --fg: #e8eeec; --muted: #a9b6b3; --accent: #7cc0ae; --card: #1e2725; } }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg);
+           font: 1.0625rem/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 34rem; margin: 1.5rem; padding: 2rem; background: var(--card); border-radius: 12px;
+           border-top: 4px solid var(--accent); }
+    h1 { margin: 0 0 0.75rem; font-size: 1.5rem; }
+    p { margin: 0 0 0.75rem; }
+    .brand { color: var(--accent); font-weight: 600; letter-spacing: 0.02em; margin-bottom: 1rem; }
+    .muted { color: var(--muted); font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="brand">{{ brand }}</p>
+    <h1>{% translate "We are doing maintenance" %}</h1>
+    {% if message %}<p>{{ message|linebreaksbr }}</p>{% else %}<p>{% blocktranslate %}{{ brand }} is not available for a short while. Your data is safe.{% endblocktranslate %}</p>{% endif %}
+    {% if until %}<p>{% blocktranslate with day=until|date:"l, j. F" time=until|time:"H:i" %}Expected back: {{ day }}, {{ time }}.{% endblocktranslate %}</p>{% endif %}
+    <p class="muted">{% translate "Please try again later. This page does not reload by itself." %}</p>
+  </main>
+</body>
+</html>

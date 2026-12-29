@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n icons %}
+{% block head_title %}{% translate "Switch role" %}{% endblock %}
+{% block content %}
+  {# two roles of one person behind one sign-in (ADR-0154) #}
+  <h1>{% translate "Switch role" %}</h1>
+  <p>{% translate "You sign in once and work in one role at a time. The two roles never see each other's data." %}</p>
+  <ul class="plain-list role-list">{% for r in roles %}
+    <li class="card">
+      <form method="post">{% csrf_token %}<input type="hidden" name="role" value="{{ r.user.pk }}">
+        <h2>{% include "accounts/_role_name.html" with role=r.user %}</h2>
+        <p class="small muted">{% if r.user.account_type == "relative" %}{% translate "The people who share with you as their caring relative." %}{% elif r.user.account_type == "professional" %}{% translate "The people you accompany professionally." %}{% else %}{% translate "Your own health data." %}{% endif %}</p>
+        {% if r.current %}<p><strong>{% translate "Active now" %}</strong></p>{% else %}<button type="submit">{% translate "Switch to this role" %}</button>{% endif %}
+      </form>
+    </li>{% endfor %}
+  </ul>
+  <p class="small muted">{% translate "Password, second factor and email address belong to your sign-in and are the same in both roles." %}</p>
+{% endblock %}

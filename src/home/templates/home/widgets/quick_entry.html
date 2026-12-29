@@ -1,0 +1,17 @@
+{% load i18n %}<form method="post" action="{% url 'home:entry' %}" class="w-form">{% csrf_token %}
+  <input type="hidden" name="entry" value="{{ b.entry }}">
+  {% if b.entry == "lab" %}
+    <label>{% translate "Laboratory value" %}
+      <select name="concept" required><option value="">–</option>{% for c in b.labs %}<option value="{{ c.code }}">{{ c.name }}{% if c.unit %} ({{ c.unit }}){% endif %}</option>{% endfor %}</select></label>
+    <label>{% translate "Value" %} <input type="text" inputmode="decimal" name="value" required autocomplete="off"></label>
+  {% else %}
+    <div class="w-form-row">
+      {% for code, name, unit in b.fields %}<label>{{ name }}{% if unit %} ({{ unit }}){% endif %} <input type="text" inputmode="decimal" name="{{ code }}" autocomplete="off"></label>{% endfor %}
+    </div>
+    {% if b.entry == "tape" or b.entry == "caliper" %}<p class="w-note">{% if b.missing %}{% blocktranslate with what=b.missing|join:", " %}To calculate the body fat {{ brand }} needs in your profile: {{ what }}.{% endblocktranslate %} <a href="{% url 'personal_settings' %}">{% translate "Profile" %}</a>{% elif b.entry == "tape" %}{% blocktranslate %}{{ brand }} calculates the body fat with the Navy formula.{% endblocktranslate %}{% else %}{% blocktranslate %}{{ brand }} calculates the body fat with the Jackson-Pollock equation.{% endblocktranslate %}{% endif %}</p>{% endif %}
+  {% endif %}
+  <div class="w-form-row">
+    <label>{% translate "Date" %} <input type="date" name="day" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></label>
+    <button type="submit">{% translate "Save" %}</button>
+  </div>
+</form>

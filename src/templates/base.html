@@ -1,0 +1,172 @@
+{% load i18n static icons %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE|slice:":2" }}"{% if user.is_authenticated and user.is_staff or user.is_authenticated and user.is_superuser %} class="admin-mode"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block head_title %}{% endblock head_title %} · {{ brand }}</title>
+  <link rel="stylesheet" href="{% static 'css/kindly.css' %}">
+  {# the font early, so text does not jump when it arrives (ADR-0110) #}
+  <link rel="preload" href="{% static 'fonts/AtkinsonHyperlegibleNext-Regular.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/AtkinsonHyperlegibleNext-SemiBold.woff2' %}" as="font" type="font/woff2" crossorigin>
+  {# the word mark as an icon until the final logo (decision 5.1, DR-01) #}
+  <link rel="icon" href="{% static 'brand/favicon.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="{% static 'brand/favicon-32.png' %}" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="{% static 'brand/apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% static 'brand/manifest.webmanifest' %}">
+  <meta name="theme-color" content="#3f7d6e">
+  {% if tour %}<link rel="stylesheet" href="{% static 'css/tour.css' %}">{% endif %}
+  {% block extra_head %}{% endblock extra_head %}
+</head>
+<body{% if simple and not admin_nav or admin_nav %} class="{% if admin_nav %}admin-layout{% else %}mode-simple{% endif %}"{% endif %} data-confirm="{% translate 'Really delete? This cannot be undone.' %}" data-show-password="{% translate 'Show password' %}" data-hide-password="{% translate 'Hide password' %}"{% if session_left is not None %} data-session-left="{{ session_left }}" data-keep-alive="{% url 'session_keep_alive' %}" data-csrf="{{ csrf_token }}"{% endif %}>
+  <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>{# B15: past the menu with one key #}
+  {% if mfa_pending or consent_pending %}
+  {# A second factor is mandatory and missing, or the consent to process health data (ADR-0103): only that step is reachable, so no menu (ADR-0075). #}
+  <header class="site-header{% if user.is_staff or user.is_superuser %} site-header--admin{% endif %}">
+    <span class="brand">{{ brand }}{% if user.is_staff or user.is_superuser %} <span class="brand-mode">{% translate "Administration" %}</span>{% endif %}</span>
+    <nav aria-label="{% translate 'Main navigation' %}"><a href="{% url 'account_logout' %}">{% translate "Sign out" %}</a></nav>
+  </header>
+  {% elif user.is_authenticated and user.is_staff or user.is_authenticated and user.is_superuser %}
+  {# Admin accounts: administration only, recognisably different (ADR-0012); the menu from one register (ADR-0152) #}
+  <header class="site-header site-header--admin admin-head{% if not admin_nav.row %} admin-head--menu{% endif %}">
+    <a class="brand" href="{% url 'administration:index' %}">{{ brand }} <span class="brand-mode">{% translate "Administration" %}</span></a>
+    {% if admin_nav.here %}<span class="admin-here">{{ admin_nav.here.label }}</span>{% endif %}
+    {% if not admin_nav.row %}<a class="admin-menu-button" href="#admin-nav" role="button" aria-controls="admin-nav" aria-expanded="false" data-admin-menu>{% icon "menu" %}<span>{% translate "Menu" %}</span></a>{% endif %}
+    <details class="profile-menu admin-account">
+      <summary>{% include "includes/avatar.html" %}<span class="profile-name">{{ profile.mail|default:user.email }}</span><span class="visually-hidden">: {% translate "My account" %}</span></summary>
+      <div class="profile-menu-body">
+        <a href="{% url 'personal_settings' %}">{% icon "settings" %} {% translate "My account" %}</a>
+        <a href="{% url 'administration:index' %}?tour=1">{% icon "info" %} {% translate "Show the introduction" %}</a>
+        <a href="{% url 'account_logout' %}">{% icon "log-out" %} {% translate "Sign out" %}</a>
+      </div>
+    </details>
+  </header>
+  {% if admin_nav %}{% include "administration/_nav.html" %}{% endif %}
+  {% else %}
+  <header class="site-header">
+    <a class="brand" href="{% url 'home' %}">{{ brand }}{% if kindly_beta %} <span class="beta-badge">{% translate "Beta" %}</span>{% endif %}</a>
+    <nav class="main-nav" aria-label="{% translate 'Main navigation' %}">
+      {% if user.is_authenticated and user.accompanies %}{% if user.accompanying_approved %}
+        {% for p in pro_nav %}<a href="{{ p.url }}"{% if p.active %} aria-current="page"{% endif %}>{% icon p.icon %}<span>{{ p.label }}</span>{% if p.count %}<span class="due-dot">{{ p.count }}</span>{% endif %}</a>{% endfor %}{% endif %}
+      {% elif user.is_authenticated %}{% if not focus_mode %}{# the guided start shows no menu, on laptops too (UXP-16) #}
+        {% for p in nav_places %}{% if not p.launch or assistant_chat %}<a href="{{ p.url }}"{% if p.launch %} data-assistant-launch{% endif %}{% if p.active %} aria-current="page"{% endif %}>{% icon p.icon %}<span>{{ p.label }}</span>{% if p.launch %}<span class="due-dot" data-assistant-badge hidden></span>{% endif %}{% if p.key == "today" and reminders_due %}<span class="due-dot" title="{% translate 'Due now' %}">{% if reminders_due > 9 %}9+{% else %}{{ reminders_due }}{% endif %}</span>{% endif %}</a>{% endif %}{% endfor %}
+        {% if nav_more %}<details class="main-more"><summary{% if nav_more_active_desktop %} class="is-current"{% endif %}>{% icon "menu" %}<span>{% translate "More" %}</span>{% if nav_more_active_desktop %}<span class="visually-hidden"> ({% translate "current page inside" %})</span>{% endif %}</summary>
+          <div class="main-more-body">{% include "includes/nav_more.html" with desktop=True %}</div></details>{% endif %}{% endif %}
+      {% else %}
+        <a href="{% url 'account_login' %}">{% translate "Sign in" %}</a>
+      {% endif %}
+    </nav>
+    {% if nav_places and not focus_mode %}
+      <a class="button entry-button{% if nav_entry %} is-current{% endif %}" href="{% url 'entry' %}">{% icon "plus" %}<span>{% translate "Enter" %}</span></a>
+    {% endif %}
+    <div class="header-end">{# crisis help and profile stay together at the right, also when large text wraps the head #}
+    {% if nav_places and not focus_mode %}
+      {% if messages_shown and nav_header %}<a class="messages-link{% if nav_header.active %} is-current{% endif %}" href="{{ nav_header.url }}"{% if nav_header.active %} aria-current="page"{% endif %} aria-label="{% if messages_unread %}{% blocktranslate count n=messages_unread %}Messages, {{ n }} unread{% plural %}Messages, {{ n }} unread{% endblocktranslate %}{% else %}{% translate 'Messages' %}{% endif %}" title="{% translate 'Messages' %}">{% icon "message-square-text" %}{% if messages_unread %}<span class="due-dot">{% if messages_unread > 9 %}9+{% else %}{{ messages_unread }}{% endif %}</span>{% endif %}</a>{% endif %}
+      {% if nav_crisis and crisis_hints %}<a class="crisis-link" href="{% url 'mind:crisis' %}" aria-label="{% translate 'Help in a crisis' %}" title="{% translate 'Help in a crisis' %}">{% icon "life-buoy" %}<span class="crisis-long">{% translate "Help in a crisis" %}</span><span class="crisis-short">{% translate "Help" context "crisis" %}</span></a>{% endif %}
+    {% endif %}
+    {% if assistant_chat.ready and nav_places and not focus_mode and not consent_pending %}{# one tap on every page (ADR-0186): tablet and desktop; on the phone the bar holds it #}
+      <button type="button" class="button-secondary button-small head-assistant{% if nav_assistant_in_row %} head-assistant--row{% endif %}" data-assistant-launch aria-keyshortcuts="Control+K Meta+K" title="{% translate 'Assistant' %} (Ctrl+K)">{% icon "sparkles" %}<span>{% translate "Assistant" %}</span><span class="due-dot" data-assistant-badge hidden></span></button>
+    {% endif %}
+    {% if nav_help and not focus_mode %}{# the help of this page (request, 2026-12-12, modules/help.py #}
+      <details class="help-menu"><summary title="{% translate 'Help for this page' %}">{% icon "info" %}<span class="help-long">{% translate "Help" %}</span></summary>
+        <div class="help-menu-body">{% if nav_help.title %}<p class="help-title">{{ nav_help.title }}</p>{% endif %}<p>{{ nav_help.text }}</p></div></details>
+    {% endif %}
+    {# Beta: a bug reported in two clicks from every page (request, 2026-12-08; the same dialog as in the menus #}
+    {% if kindly_beta and user.is_authenticated and not user.is_staff and not user.is_superuser and not mfa_pending and not consent_pending %}
+      <button type="button" class="button-secondary button-small report-button" data-feedback-open aria-label="{% translate 'Report a bug' %}" title="{% translate 'Report a bug or an idea' %}">{% icon "megaphone" %}<span class="report-long">{% translate "Report a bug" %}</span></button>
+    {% endif %}
+    {% if user.is_authenticated and profile and not user.acting_for %}
+      <details class="profile-menu">
+        {# the visible name is part of the accessible name (B07; WCAG 2.5.3) #}
+        <summary>{% include "includes/avatar.html" %}<span class="profile-name">{{ profile.name|default:profile.mail }}</span><span class="visually-hidden">: {% translate "Your profile and settings" %}</span></summary>
+        <div class="profile-menu-body">{# only the account (ADR-0167, E1): who, role, settings, view, sign out #}
+          <p class="profile-who"><strong>{{ profile.name|default:profile.mail }}</strong><br><span class="small muted">{% include "accounts/_role_name.html" with role=user %}</span></p>
+          {% if profile.two_roles %}<a href="{% url 'profile_switch' %}">{% icon "users" %} {% translate "Switch role" %}</a>{% endif %}
+          <a href="{% url 'personal_settings' %}"{% if nav_settings %} aria-current="page"{% endif %}>{% icon "settings" %} {% translate "Settings" %}</a>
+          <a href="{% url 'home' %}?tour=1">{% icon "info" %} {% translate "Show the introduction" %}</a>
+          {% if not user.accompanies %}
+            <form method="post" action="{% url 'view_mode' %}" class="view-switch">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <span>{% translate "View" %}</span>
+              <button type="submit" name="mode" value="simple"{% if simple %} aria-pressed="true"{% endif %}>{% translate "simple" %}</button><button type="submit" name="mode" value="full"{% if not simple %} aria-pressed="true"{% endif %}>{% translate "detailed" %}</button>
+            </form>
+          {% endif %}
+          <hr>
+          <a href="{% url 'account_logout' %}">{% icon "log-out" %} {% translate "Sign out" %}</a>
+        </div>
+      </details>
+    {% endif %}
+    </div>
+  </header>
+  {% if pro_nav and not consent_pending and not user.acting_for %}
+    <nav class="tabbar tabbar--pro" aria-label="{% translate 'Main navigation' %}">
+      {% for p in pro_nav %}<a href="{{ p.url }}"{% if p.active %} aria-current="page"{% endif %}{% if p.short != p.label %} aria-label="{{ p.label }}"{% endif %}>{% icon p.icon %}<span>{{ p.short }}</span>{% if p.count %}<span class="due-dot">{{ p.count }}</span>{% endif %}</a>{% endfor %}
+    </nav>
+  {% endif %}
+  {% if nav_places and not focus_mode and not consent_pending %}
+    <nav class="tabbar" aria-label="{% translate 'Main navigation' %}">
+      {% for p in nav_phone %}{% if p.entry %}<a href="{% url 'entry' %}" class="tabbar-entry"{% if nav_entry %} aria-current="page"{% endif %}>{% icon "plus" %}<span>{% translate "Enter" %}</span></a>{% elif not p.launch or assistant_chat %}<a href="{{ p.url }}"{% if p.launch %} data-assistant-launch{% endif %}{% if p.active %} aria-current="page"{% endif %}{% if p.short != p.label %} aria-label="{{ p.label }}"{% endif %}>{% icon p.icon %}<span>{{ p.short }}</span>{% if p.launch %}<span class="due-dot" data-assistant-badge hidden></span>{% endif %}{% if p.key == "today" and reminders_due %}<span class="due-dot">{% if reminders_due > 9 %}9+{% else %}{{ reminders_due }}{% endif %}</span>{% endif %}</a>{% endif %}{% endfor %}
+      <details class="tabbar-more"><summary{% if nav_more_active %} class="is-current"{% endif %}>{% icon "menu" %}<span>{% translate "More" %}</span>{% if nav_more_active %}<span class="more-dot" aria-hidden="true"></span><span class="visually-hidden"> ({% translate "current page inside" %})</span>{% endif %}</summary>
+        <div class="tabbar-more-body">{% include "includes/nav_more.html" %}</div></details>
+    </nav>
+  {% endif %}
+  {% endif %}
+  {% if user.acting_for %}<div class="proxy-banner" role="status">{% blocktranslate with name=user.acting_for.name %}You are acting for {{ name }}.{% endblocktranslate %}
+    <form method="post" action="{% url 'proxy_end' %}">{% csrf_token %}<button type="submit" class="button-small">{% blocktranslate %}Back to my own {{ brand }}{% endblocktranslate %}</button></form></div>{% endif %}
+  {% if kindly_beta and user.is_authenticated and not user.is_staff and not user.is_superuser and not mfa_pending and not consent_pending %}{% include "includes/feedback_dialog.html" %}{% endif %}
+  <main class="content{% if nav_settings %} content--settings{% endif %} {% block main_class %}{% endblock main_class %}" id="main" tabindex="-1">
+    {% if admin_nav.crumbs %}<nav class="crumbs" aria-label="{% translate 'You are here' %}"><ol>{% for c in admin_nav.crumbs %}<li>{% if c.url %}<a href="{{ c.url }}">{{ c.label }}</a>{% else %}{{ c.label }}{% endif %}</li>{% endfor %}</ol></nav>{% endif %}
+    {% if nav_topic_switch %}{% with s=nav_topic_switch %}<nav class="topic-switch" aria-label="{% translate 'My topics' %}">
+      <details class="topic-switch-menu"><summary>{% if s.current %}{% icon s.current.icon %}<span>{{ s.current.label }}</span>{% else %}<span>{% translate "Choose a topic" %}</span>{% endif %}<span class="topic-switch-hint">{% blocktranslate count n=s.topics|length %}{{ n }} topic{% plural %}{{ n }} topics{% endblocktranslate %} ▾</span></summary>
+        <div class="topic-switch-list">{% for t in s.topics %}<a href="{{ t.url }}"{% if t.active %} aria-current="page"{% endif %}>{% icon t.icon %}<span>{{ t.label }}</span></a>{% endfor %}</div>
+      </details>
+      {% if s.crisis %}<a class="topic-switch-crisis" href="{{ s.crisis.url }}"{% if s.crisis.active %} aria-current="page"{% endif %}>{% icon s.crisis.icon %}<span>{{ s.crisis.label }}</span></a>{% endif %}
+    </nav>{% endwith %}{% endif %}
+    {% if nav_tabs %}<nav class="hub-tabs" aria-label="{% translate 'Pages' %}">{% for t in nav_tabs %}<a href="{{ t.url }}"{% if t.active %} aria-current="page"{% endif %}>{% icon t.icon %}<span>{{ t.label }}</span></a>{% endfor %}</nav>{% endif %}
+    {% if nav_subs %}<nav class="sub-tabs" aria-label="{% translate 'Sections' %}">{% for s in nav_subs %}<a href="{{ s.url }}"{% if s.active %} aria-current="page"{% endif %}>{{ s.label }}</a>{% endfor %}</nav>{% endif %}
+    {% if mfa_pending %}
+      <div class="mfa-required" role="status">
+        <h2>{% translate "First set up a second factor" %}</h2>
+        <p>{% if user.is_staff or user.is_superuser %}{% translate "Administration accounts must sign in with a second factor. Until it is set up, only this page is reachable." %}{% elif user.is_professional %}{% translate "Professional accounts read the health data of other people and must sign in with a second factor. Until it is set up, only this page is reachable." %}{% else %}{% blocktranslate %}{{ brand }} asks every account to sign in with a second factor. Until it is set up, only this page is reachable.{% endblocktranslate %}{% endif %}
+          {% translate "Choose a way below, for example an authenticator app (such as the one in your password manager). Afterwards everything is available as usual." %}</p>
+      </div>
+    {% endif %}
+    {% if mfa_due %}<p class="callout mfa-soon" role="status">{% blocktranslate with date=mfa_due|date:"SHORT_DATE_FORMAT" %}You read the health data of other people: from {{ date }} on, signing in needs a second factor. Please set one up now, it takes two minutes.{% endblocktranslate %} <a href="{% url 'mfa_index' %}">{% translate "Set up a second factor" %}</a></p>{% endif %}
+    {% if maintenance_on %}<p class="maintenance-banner" role="status">{% translate "The maintenance mode is on: everybody else sees the maintenance page." %} <a href="{% url 'administration:operations' %}">{% translate "Maintenance and announcements" %}</a></p>{% endif %}
+    {% include "includes/announcements.html" %}
+    {% if nav_settings and not mfa_pending %}{% include "accounts/_settings_nav.html" %}{% endif %}
+    {% block before_content %}{% endblock before_content %}
+    {% if messages %}
+      <ul class="messages" role="status" aria-live="polite">
+        {% for message in messages %}<li class="message message-{{ message.level_tag }}"{% if message.level_tag == "error" %} role="alert"{% endif %}{% if "field:" in message.extra_tags %} data-field="{{ message.extra_tags|cut:'field:' }}"{% endif %}>{{ message }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock content %}
+    {% block after_content %}{% endblock after_content %}
+  </main>
+  <footer class="site-footer"><a href="{% url 'privacy' %}">{% translate "Privacy notice" %}</a> · <a href="{% url 'imprint' %}">{% translate "Imprint" %}</a></footer>
+  {% block extra_body %}{% endblock extra_body %}
+  {% if assistant_chat and not focus_mode and not consent_pending %}{% include "assistant/_chat.html" %}{% endif %}
+  {% if tour %}{# the interactive introduction (modules/tour.py, ADR-0193) #}<div id="tour" hidden data-csrf="{{ csrf_token }}" data-done="{% url 'tour_done' %}"></div>{{ tour|json_script:"tour-steps" }}<script src="{% static 'js/tour.js' %}" defer></script>{% endif %}
+  <script src="{% static 'js/confirm.js' %}" defer></script>
+  {% if announcement_window %}<script src="{% static 'js/notices.js' %}" defer></script>{% endif %}
+  <script src="{% static 'js/tabs.js' %}" defer></script>
+  <script src="{% static 'js/password.js' %}" defer></script>
+  <script src="{% static 'js/keep.js' %}" defer></script>
+  <script src="{% static 'js/menus.js' %}" defer></script>
+  {% if admin_nav and not admin_nav.row %}<script src="{% static 'js/admin.js' %}" defer></script>{% endif %}
+  {% if session_left is not None %}<script src="{% static 'js/session.js' %}" defer></script>
+  <dialog class="session-dialog" data-session-dialog role="alertdialog" aria-labelledby="session-title" aria-describedby="session-text">
+    <h2 id="session-title">{% translate "Still there?" %}</h2>
+    <p id="session-text" data-session-text data-ended="{% translate 'You have been signed out. What you typed is kept in this tab: after signing in again it is filled in once more.' %}" data-final="{% translate 'The longest time for one sign-in is reached. Please save what you are writing now; then you sign in again.' %}">{% translate "For your safety you will be signed out in two minutes unless you do something." %}</p>
+    <p class="session-actions"><button type="button" data-session-stay>{% translate "Stay signed in" %}</button> <a class="button button-secondary" href="{% url 'account_login' %}" data-session-login hidden>{% translate "Sign in again" %}</a></p>
+  </dialog>{% endif %}
+  {% if kindly_beta and user.is_authenticated and not user.is_staff and not user.is_superuser and not mfa_pending %}<script src="{% static 'js/feedback.js' %}" defer></script>{% endif %}
+  {% if user.is_authenticated %}{# Pages are fetched ahead while the pointer rests on a link (Chrome, Edge); nothing that changes anything #}
+  <script type="speculationrules">
+  {"prefetch": [{"where": {"and": [{"href_matches": "/*"},
+      {"not": {"href_matches": ["/accounts/*", "/admin*", "/administration/*", "/*/file/*", "/*download*", "/*export*", "/*logout*", "/*\\?*edit=*"]}},
+      {"not": {"selector_matches": "[data-no-prefetch], [download], [target=_blank]"}}]},
+    "eagerness": "moderate"}]}
+  </script>{% endif %}
+</body>
+</html>

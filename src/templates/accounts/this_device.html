@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "This device" %}{% endblock %}
+{% block main_class %}content--settings{% endblock %}
+
+{% block content %}
+  <h1>{% if asked %}{% translate "Trust this device?" %}{% else %}{% translate "This device" %}{% endif %}</h1>
+  {% if state == "trusted" %}
+    <p>{% blocktranslate with date=until|date:"SHORT_DATETIME_FORMAT" %}This device is trusted. It stays signed in until {{ date }}, also when you do not use it for a while.{% endblocktranslate %}</p>
+    <p>{% translate "Changing your password, email address or second factor, downloading your data and deleting your account still ask for your password again." %}</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="untrust">
+      <button type="submit" class="button-secondary" data-confirm="{% translate 'No longer trust this device? You are signed out here.' %}">{% translate "No longer trust this device" %}</button>
+    </form>
+  {% else %}
+    <p>{% blocktranslate %}Normally you are signed out after a while without activity and after a few hours at the latest. That protects your data on shared or lost devices. On a device only you use, for example your phone with the app, you can trust it: it then stays signed in for {{ days }} days.{% endblocktranslate %}</p>
+    {% if state == "offer" %}
+      <ul class="small">
+        <li>{% translate "Only trust a device that only you use and that is locked with a PIN, fingerprint or face." %}</li>
+        <li>{% translate "Whoever holds the unlocked device can open your data without signing in." %}</li>
+        <li>{% translate "You end the trust here, under “Signed-in devices” or by changing your password." %}</li>
+      </ul>
+      <form method="post" class="device-answers">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" name="action" value="trust">{% blocktranslate %}Trust this device for {{ days }} days{% endblocktranslate %}</button>
+        {% if asked %}
+          <button type="submit" name="action" value="later" class="button-secondary">{% translate "Not this time" %}</button>
+          <button type="submit" name="action" value="never" class="button-secondary">{% translate "Never ask on this device" %}</button>
+        {% endif %}
+      </form>
+      {% if asked %}<p class="small muted">{% translate "You can change this later under Settings, “This device”." %}</p>{% endif %}
+    {% elif state == "factor" %}
+      <p class="callout">{% translate "Only with a second factor: set one up first." %} <a href="{% url 'mfa_index' %}">{% translate "Two-factor authentication" %}</a></p>
+    {% elif state == "sign_in" %}
+      <p class="callout">{% translate "Only right after signing in with your second factor: sign out and in again on this device, then come back here." %}</p>
+    {% elif state == "role" %}
+      <p class="callout">{% translate "Not for accounts that see the data of others." %}</p>
+    {% else %}
+      <p class="callout">{% translate "Trusted devices are switched off on this server." %}</p>
+    {% endif %}
+  {% endif %}
+  {% if not asked %}<p class="small muted"><a href="{% url 'usersessions_list' %}">{% translate "Signed-in devices" %}</a></p>{% endif %}
+{% endblock %}

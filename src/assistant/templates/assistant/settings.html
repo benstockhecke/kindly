@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% load i18n icons %}
+{% block head_title %}{% translate "Assistant" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "Your assistant" %}</h1>
+  <p class="lead-muted">{% translate "A conversation partner for questions about your records and a healthy everyday life. It makes no diagnoses and gives no treatment advice. You decide what it may see." %}</p>
+
+  {% if not second_factor %}<p class="callout callout--problem">{% icon "shield" %} {% translate "Because the chat can read your diary, medications and values, it needs two-factor sign-in first." %} <a href="{% url 'mfa_index' %}">{% translate "Set up two-factor sign-in" %}</a></p>{% endif %}
+  <section class="diary-card" id="privacy" aria-labelledby="privacy-title">
+    <h2 id="privacy-title">{% icon "shield" %} {% translate "Where your data go" %}</h2>
+    <p>{% blocktranslate %}For an answer, {{ brand }} sends your message, the chat so far, the memory and the data the assistant asks for (only from the areas you allowed) to your provider: Anthropic PBC or OpenAI, L.L.C., both in the USA.{% endblocktranslate %}</p>
+    <ul>
+      <li>{% translate "In the USA, authorities may access data, and the protection is not in every case equal to that in the EU." %}</li>
+      <li>{% translate "The provider's terms for API use apply; it may keep the data for a limited time to detect misuse. You have the contract with the provider through your own key." %}</li>
+      <li>{% blocktranslate %}{{ brand }} stores chat and memory encrypted; the administration never sees them, and people you share data with do not see them either.{% endblocktranslate %}</li>
+      <li>{% translate "You can withdraw at any time: then nothing is sent any more. Deleting the key has the same effect." %}</li>
+    </ul>
+    {% if consented %}
+      <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="consent_withdraw">
+        <p class="small">{% icon "check" %} {% blocktranslate with day=row.consent_at|date:"SHORT_DATE_FORMAT" %}You agreed on {{ day }}.{% endblocktranslate %}
+        <button type="submit" class="link-button">{% translate "Withdraw" %}</button></p></form>
+    {% else %}
+      <form method="post" class="w-form">{% csrf_token %}<input type="hidden" name="action" value="consent">
+        <p class="check-line"><input type="checkbox" name="agree" id="assistant-agree" required> <label for="assistant-agree">{% blocktranslate %}I agree that {{ brand }} sends my messages and the health data of the areas I choose below to my provider in the USA when I use the assistant. I know the risks named above.{% endblocktranslate %}</label></p>
+        <button type="submit">{% translate "Agree" %}</button>
+      </form>
+    {% endif %}
+    <details class="help-box">
+      <summary>{% translate "Protection against hidden instructions" %}</summary>
+      <p>{% blocktranslate %}Protection against hidden instructions: the assistant that reads your data never goes on the internet itself. When it needs current knowledge, it first looks in {{ brand }}'s shared research knowledge, where every statement is checked against its study; otherwise it asks a separate researcher general questions without your data, and only that researcher searches the web. The assistant cannot write its memory itself: entries come only from your own words or from insights that a separate check confirms in your values. Only the found sources are shown as links.{% endblocktranslate %}</p>
+    </details>
+  </section>
+
+  <section class="diary-card" aria-labelledby="access-title">
+    <h2 id="access-title">{% icon "settings" %} {% translate "1. Access" %}</h2>
+    {% if row.key_set %}
+      <p class="callout{% if row.key_status == 'rejected' %} callout--problem{% endif %}">
+        {% if row.key_status == "rejected" %}{% translate "Your provider rejected this key. Please enter a new one." %}
+        {% else %}{% icon "check" %} {% blocktranslate with provider=row.get_provider_display hint=row.key_hint %}Ready: {{ provider }}, key ending in …{{ hint }}.{% endblocktranslate %}{% endif %}
+      </p>
+    {% else %}
+      <p>{% translate "The assistant works with your own access to an AI provider. You pay the provider directly for what you use; for a normal conversation that is usually a few cents." %}</p>
+    {% endif %}
+    <details class="help-box"{% if not row.key_set %} open{% endif %}>
+      <summary>{% translate "How do I get an API key?" %}</summary>
+      <ol>
+        <li>{% translate "Anthropic (Claude): sign in at console.anthropic.com, add a payment method under Billing, then create a key under API Keys." %}</li>
+        <li>{% translate "OpenAI (ChatGPT): sign in at platform.openai.com, add credit under Billing, then create a key under API keys." %}</li>
+        <li>{% translate "Copy the key and paste it below. A ChatGPT or Claude subscription alone is not enough; the key comes from the developer console." %}</li>
+      </ol>
+    </details>
+    <form method="post" class="w-form">{% csrf_token %}<input type="hidden" name="action" value="key">
+      {{ form.as_p }}
+      <button type="submit">{% if row.key_set %}{% translate "Replace key" %}{% else %}{% translate "Save and switch on" %}{% endif %}</button>
+    </form>
+    {% if row.key_set %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="remove_key">
+      <button type="submit" class="button-secondary button-small" data-confirm="{% translate 'Delete the key? The assistant is then switched off; memory and chat stay.' %}" data-ask>{% translate "Delete key" %}</button></form>{% endif %}
+    <p class="muted small">{% blocktranslate %}The key is encrypted at once. Only {{ brand }}'s assistant process can use it, never the web application or the administration, and it is never shown again.{% endblocktranslate %}</p>
+  </section>
+
+  <section class="diary-card" aria-labelledby="data-title">
+    <h2 id="data-title">{% icon "shield" %} {% translate "2. What it may see" %}</h2>
+    <p>{% translate "Choose the data the assistant may read when it answers. Only what you tick goes to your provider, and only when it is needed for an answer. Under each answer you can see which data it used." %}</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="areas">
+      {% for x in packages %}
+        <fieldset class="assistant-package">
+          <legend><strong>{{ x.p.name }}</strong> <span class="muted small">{{ x.p.hint }}</span></legend>
+          <p class="small"><button type="button" class="link-button" data-package-all>{% translate "Choose all" %}</button> · <button type="button" class="link-button" data-package-none>{% translate "Choose none" %}</button></p>
+          {% for a in x.areas %}
+            <label class="module-row"><input type="checkbox" name="area" value="{{ a.a.key }}"{% if a.on %} checked{% endif %}>
+              <span><strong>{{ a.a.name }}</strong><br><span class="muted small">{{ a.a.hint }}</span></span></label>
+          {% endfor %}
+        </fieldset>
+      {% endfor %}
+      <label class="module-row"><input type="checkbox" name="proactive"{% if row.proactive %} checked{% endif %}>
+        <span><strong>{% translate "May speak up by itself" %}</strong><br><span class="muted small">{% translate "At most once a day on the start page, when it notices something helpful in your data." %}</span></span></label>
+      <fieldset><legend><strong>{% translate "Model" %}</strong></legend>
+        {% for m in models %}
+          <label class="module-row"><input type="radio" name="model" value="{{ m.value }}"{% if m.checked %} checked{% endif %}>
+            <span><strong>{{ m.name }}</strong><br><span class="muted small">{{ m.hint }}</span></span></label>
+        {% endfor %}
+      </fieldset>
+      <fieldset><legend><strong>{% translate "Depth of thought" %}</strong> <span class="muted small">{% translate "How long the assistant thinks before it answers. Deeper thinking is slower and uses more of your API credit." %}</span></legend>
+        {% for e in efforts %}
+          <label class="module-row"><input type="radio" name="effort" value="{{ e.value }}"{% if e.checked %} checked{% endif %}>
+            <span><strong>{{ e.name }}</strong><br><span class="muted small">{{ e.hint }}</span></span></label>
+        {% endfor %}
+      </fieldset>
+      <button type="submit">{% translate "Save" %}</button>
+    </form>
+  </section>
+
+  <section class="diary-card" id="calendars" aria-labelledby="calendars-title">
+    <h2 id="calendars-title">{% icon "calendar" %} {% translate "Calendars" %}</h2>
+    <p>{% blocktranslate %}Which calendars the assistant may read, and where it may add or delete entries. It can never do more than {{ brand }} itself may; each change you still confirm in the chat.{% endblocktranslate %}</p>
+    {% if not calendar_area %}<p class="muted small">{% translate "Tick the area appointments above first; without it the assistant sees no calendar." %}</p>{% endif %}
+    {% if calendars %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="calendars">
+      <table class="assistant-calendars">
+        <thead><tr><th scope="col">{% translate "Calendar" %}</th><th scope="col">{% translate "Read" %}</th><th scope="col">{% translate "Write" %}</th></tr></thead>
+        <tbody>
+        {% for c in calendars %}
+          <tr>
+            <th scope="row">{{ c.name }}{% if c.own %}<br><span class="muted small">{% translate "New entries go here" %}</span>{% endif %}</th>
+            <td>{% if c.read %}<label><input type="checkbox" name="cal_read" value="{{ c.key }}"{% if c.reading %} checked{% endif %}> <span class="visually-hidden">{% blocktranslate with name=c.name %}Read {{ name }}{% endblocktranslate %}</span></label>{% else %}<span class="muted" title="{% blocktranslate %}{{ brand }} does not read this calendar{% endblocktranslate %}">–</span>{% endif %}</td>
+            <td>{% if c.write %}<label><input type="checkbox" name="cal_write" value="{{ c.key }}"{% if c.writing %} checked{% endif %}> <span class="visually-hidden">{% blocktranslate with name=c.name %}Write in {{ name }}{% endblocktranslate %}</span></label><br><span class="muted small">{% if c.own %}{% translate "add entries" %}{% else %}{% translate "delete appointments" %}{% endif %}</span>{% else %}<span class="muted" title="{% blocktranslate %}{{ brand }} cannot write here{% endblocktranslate %}">–</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p><label><input type="checkbox" name="cal_auto"{% if calendar_auto %} checked{% endif %}> <strong>{% translate "Act on its own, without asking" %}</strong></label><br>
+      <span class="muted small">{% blocktranslate %}With this the assistant enters, changes and removes entries itself where you let it write above, only when it really helps, and tells you what it did. With the morning analysis it looks a week ahead. Appointments of your own calendars it can only remove, never change.{% endblocktranslate %}</span></p>
+      <button type="submit">{% translate "Save" %}</button>
+    </form>
+    {% else %}<p class="muted">{% translate "No calendar connected." %}</p>{% endif %}
+  </section>
+
+  <section class="diary-card" id="advisor" aria-labelledby="advisor-title">
+    <h2 id="advisor-title">{% icon "users" %} {% translate "Time advisor" %}</h2>
+    <p>{% blocktranslate %}An outside assistant that plans your days (e.g. a Claude project) can ask {{ brand }} as your health advisor: it reads the assistant's view of your days in plain words, lets it check plans (ok, concerns or a veto) and asks short questions. It never gets your values, findings or notes.{% endblocktranslate %}</p>
+    <p class="muted small">{% blocktranslate with url=mcp_url %}To connect it, add a custom connector with the address {{ url }} in your assistant; you then sign in here and agree.{% endblocktranslate %}</p>
+    {% if advisors %}
+      <ul class="plain-list">
+      {% for a in advisors %}
+        <li><strong>{{ a.name }}</strong> <span class="muted small">{% blocktranslate with since=a.since|date:"d.m.Y" %}since {{ since }}{% endblocktranslate %}</span>
+          <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="advisor_revoke"><input type="hidden" name="app" value="{{ a.id }}">
+            <button type="submit" class="button-secondary button-small" data-confirm="{% translate 'Take the access back?' %}" data-ask>{% translate "Take access back" %}</button></form></li>
+      {% endfor %}
+      </ul>
+    {% else %}<p class="muted">{% translate "No advisor connected." %}</p>{% endif %}
+    {% if advisor_log %}
+      <details><summary>{% translate "What it asked (last 14 days)" %}</summary>
+        <ul class="plain-list small">
+        {% for e in advisor_log %}
+          <li><span class="muted">{{ e.at|date:"d.m. H:i" }}</span> {{ e.what }}{% if e.verdict %} – <strong>{% if e.verdict == "veto" %}{% translate "veto" %}{% elif e.verdict == "concerns" %}{% translate "concerns" %}{% else %}{% translate "ok" %}{% endif %}</strong>{% endif %}{% if e.decision %} · {% if e.decision == "followed" %}{% translate "you followed it" %}{% elif e.decision == "overruled" %}{% translate "you decided otherwise" %}{% else %}{% translate "you changed the plan" %}{% endif %}{% if e.note %} ({{ e.note }}){% endif %}{% endif %}</li>
+        {% endfor %}
+        </ul>
+      </details>
+    {% endif %}
+  </section>
+
+  <section class="diary-card" id="morning" aria-labelledby="morning-title">
+    <h2 id="morning-title">{% icon "sunrise" %} {% translate "Morning analysis" %}</h2>
+    <p>{% translate "Every morning, shortly after you got up, the assistant looks at your recent data and gives you a few recommendations: for today, for this week and in general. You find them in the widget “Recommendations” on the start page." %}</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="morning">
+      <label class="module-row"><input type="checkbox" name="morning"{% if morning.on %} checked{% endif %}>
+        <span><strong>{% translate "Analyse every morning" %}</strong><br><span class="muted small">{% translate "Uses your API key once a morning, like a question in the chat: the assistant reads everything you allowed above, knows the chat and its memory, and puts its recommendations into the widget “Recommendations”." %}</span></span></label>
+      <fieldset><legend>{% translate "When" %}</legend>
+        <label class="module-row"><input type="radio" name="morning_when" value="wake"{% if morning.when == "wake" %} checked{% endif %}>
+          <span><strong>{% translate "After waking up" %}</strong><br><span class="muted small">{% if morning_sleep %}{% translate "As soon as last night's sleep has come in from your watch or app; at the latest at the time below." %}{% else %}{% translate "Needs your sleep from a watch or app; until it comes in, the analysis runs at the time below." %}{% endif %}</span></span></label>
+        <label class="module-row"><input type="radio" name="morning_when" value="time"{% if morning.when == "time" %} checked{% endif %}>
+          <span><strong>{% translate "At a fixed time" %}</strong></span></label>
+        <p><label for="morning-time">{% translate "Time (after waking up: at the latest)" %}</label>
+        <input type="time" id="morning-time" name="morning_time" value="{{ morning.time }}" required></p>
+      </fieldset>
+      <fieldset><legend>{% translate "Recommendations for" %}</legend>
+        <label class="module-row"><input type="checkbox" name="morning_horizon" value="today"{% if "today" in morning.horizons %} checked{% endif %}><span>{% translate "Today" %}</span></label>
+        <label class="module-row"><input type="checkbox" name="morning_horizon" value="week"{% if "week" in morning.horizons %} checked{% endif %}><span>{% translate "This week" %}</span></label>
+        <label class="module-row"><input type="checkbox" name="morning_horizon" value="general"{% if "general" in morning.horizons %} checked{% endif %}><span>{% translate "In general" %}</span></label>
+      </fieldset>
+      <p><button type="submit" class="button-small">{% translate "Save" %}</button></p>
+    </form>
+    {% if morning_switched_on %}
+      <form method="post" action="{% url 'home:add' %}" class="callout">{% csrf_token %}<input type="hidden" name="type" value="advice">
+        <p>{% translate "Switched on. Put the widget “Recommendations” on your start page to see them there." %}</p>
+        <button type="submit" class="button-small">{% translate "Put it on the start page" %}</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <section class="diary-card" id="instructions" aria-labelledby="instructions-title">
+    <h2 id="instructions-title">{% icon "message-square-text" %} {% translate "Your general instructions" %}</h2>
+    <p>{% translate "What the assistant should always keep in mind when it answers you, for example how short or detailed, the tone, or what you want to hear first. It follows this unless it goes against its safety rules." %}</p>
+    <form method="post" class="w-form">{% csrf_token %}<input type="hidden" name="action" value="instructions">
+      <p><label for="assistant-instructions">{% translate "Instructions" %}</label>
+      <textarea id="assistant-instructions" name="instructions" rows="5" maxlength="{{ instructions_most }}">{{ instructions }}</textarea></p>
+      <p><button type="submit" class="button-small">{% translate "Save" %}</button></p>
+    </form>
+  </section>
+
+  <section class="diary-card" id="memory" aria-labelledby="memory-title">
+    <h2 id="memory-title">{% icon "brain" %} {% translate "3. What it remembers" %}</h2>
+    <p>{% blocktranslate %}Two kinds of entries: what you told the assistant about yourself, and what it found in your values and {{ brand }} checked against them. Here you see everything. Change or delete what is wrong.{% endblocktranslate %}</p>
+    {% if condensed.text %}
+      <form method="post" class="assistant-profile">{% csrf_token %}<input type="hidden" name="action" value="profile_change">
+        <h3 id="profile-title">{% translate "Profile" %}</h3>
+        <p class="small muted">{% blocktranslate count n=condensed.n with days=condensed.days %}So that an answer stays affordable, the assistant gets entries older than {{ days }} days as this short profile ({{ n }} entry so far). The entries stay below, and the assistant can look them up. Correct the profile if something is wrong; if you delete it, it is made anew.{% plural %}So that an answer stays affordable, the assistant gets entries older than {{ days }} days as this short profile ({{ n }} entries so far). The entries stay below, and the assistant can look them up. Correct the profile if something is wrong; if you delete it, it is made anew.{% endblocktranslate %}</p>
+        <textarea name="text" rows="8" maxlength="1500" aria-labelledby="profile-title">{{ condensed.text }}</textarea>
+        <p><button type="submit" class="button-small button-secondary">{% translate "Change" %}</button>
+        <button type="submit" name="delete" value="1" class="button-small button-secondary">{% translate "Delete" %}</button></p>
+      </form>
+    {% endif %}
+    {% if memory %}
+      <ul class="assistant-memory">
+        {% for m in memory %}
+          <li><form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="memory_change"><input type="hidden" name="id" value="{{ m.id }}">
+            <span class="muted small memory-origin">{% if m.origin == "data" %}{% icon "chart-spline" %} {% blocktranslate with day=m.checked_at|date:"SHORT_DATE_FORMAT" %}from your values, checked on {{ day }}{% endblocktranslate %}{% else %}{% icon "message-square-text" %} {% translate "from you" %}{% endif %}</span>
+            <label class="visually-hidden" for="mem-{{ m.id }}">{% translate "Memory entry" %}</label>
+            <textarea id="mem-{{ m.id }}" name="text" rows="2" maxlength="300">{{ m.text }}</textarea>
+            <button type="submit" class="button-small button-secondary">{% translate "Change" %}</button>
+            <button type="submit" name="delete" value="1" class="button-small button-secondary" title="{% translate 'Delete' %}">{% icon "trash-2" _("Delete") %}</button>
+          </form>
+          <form method="post" class="inline-form memory-pin">{% csrf_token %}<input type="hidden" name="action" value="memory_pin"><input type="hidden" name="id" value="{{ m.id }}">
+            {% if m.pinned %}<span class="small muted">{% translate "Always word for word." %}</span> <button type="submit" name="pin" value="0" class="link-button">{% translate "May be condensed" %}</button>
+            {% else %}<button type="submit" name="pin" value="1" class="link-button">{% translate "Always word for word" %}</button>{% endif %}
+          </form>
+          {% if m.pending %}<form method="post" class="inline-form memory-pending">{% csrf_token %}<input type="hidden" name="action" value="memory_keep"><input type="hidden" name="id" value="{{ m.id }}">
+            <span class="small"><strong>{% translate "New." %}</strong> {% translate "The assistant uses it only once you keep it." %}</span>
+            <button type="submit" class="button-small">{% translate "Keep" %}</button>
+          </form>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="memory_clear">
+        <button type="submit" class="button-secondary button-small" data-confirm="{% translate 'Delete everything the assistant remembers?' %}" data-ask>{% translate "Delete all" %}</button></form>
+    {% else %}
+      <p class="muted">{% translate "Nothing yet." %}</p>
+    {% endif %}
+  </section>
+
+  <section class="diary-card" aria-labelledby="history-title">
+    <h2 id="history-title">{% icon "message-square-text" %} {% translate "4. Chat history" %}</h2>
+    <p>{% blocktranslate count n=chat_count %}{{ n }} message is stored.{% plural %}{{ n }} messages are stored.{% endblocktranslate %} {% translate "Messages are deleted after 90 days by themselves." %}</p>
+    {% if chat_count %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="chat_clear">
+      <button type="submit" class="button-secondary button-small" data-confirm="{% translate 'Delete the whole chat history?' %}" data-ask>{% translate "Delete chat history" %}</button></form>{% endif %}
+  </section>
+
+{% endblock %}

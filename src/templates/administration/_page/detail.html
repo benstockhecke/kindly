@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load i18n %}{# Pattern "detail" (ADR-0152, AP4): breadcrumbs and heading, facts, sections, one section of actions sorted by consequence, the history last; 64 rem. #}
+{% block main_class %}content--wide admin-page admin-page--detail{% endblock %}
+{% block content %}
+  <div class="page-head"><div class="page-title"><h1>{% block heading %}{% endblock %}</h1>{% block subtitle %}{% endblock %}</div><div class="page-actions">{% block page_actions %}{% endblock %}</div></div>
+  {% block detail %}{% endblock %}
+{% endblock %}

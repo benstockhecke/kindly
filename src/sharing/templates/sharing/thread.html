@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Messages" %} · {{ who.name|default:_("Someone") }}{% endblock %}
+{% block content %}
+  <p class="small"><a href="{% url back %}">← {% translate "Messages" %}</a></p>
+  <h1>{{ who.name|default:_("Someone") }}</h1>
+  {% if who.profession %}<p class="lead-muted">{{ who.profession }}{% if who.organisation %} · {{ who.organisation }}{% endif %}</p>{% endif %}
+  {% include "sharing/_not_urgent.html" %}
+  <ol class="thread" aria-label="{% translate 'Conversation' %}">
+    {% for i in items %}
+      <li class="bubble{% if i.mine_side == side %} bubble--mine{% endif %}"{% if forloop.last %} id="latest"{% endif %}>
+        <p class="bubble-meta">{% if i.mine_side == side %}{% translate "You" %}{% else %}{{ who.name|default:_("Someone") }}{% endif %} · {{ i.at|date:"SHORT_DATETIME_FORMAT" }}{% if i.mine_side == side and i.message.read_at %} · {% translate "read" %}{% endif %}</p>
+        <p>{{ i.text|linebreaksbr }}</p>
+      </li>
+    {% empty %}<li class="muted">{% translate "No messages yet." %}</li>{% endfor %}
+  </ol>
+  {% if open %}
+    <form method="post" class="message-form">{% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">{% translate "Send" %}</button>
+    </form>
+  {% elif not active %}
+    <p class="muted">{% translate "The sharing has ended: the conversation can be read, not continued." %}</p>
+  {% else %}
+    <p class="muted">{% if side == "person" %}{% translate "You switched messages off for this sharing." %}{% else %}{% translate "The person has switched messages off." %}{% endif %}</p>
+  {% endif %}
+  {% if side == "person" and active %}
+    <form method="post" action="{% url 'sharing:message_switch' share.pk %}" class="secondary-link">{% csrf_token %}
+      {% if share.messages_off %}<button type="submit" name="messages" value="on" class="link-button">{% translate "Allow messages again" %}</button>
+      {% else %}<button type="submit" name="messages" value="off" class="link-button">{% translate "Switch messages off for this sharing" %}</button>{% endif %}
+    </form>
+  {% endif %}
+{% endblock %}

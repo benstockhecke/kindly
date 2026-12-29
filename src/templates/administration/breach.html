@@ -1,0 +1,13 @@
+{% extends "administration/_page/form.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Data breach" %}{% endblock %}
+{% block heading %}{% if item %}{% blocktranslate with t=item.noticed_at|date:"SHORT_DATETIME_FORMAT" %}Data breach of {{ t }}{% endblocktranslate %}{% else %}{% translate "Note a data breach" %}{% endif %}{% endblock %}
+{% block form %}
+  {% if item and not item.reported_at and item.risk != "unlikely" %}<p class="callout callout--problem" role="status">{% blocktranslate with t=item.report_by|date:"SHORT_DATETIME_FORMAT" %}Report it to the data protection authority by {{ t }}.{% endblocktranslate %}</p>{% endif %}
+  <p class="small muted">{% translate "Describe what happened without health data and without names: the register is for the authority. Which accounts are concerned is noted on their pages if needed." %}</p>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    {% if can_change %}<div class="form-actions"><button type="submit">{% translate "Save" %}</button> <a href="{% url 'administration:privacy' %}">{% translate "Cancel" %}</a></div>
+    {% else %}<p class="secondary-link">{% translate "You can see this but not change it." %}</p>{% endif %}
+  </form>
+{% endblock %}

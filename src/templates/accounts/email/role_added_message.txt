@@ -1,0 +1,10 @@
+{% load i18n mail %}{% autoescape off %}{% blocktranslate %}Hello,
+
+you have been invited to {{ brand }} for your own health data. You already sign in as a caring relative: your own area is a second role behind the same sign-in. Your data and the data of the people you care for stay apart. Switch to it in the menu under your name:{% endblocktranslate %}
+
+{{ url }}
+
+{% translate "If you did not expect this, you can ignore it." %}
+
+{% mail_footer %}
+{% endautoescape %}

@@ -1,0 +1,15 @@
+{% load i18n %}{% if b.rows %}
+<form class="w-search" method="get" action="{% url 'care:index' %}" role="search"><label class="visually-hidden" for="w-overview-q">{% translate "Search by name" %}</label><input type="search" name="q" id="w-overview-q" placeholder="{% translate 'Search by name' %}"> <button type="submit" class="button-secondary button-small">{% translate "Search" %}</button> <a class="small" href="{% url 'care:index' %}?sort=data">{% translate "Oldest data first" %}</a></form>
+<div class="w-overview-wrap"><table class="w-overview">
+  <thead><tr><th scope="col">{% translate "Person" %}</th><th scope="col">{% translate "Data until" %}</th>{% for c in b.columns %}<th scope="col" class="num" title="{{ c.title }}{% if c.unit %} ({{ c.unit }}){% endif %}">{{ c.name }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in b.rows %}<tr>
+    <th scope="row"><a href="{% url 'care:person' r.entry.share.pk %}">{{ r.entry.person.name|default:r.entry.share.label }}</a></th>
+    <td>{% if r.entry.quiet %}<strong>{{ r.entry.last|date:"d.m." }}</strong>{% else %}{{ r.entry.last|date:"d.m."|default:"–" }}{% endif %}</td>
+    {% for cell in r.cells %}<td class="num{% if cell.stale %} w-stale{% endif %}">{% include "home/widgets/_cell.html" %}</td>{% endfor %}
+  </tr>{% endfor %}</tbody>
+</table></div>
+<ul class="w-cards">{% for r in b.rows %}<li><a href="{% url 'care:person' r.entry.share.pk %}"><strong>{{ r.entry.person.name|default:r.entry.share.label }}</strong></a> <span class="note">{% if r.entry.last %}{% blocktranslate with day=r.entry.last|date:"d.m." %}data until {{ day }}{% endblocktranslate %}{% else %}{% translate "no values yet" %}{% endif %}</span>
+  <dl>{% for cell in r.cells %}{% if cell %}<div><dt>{{ cell.short }}</dt><dd{% if cell.stale %} class="w-stale"{% endif %}>{% include "home/widgets/_cell.html" %}</dd></div>{% endif %}{% endfor %}</dl></li>{% endfor %}</ul>
+<p class="note">{% for c in b.columns %}<strong>{{ c.name }}</strong>{% if c.unit %} ({{ c.unit }}){% endif %}: {{ c.caption }}. {% endfor %}{% translate "Grey with a date: the last value, older than usual." %}{% if b.alerts and b.clinical %} {% translate "↑/↓: above/below the person's own normal range." %}{% endif %} {% translate "A dash: not shared or no values." %}</p>
+{% if b.more %}<p class="w-foot"><a href="{% url 'care:index' %}">{% blocktranslate count n=b.total %}Show all {{ n }}{% plural %}Show all {{ n }}{% endblocktranslate %}</a></p>{% endif %}
+{% else %}<p class="note">{% translate "Nobody shares data with you yet." %}</p>{% endif %}

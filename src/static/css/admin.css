@@ -1,0 +1,86 @@
+/* kindly administration (ADR-0012): Django's admin in the style of the user
+   pages, but always in the *opposite* colour scheme. A light system shows
+   the user pages light and the administration dark, and vice versa, so the
+   two can never be mixed up. Palette as in kindly.css. */
+
+html, html[data-theme] {
+  /* System light -> administration dark */
+  --body-bg: #1d1c1a; --body-fg: #ece8e1; --body-quiet-color: #a8a299;
+  --body-medium-color: #cfc9c0; --body-loud-color: #ffffff;
+  --primary: #34332f; --secondary: #262522; --accent: #6fb3a2; --primary-fg: #ece8e1;
+  --header-bg: #262522; --header-color: #a8a299; --header-link-color: #ece8e1;
+  --header-branding-color: #6fb3a2;
+  --breadcrumbs-bg: #2b2a27; --breadcrumbs-fg: #a8a299; --breadcrumbs-link-fg: #8cc7b8;
+  --link-fg: #8cc7b8; --link-hover-color: #b5ddd2; --link-selected-fg: #6fb3a2;
+  --hairline-color: #3a3834; --border-color: #4a4843; --error-fg: #e0897c;
+  --message-success-bg: #24352f; --message-warning-bg: #3a3322; --message-error-bg: #3d2522;
+  --message-info-bg: #24303a; --message-debug-bg: #2b2a27;
+  --darkened-bg: #262522; --selected-bg: #34332f; --selected-row: #2c3a35;
+  --button-fg: #1d1c1a; --button-bg: #6fb3a2; --button-hover-bg: #8cc7b8;
+  --default-button-bg: #8cc7b8; --default-button-hover-bg: #6fb3a2;
+  --close-button-bg: #5a5751; --close-button-hover-bg: #74706a;
+  --delete-button-bg: #c4574a; --delete-button-hover-bg: #e0897c;
+  --object-tools-fg: #1d1c1a; --object-tools-bg: #a8a299; --object-tools-hover-bg: #6fb3a2;
+  --font-family-primary: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  html, html[data-theme] {
+    /* System dark -> administration light */
+    --body-bg: #fbf8f4; --body-fg: #2b2a28; --body-quiet-color: #6b6760;
+    --body-medium-color: #4a4843; --body-loud-color: #000000;
+    --primary: #efe8dd; --secondary: #ffffff; --accent: #3f7d6e; --primary-fg: #2b2a28;
+    --header-bg: #ffffff; --header-color: #6b6760; --header-link-color: #2b2a28;
+    --header-branding-color: #3f7d6e;
+    --breadcrumbs-bg: #f4efe8; --breadcrumbs-fg: #6b6760; --breadcrumbs-link-fg: #2f6457;
+    --link-fg: #2f6457; --link-hover-color: #234c42; --link-selected-fg: #3f7d6e;
+    --hairline-color: #e4ddd3; --border-color: #d6cec2; --error-fg: #a33a2b;
+    --message-success-bg: #e2efe9; --message-warning-bg: #f7ecd5; --message-error-bg: #f6e1dd;
+    --message-info-bg: #e3edf3; --message-debug-bg: #f4efe8;
+    --darkened-bg: #f4efe8; --selected-bg: #ece4d8; --selected-row: #e2efe9;
+    --button-fg: #ffffff; --button-bg: #3f7d6e; --button-hover-bg: #2f6457;
+    --default-button-bg: #2f6457; --default-button-hover-bg: #3f7d6e;
+    --close-button-bg: #8a857d; --close-button-hover-bg: #4a4843;
+    --delete-button-bg: #a33a2b; --delete-button-hover-bg: #8a2f22;
+    --object-tools-fg: #ffffff; --object-tools-bg: #8a857d; --object-tools-hover-bg: #3f7d6e;
+    color-scheme: light;
+  }
+}
+
+/* The kindly look: calm header, rounded fields and boxes. */
+#header { border-bottom: 1px solid var(--hairline-color); padding: 1rem 1.5rem; }
+#branding h1, #site-name a { font-weight: 700; font-size: 1.3rem; }
+#site-name a:link, #site-name a:visited { color: var(--header-branding-color); }
+.brand-mode {
+  font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; vertical-align: middle;
+  margin-left: 0.4rem; padding: 0.15rem 0.5rem; border-radius: 4px;
+  background: var(--accent); color: var(--body-bg);
+}
+.module, #changelist .changelist-form-container, .inline-group { border-radius: 10px; overflow: hidden; }
+.module caption, .module h2, .inline-group h2 { font-weight: 600; letter-spacing: 0.02em; }
+input[type="text"], input[type="password"], input[type="email"], input[type="number"], input[type="search"],
+select, textarea, .vTextField {
+  border-radius: 8px; padding: 0.45rem 0.6rem;
+}
+.button, input[type="submit"], input[type="button"], .submit-row input, a.button,
+.object-tools a:link, .object-tools a:visited { border-radius: 8px; }
+.messagelist li { border-radius: 8px; }
+
+/* Readable links and buttons in the header and the change lists. */
+#user-tools a:link, #user-tools a:visited { color: var(--body-fg); border-bottom-color: var(--accent); }
+#user-tools a:hover { color: var(--accent); }
+#changelist-search input[type="submit"], #changelist .actions button, .button.default {
+  background: var(--button-bg); color: var(--button-fg); border: 0; border-radius: 8px; padding: 0.45rem 0.9rem;
+}
+#changelist-search input[type="submit"]:hover, #changelist .actions button:hover { background: var(--button-hover-bg); }
+#changelist #toolbar form input[type="submit"] {
+  background: var(--button-bg); color: var(--button-fg); border: 0; border-radius: 8px; padding: 0.45rem 0.9rem;
+}
+.object-tools a:link, .object-tools a:visited { background: var(--button-bg); color: var(--button-fg); }
+.object-tools a:hover, .object-tools a:focus { background: var(--button-hover-bg); color: var(--button-fg); }
+/* Django's own rules for these are more specific; ours must win. */
+#header #user-tools a:link, #header #user-tools a:visited { color: var(--body-fg); opacity: 1; }
+#content .object-tools li a:link, #content .object-tools li a:visited,
+#content .object-tools li a.addlink { color: var(--button-fg); background-color: var(--button-bg); }
+#content .object-tools li a:hover { background-color: var(--button-hover-bg); }

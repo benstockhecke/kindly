@@ -1,0 +1,13 @@
+{% extends "administration/_page/form.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Invite someone" %}{% endblock %}
+{% block heading %}{% translate "Invite someone" %}{% endblock %}
+{% block form %}{% url "administration:invitation_new" as links_url %}
+  <p>{% blocktranslate %}{{ brand }} creates the account without a password. With the invitation link the person sets one; the link is valid for one day and works once.{% endblocktranslate %}</p>
+  <p class="small muted">{% blocktranslate with url=links_url %}For several people or without knowing the address: <a href="{{ url }}">an invitation link</a>.{% endblocktranslate %}</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions"><button type="submit">{% translate "Invite" %}</button> <a href="{% url 'administration:invitations' %}">{% translate "Cancel" %}</a></div>
+  </form>
+{% endblock %}

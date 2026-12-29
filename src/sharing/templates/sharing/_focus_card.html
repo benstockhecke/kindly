@@ -1,0 +1,8 @@
+{% load i18n %}<article class="focus-card{% if f.normal and f.normal.state == f.normal.worse %} focus-card--note{% endif %}">
+  <p class="focus-name" title="{{ f.name }}">{{ f.name }}</p>
+  {% if f.reason %}<p class="muted small">{{ f.reason }}</p>{% endif %}
+  <p class="focus-value{% if f.stale %} focus-value--stale{% endif %}">{{ f.main|default:f.last }}{% if f.unit %} <small>{{ f.unit }}</small>{% endif %}</p>
+  <p class="muted small">{% if f.stale and f.kind != "yes_no" %}<strong>{% blocktranslate count n=f.days_without %}No new value for {{ n }} day{% plural %}No new values for {{ n }} days{% endblocktranslate %}</strong> · {% endif %}{{ f.caption }}</p>
+  {% if f.points %}<svg viewBox="0 0 240 44" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ f.points }}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>{% endif %}
+  {% if f.normal %}<p class="small">{{ f.normal.words }} ({{ f.normal.low }}–{{ f.normal.high }})</p>{% endif %}
+</article>

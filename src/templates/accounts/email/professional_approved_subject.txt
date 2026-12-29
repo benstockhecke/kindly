@@ -1,0 +1,1 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Your professional account at {{ brand }} is approved{% endblocktranslate %}{% endautoescape %}

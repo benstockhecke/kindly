@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block head_title %}{{ app_title }}{% endblock %}
+{% block main_class %}{{ main_class }}{% endblock %}
+{% block extra_head %}{% for style in app.styles %}<link rel="stylesheet" href="{% static style %}">{% endfor %}{% for file in app.preload %}<link rel="modulepreload" href="{% static file %}">{% endfor %}{% endblock %}
+{% block content %}
+  <div id="app" aria-busy="true"><p class="muted">{% translate "Loading …" %}</p></div>
+  <noscript><p class="callout">{% blocktranslate %}This page of {{ brand }} needs JavaScript.{% endblocktranslate %}</p></noscript>
+  {{ boot|json_script:"app-boot" }}
+  {% if charts %}{# the site's chart library and its texts, called by the app (ADR-0162, addendum) #}
+  {% include "analysis/_chart_texts.html" %}{% endif %}
+  {% if value_chart %}{# the large chart of one value and the panel for its axis (static/js/values.js, chartkit.axisControl) #}
+  {% include "includes/_axis_i18n.html" %}
+  <span hidden data-i18n data-mean="{% translate '7-day average' %}" data-no-values="{% translate 'no values in this period' %}"
+        data-latest="{% translate 'latest' %}" data-lowest="{% translate 'lowest' %}" data-highest="{% translate 'highest' %}"></span>{% endif %}
+{% endblock %}
+{% block extra_body %}{% if charts %}<script src="{% static 'js/chartkit.js' %}"></script><script src="{% static 'js/boardcharts.js' %}"></script>{% endif %}{% if value_chart %}<script src="{% static 'js/values.js' %}"></script>{% endif %}<script type="module" src="{% static app.script %}"></script>{% endblock %}

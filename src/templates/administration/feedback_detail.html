@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Report from the beta" %}{% endblock %}
+{% block main_class %}content--wide{% endblock %}
+{% block content %}
+  <h1>{% translate "Report from the beta" %} <small>{{ report.created_at|date:"SHORT_DATETIME_FORMAT" }}</small></h1>
+  <blockquote class="feedback-text">{{ report.text }}</blockquote>
+  <dl class="facts">
+    <dt>{% translate "From" %}</dt><dd><a href="mailto:{{ report.user.email }}?subject={% blocktranslate %}Your report to {{ brand }}{% endblocktranslate %}">{{ report.user.email }}</a></dd>
+    <dt>{% translate "Page" %}</dt><dd><code>{{ report.path|default:"–" }}</code></dd>
+    <dt>{% translate "Window" %}</dt><dd>{{ report.viewport|default:"–" }}{% if report.simple %}, {% translate "simple view" %}{% endif %}</dd>
+    <dt>{% translate "Browser" %}</dt><dd><small>{{ report.user_agent|default:"–" }}</small></dd>
+    <dt>{% translate "Version" %}</dt><dd>{{ report.version|default:"–" }}</dd>
+  </dl>
+
+  {% if issue_new and perms.feedback.change_feedback %}
+  <section class="source">
+    <h2>{% translate "Take over as an issue" %}</h2>
+    {% if report.issue %}
+      <p>{% blocktranslate with n=report.issue %}Taken over as issue #{{ n }}.{% endblocktranslate %} <a href="{{ issue_base }}/{{ report.issue }}" target="_blank" rel="noopener noreferrer">{% translate "Open issue" %}</a></p>
+    {% else %}
+      <p>{% translate "Opens a new issue in your issue tracker, filled in with the message and the technical facts – without the sender and without the page image. Before you save it there: remove health values, names and anything else that points to a person. Everything in the repository can reach the development." %}</p>
+      <p><a class="button" href="{{ issue_new }}" target="_blank" rel="noopener noreferrer">{% translate "Take over as an issue" %}</a></p>
+      <p class="secondary-link">{% translate "Then enter the issue number below and set the status to “planned”." %}</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="source">
+    <h2>{% translate "Handling" %}</h2>
+    {% if perms.feedback.change_feedback %}
+      <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">{% translate "Save" %}</button></form>
+    {% else %}
+      <p>{{ report.get_status_display }}{% if report.note %}: {{ report.note }}{% endif %}</p>
+    {% endif %}
+  </section>
+
+  <h2>{% translate "Image of the page" %}</h2>
+  {% if has_snapshot %}
+    <details>
+      <summary>{% translate "Show the page as the person saw it (may show their health values)" %}</summary>
+      <p class="secondary-link">{% blocktranslate with w=width %}Shown {{ w }} pixels wide, as on the person's device, at the place they had scrolled to. Without scripts: menus and charts drawn later may be missing.{% endblocktranslate %}</p>
+      <div class="feedback-frame-wrap"><iframe class="feedback-frame" sandbox title="{% translate 'Image of the page' %}" src="{% url 'administration:feedback_snapshot' report.pk %}#kindly-view" width="{{ width }}" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
+    </details>
+  {% else %}
+    <p>{% translate "No image: the person did not send one, or it has been deleted after 90 days." %}</p>
+  {% endif %}
+{% endblock %}

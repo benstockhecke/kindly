@@ -1,0 +1,58 @@
+{% load i18n icons static %}<div class="assistant" id="kindly-assistant" data-assistant
+     data-ready="{% if assistant_chat.ready %}1{% endif %}" data-proactive="{% if assistant_chat.proactive %}1{% endif %}"
+     data-home="{% if request.resolver_match.url_name == 'home' %}1{% endif %}"
+     data-url-state="{% url 'assistant:state' %}" data-url-send="{% url 'assistant:send' %}"
+     data-url-message="{% url 'assistant:message' '00000000-0000-0000-0000-000000000000' %}"
+     data-url-nudge="{% url 'assistant:nudge' %}" data-url-seen="{% url 'assistant:seen' %}"
+     data-url-stop="{% url 'assistant:stop' %}"
+     data-url-picture="{% url 'assistant:picture' '00000000-0000-0000-0000-000000000000' 0 %}"
+     data-csrf="{{ csrf_token }}">
+  <section class="assistant-panel" id="assistant-panel" role="dialog" aria-modal="false" aria-labelledby="assistant-title" hidden>
+    <header class="assistant-head">
+      <h2 id="assistant-title">{% icon "message-square-text" %} {% translate "Your assistant" %}</h2>
+      <a class="assistant-settings" href="{% url 'assistant:settings' %}" title="{% translate 'Assistant settings' %}">{% icon "settings" _("Assistant settings") %}</a>
+      <button type="button" class="assistant-close" data-assistant-close title="{% translate 'Close' %}">{% icon "x" _("Close") %}</button>
+    </header>
+    {% if assistant_chat.ready %}
+      <div class="assistant-log" data-assistant-log aria-live="polite" tabindex="0">
+        <p class="assistant-intro muted">{% translate "Ask me anything about your health, your data or what is on this page. I only see the data you allowed in the settings." %}</p>
+      </div>
+      <div class="assistant-previews" data-assistant-previews hidden></div>
+      <form class="assistant-form" data-assistant-form>
+        {# photos (request, 2026-12-17: straight from the camera or from the gallery #}
+        <label class="assistant-attach" title="{% translate 'Take a photo' %}">{% icon "camera" _("Take a photo") %}<input type="file" accept="image/*" capture="environment" data-assistant-picture class="visually-hidden"></label>
+        <label class="assistant-attach" title="{% translate 'Photo from the gallery' %}">{% icon "image" _("Photo from the gallery") %}<input type="file" accept="image/*" multiple data-assistant-picture class="visually-hidden"></label>
+        <label class="visually-hidden" for="assistant-input">{% translate "Your message" %}</label>
+        <textarea id="assistant-input" name="text" rows="1" enterkeyhint="enter" maxlength="4000" placeholder="{% translate 'Write a message…' %}"></textarea>
+        <button type="submit" class="assistant-send" title="{% translate 'Send' %}" data-assistant-send>{% icon "chevron-right" _("Send") %}</button>
+        <button type="button" class="assistant-send" title="{% translate 'Stop' %}" data-assistant-stop hidden>{% icon "square" _("Stop") %}</button>
+      </form>
+      <label class="assistant-enter"><input type="checkbox" data-assistant-enter> {% translate "Send with Enter (Shift+Enter: new line)" %}</label>
+      <p class="assistant-note">{% translate "An AI can be wrong. It does not replace a doctor." %}</p>
+    {% else %}
+      <div class="assistant-off">
+        <p><strong>{% translate "A conversation partner for your records" %}</strong></p>
+        <p>{% translate "The assistant answers questions about your health and your data, gets to know you over time and stays with you in everyday life." %}</p>
+        <p class="muted">{% translate "It works with your own access to Anthropic (Claude) or OpenAI (ChatGPT). You only pay your provider for what you use." %}</p>
+        {% if not assistant_chat.second_factor %}<p>{% translate "Because the chat can read your diary, medications and values, it needs two-factor sign-in first." %}</p>
+        <a class="button" href="{% url 'mfa_index' %}">{% translate "Set up two-factor sign-in" %}</a>
+        {% else %}<a class="button" href="{% url 'assistant:settings' %}">{% translate "Set up the assistant" %}</a>{% endif %}
+      </div>
+    {% endif %}
+  </section>
+  <button type="button" hidden class="assistant-button{% if not assistant_chat.ready %} is-off{% endif %}" data-assistant-open aria-controls="assistant-panel" aria-expanded="false" aria-label="{% if assistant_chat.ready %}{% translate 'Assistant' %}{% else %}{% translate 'Assistant (not set up yet)' %}{% endif %}">
+    {% icon "message-square-text" %}<span class="assistant-button-label">{% translate "Assistant" %}</span><span class="assistant-badge" data-assistant-badge hidden></span>
+  </button>
+  <span hidden data-assistant-i18n data-answer="{% translate 'Answer' %}" data-thinking="{% translate 'Thinking…' %}" data-sources="{% translate 'Sources' %}"
+        data-sent="{% translate 'Data used' %}" data-enter="{% translate 'Enter' %}" data-entered="{% translate 'Entered' %}" data-create-task="{% translate 'Create task' %}" data-handed="{% translate 'Handed over' %}" data-due="{% translate 'due' %}" data-cancel="{% translate 'Cancel' %}" data-cancelled="{% translate 'Cancelled' %}"
+        data-crisis-plan="{% translate 'Open my crisis plan' %}" data-failed="{% translate 'That did not work. Please try again.' %}"
+        data-you="{% translate 'You' %}" data-assistant="{% translate 'Assistant' %}"
+        data-photo="{% translate 'Photo' %}" data-remove-photo="{% translate 'Remove photo' %}" data-stopped="{% translate 'Stopped.' %}"
+        data-done-calendar="{% translate 'Done in your calendar' %}"></span>
+  <a hidden data-assistant-crisis href="{% url 'mind:crisis' %}"></a>
+</div>
+{% if not charts %}{# the chart library comes only with the first chart in the chat (assistant.js: withCharts) #}
+<template data-assistant-charts data-kit="{% static 'js/chartkit.js' %}" data-charts="{% static 'js/boardcharts.js' %}">
+  {% include "analysis/_chart_texts.html" %}
+</template>{% endif %}
+<script src="{% static 'js/assistant.js' %}" defer></script>

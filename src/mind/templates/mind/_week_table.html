@@ -1,0 +1,11 @@
+{% load i18n %}<div class="week-summary">
+  {% if card.summary.mood is not None %}<span>{% translate "Mood" %} <strong>{{ card.summary.mood }}</strong></span>{% endif %}
+  {% if card.summary.instability is not None %}<span title="{% translate 'Mean change from one entry to the next, in points of 0-100' %}">{% translate "Swings between entries" %} <strong>{{ card.summary.instability }}</strong></span>{% endif %}
+  <span>{% translate "Moments" %} <strong>{{ card.summary.moments }}</strong></span>
+</div>
+{% if card.rows %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table class="week-card">
+  <thead><tr><th scope="col"></th>{% for d in card.days %}<th scope="col">{{ d|date:"D j.n." }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in card.rows %}<tr{% if row.context %} class="week-context"{% endif %}><th scope="row">{{ row.label }}</th>{% for c in row.cells %}<td>{{ c|default_if_none:"" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="muted">{% translate "No entries in this week." %}</p>{% endif %}

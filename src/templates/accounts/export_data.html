@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Export data" %}{% endblock %}
+{% block main_class %}content--settings{% endblock %}
+
+{% block content %}
+  <h1>{% translate "Export your data" %}</h1>
+  <p>{% translate "You get a ZIP file: your account details, your connections and their status, all imported data exactly as the sources delivered it, and everything you entered, one file per area." %}</p>
+  <p>{% translate "Stored keys of data sources and secrets of your second factor are not included." %}</p>
+  <p>{% translate "The file contains health data. Keep it safe." %}</p>
+  {% if export.status == "pending" or export.status == "running" %}
+    <p class="callout" role="status">{% translate "Your export is being prepared. This takes from a few seconds to a few minutes; we send you an email when it is ready." %}</p>
+    <p><a href="{% url 'export_data' %}">{% translate "Check again" %}</a></p>
+  {% else %}
+    {% if export.status == "done" %}
+      <p class="callout" role="status">{% blocktranslate with day=export.expires_at|date:"DATE_FORMAT" %}Your export is ready. It can be downloaded until {{ day }}, then it is deleted.{% endblocktranslate %}</p>
+      <p><a class="button" href="{% url 'export_download' export.uid %}">{% translate "Download" %}</a></p>
+    {% elif export.status == "failed" %}
+      <p class="callout callout--problem" role="alert">{% translate "The export could not be prepared. Please try again; if it fails again, tell us." %}</p>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit"{% if export.status == "done" %} class="button-secondary"{% endif %}>{% if export %}{% translate "Prepare a new export" %}{% else %}{% translate "Prepare the export" %}{% endif %}</button>
+      <a href="{% url 'personal_settings' %}">{% translate "Cancel" %}</a>
+    </form>
+  {% endif %}
+{% endblock %}

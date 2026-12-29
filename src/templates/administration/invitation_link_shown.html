@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block head_title %}{% translate "Invitation link" %}{% endblock %}
+{% block content %}
+  {% if link %}
+    <h1>{% blocktranslate with name=link.label %}Invitation link “{{ name }}”{% endblocktranslate %}</h1>
+    <p>{% blocktranslate count n=link.max_uses with until=link.expires_at|date:"SHORT_DATETIME_FORMAT" %}Pass this link on. Whoever opens it signs up with their own email address; it works once, until {{ until }}.{% plural %}Pass this link on. Whoever opens it signs up with their own email address; it works {{ n }} times, until {{ until }}.{% endblocktranslate %}</p>
+  {% else %}
+    <h1>{% blocktranslate with email=person.email %}Invitation for {{ email }}{% endblocktranslate %}</h1>
+    <p>{% translate "Pass this link on to the person, for example in a messenger. With it they set their password; the email address is already fixed. The link works once and for one day. It is not shown again, but you can make a new one on the account page at any time." %}</p>
+  {% endif %}
+  <div class="copy-field copy-field--large"><input type="text" readonly value="{{ url }}" id="invite-url" aria-label="{% translate 'Invitation link' %}">
+    <button type="button" data-copy="invite-url" data-copied="{% translate 'Copied' %}">{% translate "Copy" %}</button></div>
+  <p>{% if link %}<a href="{% url 'administration:invitation' link.pk %}">{% translate "To the link" %}</a>{% else %}<a href="{% url 'administration:user' person.pk %}">{% translate "To the account" %}</a>{% endif %} · <a href="{% url 'administration:invitations' %}">{% translate "All invitations" %}</a></p>
+{% endblock %}
+{% block extra_body %}<script src="{% static 'js/copy.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "public/base.html" %}
+{% load i18n static %}
+{% block head_title %}{{ page.title }}{% endblock %}
+{% block description %}{{ page.lead }}{% endblock %}
+{% block content %}
+  <article class="public-topic">
+    <h1>{{ page.title }}</h1>
+    <p class="lead">{{ page.lead }}</p>
+    <h2>{% translate "What you can do" %}</h2>
+    <ul class="public-points">{% for p in page.points %}<li>{{ p }}</li>{% endfor %}</ul>
+    {% for src, alt in page.screens %}
+      <figure class="public-screen"><img src="{% static src %}" alt="{{ alt }}" width="390" loading="lazy"><figcaption class="muted small">{{ alt }}</figcaption></figure>
+    {% endfor %}
+    <h2>{% translate "For your appointments" %}</h2>
+    <p>{{ page.pros }} {% translate "Only what you share, only as long as you want." %} <a href="{% url 'public:professionals' %}">{% translate "More for professionals" %}</a></p>
+    <h2>{% translate "Your data, in plain words" %}</h2>
+    <ul class="public-points">
+      <li>{% translate "Your health data is stored apart from your account, under a random pseudonym, on the server of whoever runs this." %}</li>
+      <li>{% translate "Notes, documents and the sign-ins of your sources are also encrypted. The administration sees no health data." %}</li>
+      <li>{% translate "Nothing is sold, there is no advertising and no tracking, also not on this page: no cookie, no script, nothing from other servers." %}</li>
+      <li>{% translate "You can take everything with you or delete it at any time." %}</li>
+    </ul>
+    {% if waitlist %}{% include "public/_waitlist.html" with topic=page.key %}{% endif %}
+    {% if others %}<p class="small">{% translate "Other topics:" %} {% for o in others %}<a href="{% url 'public:topic' o.key %}">{{ o.title }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+  </article>
+{% endblock %}

@@ -1,0 +1,19 @@
+/* A chart drawn by the site's chart library (ui/Chart.tsx): the box is a figure without the browser's margins. */
+figure.w-chart {
+  margin: 0;
+}
+
+/* A chart on a page of its own (not in a widget): a box of a fixed height the chart is drawn into. */
+.page-chart {
+  display: flex;
+  height: 300px;
+}
+.page-chart > figure.w-chart {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+/* A card whose inside the server wrote: its pieces lie in the card as if they were written here. */
+.card-server {
+  display: contents;
+}

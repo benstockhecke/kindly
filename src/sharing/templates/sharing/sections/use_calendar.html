@@ -1,0 +1,11 @@
+{% load i18n %}<section>
+  <h2>{% translate "Calendar of use, last four weeks" %}</h2>
+  {% with c=shown.use_calendar %}
+  <p>{% if c.since is not None %}<strong>{% blocktranslate count n=c.since %}{{ n }} day since the last use{% plural %}{{ n }} days since the last use{% endblocktranslate %}</strong>{% else %}{% translate "No use entered in these weeks." %}{% endif %}</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table class="use-calendar">
+    <thead><tr><th scope="col">{% translate "Week from" %}</th>{% for d in c.weeks.0.days %}<th scope="col">{{ d.day|date:"D" }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for w in c.weeks %}<tr><th scope="row">{{ w.start|date:"d.m." }}</th>{% for d in w.days %}<td class="{% if d.future %}use-future{% elif d.used %}use-yes{% elif d.entered %}use-no{% else %}use-none{% endif %}" title="{{ d.day|date:'D d.m.' }}">{% if d.used %}<span class="visually-hidden">{% translate "use" %}</span>{{ d.drinks|default:"●" }}{% elif d.entered %}<span class="visually-hidden">{% translate "no use" %}</span>○{% endif %}{% if d.urge %} <span class="urge-dot urge-{{ d.urge }}" title="{% blocktranslate with n=d.urge %}urge {{ n }} of 5{% endblocktranslate %}"></span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="muted small">{% translate "Filled: a day with use, the number: standard drinks. ○: a day entered without use. Empty: nothing entered." %}{% if c.any_urge %} {% translate "The dot: the urge, larger is stronger." %}{% endif %}</p>
+  {% endwith %}
+</section>

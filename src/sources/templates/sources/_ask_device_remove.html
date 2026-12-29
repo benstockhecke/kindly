@@ -1,0 +1,8 @@
+{% load i18n %}<p>
+    {% if device.external_id %}
+      {% blocktranslate with serial=device.external_id label=device.label %}Device {{ serial }} {{ label }}{% endblocktranslate %}
+    {% else %}
+      {% translate "The free entry for the next new device." %}
+    {% endif %}
+  </p>
+  <p>{% translate "Afterwards, uploads from this device are refused. The other devices are not affected." %}</p>

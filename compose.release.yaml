@@ -1,0 +1,139 @@
+# Release stack (ADR-0072): staging and production run the same images,
+# built once from a git tag by deploy/release.sh. Used on top of compose.yaml:
+#   COMPOSE_FILE=compose.yaml:compose.release.yaml   (set in the host's .env)
+# Differences to development: images by version instead of a local build, no
+# live code reload, no demo source, no test runner, Mailpit only on staging,
+# Caddy with real certificates and the visitor's address from the relay.
+# All settings come from the .env next to these files (deploy/*.env.example).
+
+x-web-image: &web-image ${KINDLY_REGISTRY:-ghcr.io/benstockhecke}/kindly-web:${KINDLY_VERSION:?KINDLY_VERSION is not set}
+
+x-release-env: &release-env
+  DJANGO_ALLOWED_HOSTS: ${KINDLY_HOSTS:?KINDLY_HOSTS is not set}
+  KINDLY_DEMO_SOURCE: "false"
+  DJANGO_HSTS_SECONDS: ${KINDLY_HSTS_SECONDS:-0}
+  EMAIL_HOST: ${KINDLY_EMAIL_HOST:-mailpit}
+  EMAIL_PORT: ${KINDLY_EMAIL_PORT:-1025}
+  EMAIL_SECURITY: ${KINDLY_EMAIL_SECURITY:-none}
+  EMAIL_USER: ${KINDLY_EMAIL_USER:-}
+  EMAIL_PASSWORD_FILE: /run/secrets/kindly/email_password
+  DEFAULT_FROM_EMAIL: ${KINDLY_FROM_EMAIL:-kindly <noreply@kindly.invalid>}
+  KINDLY_VERSION: ${KINDLY_VERSION}
+  # ADR-0151: the overview warns after this many hours without a backup (nightly timer); staging: 0, none expected.
+  KINDLY_BACKUP_MAX_HOURS: ${KINDLY_BACKUP_MAX_HOURS:-26}
+  # Passkeys need a real domain (ADR-0003): on in production, off on staging (IP address).
+  KINDLY_WEBAUTHN: ${KINDLY_WEBAUTHN:-false}
+  # YAZIO app's client id and secret (ADR-0080); empty: module off.
+  KINDLY_YAZIO_CLIENT_ID: ${KINDLY_YAZIO_CLIENT_ID:-}
+  KINDLY_YAZIO_CLIENT_SECRET: ${KINDLY_YAZIO_CLIENT_SECRET:-}
+  # fddb (ADR-0038) reads the diary page with the person's sign-in, which fddb's terms do not provide for:
+  # the operator's choice. A fresh public installation has it off (ADR-0193).
+  KINDLY_SOURCE_FDDB: ${KINDLY_SOURCE_FDDB:-false}
+  # Polar AccessLink client id (ADR-0097); empty: module off.
+  KINDLY_POLAR_CLIENT_ID: ${KINDLY_POLAR_CLIENT_ID:-}
+  # Writing into Google and Outlook calendars (ADR-0140): client ids; empty: module off.
+  # The client secrets are files only the worker has (google_client_secret, microsoft_client_secret).
+  KINDLY_GOOGLE_CLIENT_ID: ${KINDLY_GOOGLE_CLIENT_ID:-}
+  KINDLY_MICROSOFT_CLIENT_ID: ${KINDLY_MICROSOFT_CLIENT_ID:-}
+  KINDLY_MICROSOFT_TENANT: ${KINDLY_MICROSOFT_TENANT:-common}
+  # Who runs kindly (ADR-0103): privacy notice and imprint; empty shows a marked gap.
+  KINDLY_OPERATOR_NAME: ${KINDLY_OPERATOR_NAME:-}
+  KINDLY_OPERATOR_ADDRESS: ${KINDLY_OPERATOR_ADDRESS:-}
+  KINDLY_OPERATOR_EMAIL: ${KINDLY_OPERATOR_EMAIL:-}
+  KINDLY_OPERATOR_PHONE: ${KINDLY_OPERATOR_PHONE:-}
+  # Where it runs and which providers take part, a sentence for the privacy notice.
+  KINDLY_OPERATOR_HOSTING: ${KINDLY_OPERATOR_HOSTING:-}
+  # Zielgruppen (ADR-0122): the product's name and the topics a new account sees first.
+  KINDLY_BRAND_NAME: ${KINDLY_BRAND_NAME:-kindly}
+  KINDLY_FEATURED_THEMES: ${KINDLY_FEATURED_THEMES:-}
+  # The closed beta (the "Beta" mark at the name, "Report a bug", the beta notes): on here. A fresh public
+  # installation has it off (ADR-0193): its reports would go to its own operator, not to the project.
+  KINDLY_BETA: ${KINDLY_BETA:-false}
+  # The waiting list on the public pages (ADR-0122).
+  KINDLY_WAITLIST: ${KINDLY_WAITLIST:-false}
+  # Reports are taken over into this issue tracker in the browser (ADR-0074); empty: no such button.
+  KINDLY_ISSUE_URL: ${KINDLY_ISSUE_URL:-}
+  # Operator switches (docs/zweckbestimmung.md): off in a fresh installation; the operator allows each in
+  # the .env or under Administration -> Medical functions.
+  KINDLY_ASSISTANT_CLINICAL_AREAS: ${KINDLY_ASSISTANT_CLINICAL_AREAS:-false}
+  KINDLY_MIND_EARLY_HINTS: ${KINDLY_MIND_EARLY_HINTS:-false}
+  KINDLY_PRO_ALERTS: ${KINDLY_PRO_ALERTS:-false}
+  KINDLY_HEADACHE_TRIGGER_HINTS: ${KINDLY_HEADACHE_TRIGGER_HINTS:-false}
+  KINDLY_MED_EFFECT_VIEWS: ${KINDLY_MED_EFFECT_VIEWS:-false}
+  KINDLY_PACING_HINTS: ${KINDLY_PACING_HINTS:-false}
+  KINDLY_RECOVERY: ${KINDLY_RECOVERY:-false}
+  KINDLY_GLUCOSE: ${KINDLY_GLUCOSE:-false}
+  KINDLY_LICENSED_QUESTIONNAIRES: ${KINDLY_LICENSED_QUESTIONNAIRES:-false}
+  KINDLY_TRAINING_ADAPT: ${KINDLY_TRAINING_ADAPT:-false}
+  KINDLY_UNCERTIFIED_MEDICAL: ${KINDLY_UNCERTIFIED_MEDICAL:-false}
+  # Medical parts that start off until the administration allows them (core.medical.is_on).
+  KINDLY_MEDICAL_START_OFF: ${KINDLY_MEDICAL_START_OFF:-assistant_advice,questionnaire_bands,cpap_rating,pressure_threshold}
+
+services:
+  secrets-init:
+    build: !reset null
+    image: *web-image
+
+  db:
+    build: !reset null
+    image: ${KINDLY_REGISTRY:-ghcr.io/benstockhecke}/kindly-db:${KINDLY_VERSION}
+
+  mailpit:
+    profiles: [mailpit]
+
+  migrate:
+    image: *web-image
+    environment: *release-env
+
+  housekeeping:
+    image: *web-image
+    environment: *release-env
+    networks: [backend, mail]
+
+  web:
+    build: !reset null
+    image: *web-image
+    environment: *release-env
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000",
+              "--workers", "3", "--timeout", "900", "--access-logfile", "-",
+              "--access-logformat", '%(t)s "%(m)s %(U)s" %(s)s %(b)s %(M)sms', "--no-control-socket"]
+    develop: !reset null
+    networks: [backend, frontend, mail]
+
+  worker:
+    image: *web-image
+    environment: *release-env
+
+  assistant:
+    image: *web-image
+    environment: *release-env
+
+  test:
+    image: *web-image
+
+  caddy:
+    build: !reset null
+    image: ${KINDLY_REGISTRY:-ghcr.io/benstockhecke}/kindly-caddy:${KINDLY_VERSION}
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile.release", "--adapter", "caddyfile"]
+    environment:
+      KINDLY_SITE_ADDRESSES: ${KINDLY_HOSTS}
+      KINDLY_DEFAULT_SNI: ${KINDLY_DEFAULT_SNI:?KINDLY_DEFAULT_SNI is not set}
+      KINDLY_TLS: ${KINDLY_TLS:-acme}
+      KINDLY_MAIL: ${KINDLY_MAIL:-smtp}
+      # Who may open Mailpit (S-DH2): one address by default.
+      KINDLY_MAILPIT_FROM: ${KINDLY_MAILPIT_FROM:-192.168.0.10/32}
+      # Without a relay in front: an address that never connects.
+      KINDLY_PROXY_FROM: ${KINDLY_PROXY_FROM:-127.0.0.255/32}
+    # Production: only the tunnel address (KINDLY_BIND), so the stack is
+    # reachable through the relay alone.
+    ports: !override
+      - "${KINDLY_BIND:-0.0.0.0}:443:443"
+
+networks:
+  # Only for sending mail (SMTP): web (invitations, sign-up mails) and
+  # housekeeping (reminders). Not internal, so Docker resolves outside names
+  # and there is a route. Fixed bridge name: in production the host limits
+  # this network in nftables to TCP 587 to the mail server (ADR-0072), so web gets no general internet access.
+  mail:
+    driver_opts:
+      com.docker.network.bridge.name: br-kindly-mail

@@ -1,0 +1,354 @@
+# kindly development stack (from another machine: docker --context <name> compose ...):
+#   docker compose up -d --build
+#   docker compose watch      # live code sync
+# Only Caddy publishes ports. The database has no published port and sits on
+# an internal network without any route to the outside.
+
+name: kindly
+
+x-web-build: &web-build
+  context: .
+  dockerfile: docker/web/Dockerfile
+  args:
+    INSTALL_DEV: "true"
+
+x-app-env: &app-env
+  DJANGO_ALLOWED_HOSTS: ${KINDLY_HOSTS:-localhost}
+  DJANGO_DEBUG: "false"
+  POSTGRES_HOST: db
+  # Two databases (ADR-0008): who someone is, and their data under a pseudonym.
+  POSTGRES_ACCOUNTS_DB: kindly_accounts
+  POSTGRES_DATA_DB: kindly_data
+  POSTGRES_PASSWORD_FILE: /run/secrets/kindly/db_password
+  EMAIL_HOST: mailpit
+  EMAIL_PORT: "1025"
+  KINDLY_DEMO_SOURCE: "true"
+  # YAZIO app's client id and secret (ADR-0080), from .env; empty: module off.
+  KINDLY_YAZIO_CLIENT_ID: ${KINDLY_YAZIO_CLIENT_ID:-}
+  KINDLY_YAZIO_CLIENT_SECRET: ${KINDLY_YAZIO_CLIENT_SECRET:-}
+  # Polar AccessLink client id (ADR-0097), from .env; empty: module off.
+  # The client secret is a file only the worker has (polar_client_secret).
+  KINDLY_POLAR_CLIENT_ID: ${KINDLY_POLAR_CLIENT_ID:-}
+  # Writing into Google and Outlook calendars (ADR-0140): client ids, from .env; empty: module off.
+  # The client secrets are files only the worker has (google_client_secret, microsoft_client_secret).
+  KINDLY_GOOGLE_CLIENT_ID: ${KINDLY_GOOGLE_CLIENT_ID:-}
+  KINDLY_MICROSOFT_CLIENT_ID: ${KINDLY_MICROSOFT_CLIENT_ID:-}
+  KINDLY_MICROSOFT_TENANT: ${KINDLY_MICROSOFT_TENANT:-common}
+
+# Operator switches of the target groups (Zielgruppen, docs/zweckbestimmung.md): ON in development so the pages can
+# be checked with the synthetic personas; release keeps them off (compose.release.yaml), staging turns them on in
+# deploy/staging.env (request, 2026-12-09: "ich will sehen was möglich ist"). Not for tests.
+x-dev-switches: &dev-switches
+  KINDLY_ASSISTANT_CLINICAL_AREAS: ${KINDLY_ASSISTANT_CLINICAL_AREAS:-true}
+  KINDLY_MIND_EARLY_HINTS: ${KINDLY_MIND_EARLY_HINTS:-true}
+  KINDLY_PRO_ALERTS: ${KINDLY_PRO_ALERTS:-true}
+  KINDLY_HEADACHE_TRIGGER_HINTS: ${KINDLY_HEADACHE_TRIGGER_HINTS:-true}
+  KINDLY_MED_EFFECT_VIEWS: ${KINDLY_MED_EFFECT_VIEWS:-true}
+  KINDLY_PACING_HINTS: ${KINDLY_PACING_HINTS:-true}
+  KINDLY_RECOVERY: ${KINDLY_RECOVERY:-true}
+  KINDLY_GLUCOSE: ${KINDLY_GLUCOSE:-true}
+  KINDLY_LICENSED_QUESTIONNAIRES: ${KINDLY_LICENSED_QUESTIONNAIRES:-true}
+  KINDLY_TRAINING_ADAPT: ${KINDLY_TRAINING_ADAPT:-true}
+  KINDLY_UNCERTIFIED_MEDICAL: ${KINDLY_UNCERTIFIED_MEDICAL:-true}
+
+# Container logs rotate by size (ADR-0013): at most 5 x 10 MB per container,
+# so they no longer grow without limit; with today's volume that is weeks.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+# Access log without query strings (they can contain search terms such as an
+# email address) and without client addresses (gunicorn only sees Caddy).
+x-access-log: &access-log-format '%(t)s "%(m)s %(U)s" %(s)s %(b)s %(M)sms'
+
+# Each application container mounts only its own subdirectory of the secrets
+# volume (see docker/web/init_secrets.py).
+x-secrets-mount: &secrets-mount
+  type: volume
+  source: secrets
+  target: /run/secrets/kindly
+  read_only: true
+
+services:
+  # One-shot job: creates random secrets in the "secrets" volume if missing.
+  secrets-init:
+    logging: *logging
+    build: *web-build
+    image: kindly-web:dev
+    user: "0"
+    entrypoint: ["python", "/usr/local/bin/init_secrets.py"]
+    command: []
+    network_mode: none
+    volumes:
+      - secrets:/run/kindly-secrets
+
+  db:
+    logging: *logging
+    build: docker/db
+    image: kindly-db:dev
+    environment:
+      POSTGRES_DB: kindly_accounts
+      POSTGRES_PASSWORD_FILE: /run/kindly-secrets/postgres_password
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - type: volume
+        source: secrets
+        target: /run/kindly-secrets
+        read_only: true
+        volume:
+          subpath: db
+    networks: [backend]
+    depends_on:
+      secrets-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d kindly_data"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  mailpit:
+    logging: *logging
+    image: axllent/mailpit:v1.34.0
+    environment:
+      MP_WEBROOT: /mailpit/
+      MP_MAX_MESSAGES: "500"
+    networks: [frontend]
+    restart: unless-stopped
+
+  # One-shot job: database migrations as the owner role. The web process never
+  # gets the owner's password.
+  migrate:
+    logging: *logging
+    image: kindly-web:dev
+    environment:
+      <<: [*app-env, *dev-switches]  # the same modules as web and worker (FUI-04)
+      KINDLY_PROCESS: migrate
+      POSTGRES_USER: kindly_owner
+    volumes:
+      - <<: *secrets-mount
+        volume: {subpath: migrate}
+    networks: [backend]
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "python manage.py createcachetable && python manage.py migrate --noinput && python manage.py migrate --noinput --database data && python manage.py complete_account_deletions && python manage.py remap"]
+
+  # Daily housekeeping (ADR-0013): expired logs and sessions, interrupted
+  # account deletions. Owner role like "migrate" (same secrets).
+  housekeeping:
+    logging: *logging
+    image: kindly-web:dev
+    environment:
+      <<: [*app-env, *dev-switches]  # the same modules as web and worker (FUI-04)
+      KINDLY_PROCESS: migrate
+      POSTGRES_USER: kindly_owner
+    volumes:
+      - <<: *secrets-mount
+        volume: {subpath: migrate}
+    networks: [backend]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["python", "manage.py", "housekeeping", "--loop"]
+    stop_grace_period: 10s
+    restart: unless-stopped
+
+  web:
+    logging: *logging
+    build: *web-build
+    image: kindly-web:dev
+    # Limits (test of 2026-12-07, DB-12, S-DH1): one person's large request must not take the whole VM;
+    # uploads go to a bounded /tmp in memory.
+    mem_limit: 1g
+    tmpfs:
+      - /tmp:size=256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request as u; h = os.environ['DJANGO_ALLOWED_HOSTS'].split(',')[0]; u.urlopen(u.Request('http://127.0.0.1:8000/version/', headers={'Host': h, 'X-Forwarded-Proto': 'https'}), timeout=5)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    environment:
+      <<: [*app-env, *dev-switches]
+      KINDLY_PROCESS: web
+      POSTGRES_USER: kindly_web
+      DJANGO_SECRET_KEY_FILE: /run/secrets/kindly/django_secret_key
+      KINDLY_MFA_ENCRYPTION_KEY_FILE: /run/secrets/kindly/mfa_encryption_key
+      KINDLY_NOTE_KEY_FILE: /run/secrets/kindly/note_key
+      KINDLY_CREDENTIAL_PUBLIC_KEY_FILE: /run/secrets/kindly/credential_public_key
+    volumes:
+      - static:/srv/static
+      - maintenance:/srv/maintenance  # ADR-0146: the maintenance mode, read by Caddy
+      - <<: *secrets-mount
+        volume: {subpath: web}
+    networks: [backend, frontend]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000",
+              "--workers", "3", "--timeout", "900", "--access-logfile", "-", "--access-logformat", *access-log-format,
+              "--no-control-socket", "--reload"]
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /app/src
+        - action: sync
+          path: ./tests
+          target: /app/tests
+        - action: rebuild
+          path: uv.lock
+    restart: unless-stopped
+
+  # Import worker: verifies new connections and fetches data. Only the data
+  # database (no access to the accounts database at all) and the *private*
+  # credential key; no Django secret key.
+  worker:
+    logging: *logging
+    image: kindly-web:dev
+    mem_limit: 1536m  # DB-12
+    tmpfs:
+      - /tmp:size=256m
+    # the worker notes each pass (worker_status); quiet for 20 minutes: unhealthy
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "worker_alive"]
+      interval: 120s
+      timeout: 30s
+      retries: 3
+      start_period: 120s
+    environment:
+      <<: [*app-env, *dev-switches]
+      KINDLY_PROCESS: worker
+      POSTGRES_USER: kindly_worker
+      KINDLY_CREDENTIAL_PRIVATE_KEYS_FILE: /run/secrets/kindly/credential_private_keys
+      KINDLY_NOTE_KEY_FILE: /run/secrets/kindly/note_key
+      KINDLY_ACCOUNT_ID_KEY_FILE: /run/secrets/kindly/account_id_key  # ADR-0116
+      # Optional (ADR-0065): placed by Ben (see the ADR); without it no lookup.
+      KINDLY_KAGI_API_KEY_FILE: /run/secrets/kindly/kagi_api_key
+      # Optional (ADR-0097): Polar's client secret, placed by Ben with deploy/put-secret.sh.
+      KINDLY_POLAR_CLIENT_SECRET_FILE: /run/secrets/kindly/polar_client_secret
+      # Optional (ADR-0140): Google's and Microsoft's client secrets for writing into calendars.
+      KINDLY_GOOGLE_CLIENT_SECRET_FILE: /run/secrets/kindly/google_client_secret
+      KINDLY_MICROSOFT_CLIENT_SECRET_FILE: /run/secrets/kindly/microsoft_client_secret
+    volumes:
+      - <<: *secrets-mount
+        volume: {subpath: worker}
+    # backend: database. egress: internet access for the source APIs. Only
+    # the worker is on egress; the web process cannot reach the sources.
+    networks: [backend, egress]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["python", "manage.py", "run_worker"]
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  # Assistant (ADR-0083): answers chat messages with the person's own AI
+  # provider. Its own process, so a chat never waits behind an import; the
+  # worker's database role and keys (it decrypts the person's API key), the
+  # note key for chat and memory. egress: the providers' APIs.
+  assistant:
+    logging: *logging
+    image: kindly-web:dev
+    mem_limit: 512m  # DB-12
+    environment:
+      <<: [*app-env, *dev-switches]
+      KINDLY_PROCESS: worker
+      POSTGRES_USER: kindly_worker
+      KINDLY_CREDENTIAL_PRIVATE_KEYS_FILE: /run/secrets/kindly/credential_private_keys
+      KINDLY_NOTE_KEY_FILE: /run/secrets/kindly/note_key
+    volumes:
+      - <<: *secrets-mount
+        volume: {subpath: worker}
+    networks: [backend, egress]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["python", "manage.py", "run_assistant"]
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  # Test runner, only started on demand:
+  #   docker --context kindly-dev compose run --rm --build test
+  # Connects as the owner (it creates a throw-away test database) and switches
+  # to the web and worker roles inside the tests. Uses its own keys.
+  test:
+    logging: *logging
+    image: kindly-web:dev
+    profiles: [test]
+    environment:
+      <<: *app-env
+      KINDLY_PROCESS: test
+      KINDLY_DEFINITIONS: /app/tests/definitions  # example building blocks by definition (ADR-0143)
+      KINDLY_TLS_CHECK: ""  # ADR-0151: no web server in front of the tests
+      # synthetic: the tests talk to a fake YAZIO
+      KINDLY_YAZIO_CLIENT_ID: synthetic-client
+      KINDLY_YAZIO_CLIENT_SECRET: synthetic-secret
+      KINDLY_POLAR_CLIENT_ID: synthetic-polar-client
+      KINDLY_GOOGLE_CLIENT_ID: synthetic-google-client
+      KINDLY_MICROSOFT_CLIENT_ID: synthetic-microsoft-client
+      POSTGRES_USER: kindly_owner
+      DJANGO_SECRET_KEY_FILE: /run/secrets/kindly/django_secret_key
+      KINDLY_MFA_ENCRYPTION_KEY_FILE: /run/secrets/kindly/mfa_encryption_key
+      KINDLY_NOTE_KEY_FILE: /run/secrets/kindly/note_key
+      KINDLY_CREDENTIAL_PUBLIC_KEY_FILE: /run/secrets/kindly/credential_public_key
+      KINDLY_CREDENTIAL_PRIVATE_KEYS_FILE: /run/secrets/kindly/credential_private_keys
+      KINDLY_ACCOUNT_ID_KEY_FILE: /run/secrets/kindly/account_id_key
+    volumes:
+      - <<: *secrets-mount
+        volume: {subpath: test}
+    networks: [backend]
+    depends_on:
+      db:
+        condition: service_healthy
+    working_dir: /app
+    entrypoint: []
+    command: ["pytest", "-q", "-p", "no:cacheprovider"]
+
+  caddy:
+    logging: *logging
+    build: docker/caddy
+    image: kindly-caddy:dev
+    environment:
+      KINDLY_SITE_ADDRESSES: ${KINDLY_SITE_ADDRESSES:-localhost}
+      KINDLY_DEFAULT_SNI: ${KINDLY_DEFAULT_SNI:-localhost}
+    ports:
+      # KINDLY_BIND: on which address of this machine; published ports pass by a host firewall such as ufw
+      - "${KINDLY_BIND:-127.0.0.1}:80:80"
+      - "${KINDLY_BIND:-127.0.0.1}:443:443"
+    volumes:
+      - static:/srv/static:ro
+      - maintenance:/srv/maintenance:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    # edge: published ports. frontend: web and Mailpit, without internet access.
+    networks: [edge, frontend]
+    depends_on: [web]
+    restart: unless-stopped
+
+# Networks (ADR-0006):
+#   backend   database; internal, no route outside
+#   frontend  Caddy <-> web, Mailpit; internal: the web process cannot reach
+#             the internet (and therefore no source APIs)
+#   edge      Caddy only; the published ports 80/443
+#   egress    worker only; internet access for the source APIs
+networks:
+  backend:
+    internal: true
+  frontend:
+    internal: true
+  edge: {}
+  egress: {}
+
+volumes:
+  pgdata:
+  secrets:
+  static:
+  # The maintenance mode (ADR-0146): outside every image, so that an update keeps it.
+  maintenance:
+  caddy_data:
+  caddy_config:

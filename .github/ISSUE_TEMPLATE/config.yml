@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem / Sicherheitslücke
+    url: https://github.com/benstockhecke/kindly/security/policy
+    about: Please report privately, never as an issue. / Bitte vertraulich melden, nie als Issue.

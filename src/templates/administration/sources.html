@@ -1,0 +1,36 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n admin_ui icons %}
+{% block intro %}
+  <p class="page-intro">{% blocktranslate %}How fetching from each service goes. The number of connections is the sum of the last weekly count; runs and errors come from the operations log of the last 24 hours. Nothing here is about a person.{% endblocktranslate %}</p>
+  <dl class="facts schedule-facts">
+    <dt>{% translate "Fetching" %}</dt><dd>{% blocktranslate count n=every %}every minute for all services without their own interval{% plural %}every {{ n }} minutes for all services without their own interval{% endblocktranslate %}</dd>
+    <dt>{% translate "Daily analyses" %}</dt><dd>{% blocktranslate with h=analysis_hour|stringformat:"02d" %}at {{ h }}:00{% endblocktranslate %}{% if can_change %} · <a href="{% url 'administration:schedule' %}">{% translate "Change" %}</a>{% endif %}</dd>
+  </dl>
+  <p class="small muted"><a href="{% url 'administration:operations_log' %}?kind=sync">{% translate "Operations log of the synchronisation" %}</a></p>
+{% endblock %}
+{% block list %}
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{{ admin_nav.here.label }}"><table>
+    <thead><tr><th scope="col">{% translate "Service" %}</th>
+      <th scope="col" class="num">{% translate "Connected" %}{% if week %} <small>({{ week|date:"SHORT_DATE_FORMAT" }})</small>{% endif %}</th>
+      <th scope="col" class="num">{% translate "Runs (24 h)" %}</th><th scope="col" class="num">{% translate "Failed" %}</th>
+      <th scope="col">{% translate "Last success" %}</th><th scope="col">{% translate "Kinds of errors" %}</th>
+      <th scope="col">{% translate "Interval" %}</th><th scope="col">{% translate "State" %}</th></tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      <th scope="row">{{ r.label }}<br><small class="muted"><code>{{ r.key }}</code></small></th>
+      <td class="num">{{ r.connections }}{% if r.attention %}<br><small>{% blocktranslate count n=r.attention %}{{ n }} needs attention{% plural %}{{ n }} need attention{% endblocktranslate %}</small>{% endif %}</td>
+      <td class="num">{{ r.ok|add:r.failed }}</td>
+      <td class="num">{% if r.failed %}<strong>{{ r.failed }}</strong> ({{ r.failed_share }} %){% else %}0{% endif %}</td>
+      <td>{{ r.last_ok|date:"SHORT_DATETIME_FORMAT"|default:"–" }}</td>
+      <td>{% for e in r.errors %}<code>{{ e.code }}</code> ×{{ e.count }}{% if not forloop.last %}, {% endif %}{% empty %}–{% endfor %}</td>
+      <td>{% if r.fetched %}{% if r.own_minutes %}{% blocktranslate with n=r.own_minutes %}{{ n }} min{% endblocktranslate %}{% else %}<span class="muted">{% blocktranslate with n=every %}{{ n }} min (all){% endblocktranslate %}</span>{% endif %}
+          {% if can_change %}<br><a href="{% url 'administration:schedule' %}?source={{ r.key }}">{% translate "Change" %}</a>{% endif %}{% else %}–{% endif %}</td>
+      <td>{% if r.paused %}<span class="badge {{ "source:paused"|badge }}">{% translate "paused" %}</span>
+          {% if r.paused.note %}<br><small>{{ r.paused.note }}</small>{% endif %}
+          {% if can_pause %}<form method="post" action="{% url 'administration:source_pause' r.key %}">{% csrf_token %}<input type="hidden" name="resume" value="1"><button type="submit" class="button-secondary button-small">{% translate "Resume" %}</button></form>{% endif %}
+        {% else %}{% translate "running" %}
+          {% if can_pause %}<form method="post" action="{% url 'administration:source_pause' r.key %}">{% csrf_token %}<button type="submit" class="button-consequential button-small">{% icon "triangle-alert" %} {% translate "Pause for everybody" %}</button></form>{% endif %}
+        {% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% if can_pause %}<p class="small muted">{% blocktranslate %}Pause a service when it has problems, changed its interface or could block {{ brand }} for too many requests: nothing is asked of it until you resume it, also no new connection is checked and nothing is written into it. Connections and data stay; the persons see that it is paused.{% endblocktranslate %}</p>{% endif %}
+{% endblock %}

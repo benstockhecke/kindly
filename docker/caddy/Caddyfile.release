@@ -1,0 +1,91 @@
+# Caddy for the release stack (ADR-0072): staging and production.
+# Differences to the development Caddyfile:
+#   * certificates: KINDLY_TLS=acme (Let's Encrypt, production) or internal
+#     (Caddy's own CA, staging in the lab without public DNS);
+#   * PROXY protocol: in production the TCP relay on the VPS puts the
+#     visitor's real address in front of each connection. Only accepted from
+#     KINDLY_PROXY_FROM (the VPS's tunnel address); everyone else is taken as
+#     they connect;
+#   * Mailpit only when KINDLY_MAIL=mailpit (staging).
+{
+	default_sni {$KINDLY_DEFAULT_SNI}
+	servers :443 {
+		listener_wrappers {
+			proxy_protocol {
+				timeout 5s
+				allow {$KINDLY_PROXY_FROM}
+			}
+			tls
+		}
+	}
+}
+
+# The relay on the VPS passes only port 443 through, so the certificate is
+# requested by TLS-ALPN on 443, never via port 80.
+(tls_acme) {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+}
+
+(tls_internal) {
+	tls internal
+}
+
+(mail_mailpit) {
+	# Staging's mail catcher shows reset links: only from the addresses in KINDLY_MAILPIT_FROM (S-DH2).
+	@mailpit_allowed {
+		path /mailpit*
+		remote_ip {$KINDLY_MAILPIT_FROM}
+	}
+	handle @mailpit_allowed {
+		reverse_proxy mailpit:8025
+	}
+	handle /mailpit* {
+		respond 404
+	}
+}
+
+(mail_smtp) {
+}
+
+{$KINDLY_SITE_ADDRESSES} {
+	import tls_{$KINDLY_TLS}
+
+	encode zstd gzip
+	header -Server
+
+	import /etc/caddy/maintenance.caddy
+
+	handle_path /static/* {
+		# addresses carry the release (?v=...): keep them, never ask again
+		@versioned query v=*
+		header @versioned Cache-Control "public, max-age=31536000, immutable"
+		# the app's files carry a hash of their content in the name (ADR-0162): the same
+		@hashed path /app/assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		root * /srv/static
+		file_server
+	}
+
+	import mail_{$KINDLY_MAIL}
+
+	# Request size (test of 2026-12-07, S-DH1): uploads of a source's archive (SD card, export) up to its own
+	# limit of 4 GiB, checked again in the web process; everything else 25 MB, documents are at most 20.
+	@source_upload path_regexp ^/sources/[a-z0-9_-]+/upload/$
+	handle @source_upload {
+		request_body {
+			max_size 4100MB
+		}
+		reverse_proxy web:8000
+	}
+
+	handle {
+		request_body {
+			max_size 25MB
+		}
+		reverse_proxy web:8000
+	}
+}

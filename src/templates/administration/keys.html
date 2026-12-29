@@ -1,0 +1,32 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n %}
+{% block intro %}
+  <p class="page-intro">{% blocktranslate %}Keys and settings of the services {{ brand }} itself uses. A secret is encrypted at once for the worker: nobody can read it here again, only its last characters are shown. What is set here counts; empty, the server's file counts as before.{% endblocktranslate %}</p>
+{% endblock %}
+{% block list %}
+  {% regroup rows by key.service as services %}
+  {% for service in services %}
+    <section class="diary-card" aria-labelledby="svc-{{ forloop.counter }}">
+      <h2 id="svc-{{ forloop.counter }}">{{ service.grouper }}</h2>
+      {% for r in service.list %}
+        <form method="post" class="inline-form service-key">{% csrf_token %}<input type="hidden" name="name" value="{{ r.key.name }}">
+          <p><label for="k-{{ r.key.name }}">{{ r.key.label }}</label>
+            {% if r.key.secret %}
+              <input type="password" id="k-{{ r.key.name }}" name="text" autocomplete="off" maxlength="300"{% if not can_change %} disabled{% endif %} placeholder="{% if r.here %}{% blocktranslate with hint=r.hint %}set here, ends with …{{ hint }}{% endblocktranslate %}{% else %}{% translate 'not set here' %}{% endif %}">
+            {% else %}
+              <input type="text" id="k-{{ r.key.name }}" name="text" maxlength="300" value="{{ r.value }}"{% if not can_change %} disabled{% endif %} placeholder="{% if r.file %}{% translate 'from the server file' %}{% else %}{% translate 'not set' %}{% endif %}">
+            {% endif %}
+            {% if r.key.help %}<span class="muted small">{{ r.key.help }}</span>{% endif %}
+            <span class="muted small">
+              {% if r.here %}{% blocktranslate with when=r.updated|date:"SHORT_DATETIME_FORMAT" %}Set here on {{ when }}.{% endblocktranslate %}
+              {% elif r.key.secret %}{% translate "Not set here: the server's secrets file counts, if it has one." %}
+              {% elif r.file %}{% translate "From the server's file." %}
+              {% else %}{% translate "Not set: the service is off." %}{% endif %}
+            </span></p>
+          {% if can_change %}<p><button type="submit" class="button-small">{% translate "Save" %}</button>
+            {% if r.here %} <button type="submit" name="remove" value="1" class="button-secondary button-small">{% translate "Remove" %}</button>{% endif %}</p>{% endif %}
+        </form>
+      {% endfor %}
+    </section>
+  {% endfor %}
+{% endblock %}

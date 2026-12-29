@@ -1,0 +1,21 @@
+{% extends "public/base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "For professionals" %}{% endblock %}
+{% block description %}{% translate "What the people you treat can share with you, and what you see." %}{% endblock %}
+{% block content %}
+  <article class="public-topic">
+    <h1>{% translate "For professionals" %}</h1>
+    <p class="lead">{% blocktranslate %}People who use {{ brand }} collect their own data between appointments. If they want, they share a part of it with you: as a one-page report for the appointment or with your own professional account.{% endblocktranslate %}</p>
+    <h2>{% translate "What you see" %}</h2>
+    <ul class="public-points">
+      <li>{% translate "Only the areas the person shares, for the time they choose; they can end it at any time." %}</li>
+      <li>{% translate "A report per field: values over the weeks, as recorded by the person and their devices." %}</li>
+      <li>{% translate "No ratings and no diagnoses: the course as it is, compared with the person's own weeks." %}</li>
+    </ul>
+    <h2>{% translate "Reports per field" %}</h2>
+    <ul class="public-points">{% for p in pages %}<li><a href="{% url 'public:topic' p.key %}">{{ p.title }}</a>: {{ p.pros }}</li>{% endfor %}</ul>
+    <h2>{% translate "A professional account" %}</h2>
+    <p>{% translate "Professional accounts are checked by hand. With one you see what people share with you, and you can suggest tasks or a training plan; the person decides." %}</p>
+    {% if waitlist %}{% include "public/_waitlist.html" with topic="" %}{% endif %}
+  </article>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load i18n icons static %}
+{% block head_title %}{% translate "Menu" %}{% endblock %}
+{% block main_class %}content--settings{% endblock %}
+
+{% block content %}
+  <h1>{% translate "Menu" %}</h1>
+  <p>{% blocktranslate %}Choose which places stand in the menu itself and which under “More”, and in which order. “Enter” and “More” always stay, and one place always stays in the menu.{% endblocktranslate %}</p>
+  <p class="small muted" data-menu-hint hidden>{% translate "Drag a place by its handle, or use the buttons." %}</p>
+
+  <h2 id="menu-row">{% translate "In the menu" %}</h2>
+  <p class="small muted">{% blocktranslate %}On a phone or tablet the bar at the bottom shows the first {{ phone }}; the others lead the list under “More” there. On a wide screen all {{ row_max }} stand in the row at the top.{% endblocktranslate %}</p>
+  <ol class="menu-order" aria-labelledby="menu-row" data-menu-list="row" data-max="{{ row_max }}">
+    {% for p in row %}
+    <li data-key="{{ p.key }}"{% if forloop.counter > phone %} class="menu-order-late"{% endif %}>
+      <span class="menu-order-name"><span class="menu-order-grip" data-menu-grip hidden aria-hidden="true">{% icon "grip" %}</span>{% icon p.icon %} {{ p.label }}{% if forloop.counter > phone %} <span class="small muted">({% translate "wide screens only" %})</span>{% endif %}</span>
+      <form method="post" class="menu-order-moves">{% csrf_token %}<input type="hidden" name="place" value="{{ p.key }}">
+        <button type="submit" name="move" value="up" class="button-secondary button-small"{% if forloop.first %} disabled{% endif %} aria-label="{% blocktranslate with name=p.label %}{{ name }}: one up{% endblocktranslate %}" title="{% translate 'One up' %}">{% icon "chevron-up" %}</button>
+        <button type="submit" name="move" value="down" class="button-secondary button-small"{% if forloop.last %} disabled{% endif %} aria-label="{% blocktranslate with name=p.label %}{{ name }}: one down{% endblocktranslate %}" title="{% translate 'One down' %}">{% icon "chevron-down" %}</button>
+        <button type="submit" name="move" value="more" class="button-secondary button-small"{% if row|length == 1 %} disabled{% endif %} aria-label="{% blocktranslate with name=p.label %}{{ name }}: move under “More”{% endblocktranslate %}">{% translate "Under “More”" %}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ol>
+
+  <h2 id="menu-more">{% translate "Under “More”" %}</h2>
+  <ol class="menu-order" aria-labelledby="menu-more" data-menu-list="rest">
+    {% for p in more %}
+    <li data-key="{{ p.key }}">
+      <span class="menu-order-name"><span class="menu-order-grip" data-menu-grip hidden aria-hidden="true">{% icon "grip" %}</span>{% icon p.icon %} {{ p.label }}</span>
+      <form method="post" class="menu-order-moves">{% csrf_token %}<input type="hidden" name="place" value="{{ p.key }}">
+        <button type="submit" name="move" value="up" class="button-secondary button-small"{% if forloop.first %} disabled{% endif %} aria-label="{% blocktranslate with name=p.label %}{{ name }}: one up{% endblocktranslate %}" title="{% translate 'One up' %}">{% icon "chevron-up" %}</button>
+        <button type="submit" name="move" value="down" class="button-secondary button-small"{% if forloop.last %} disabled{% endif %} aria-label="{% blocktranslate with name=p.label %}{{ name }}: one down{% endblocktranslate %}" title="{% translate 'One down' %}">{% icon "chevron-down" %}</button>
+        <button type="submit" name="move" value="bar" class="button-secondary button-small"{% if row_full %} disabled{% endif %} aria-label="{% blocktranslate with name=p.label %}{{ name }}: move into the menu{% endblocktranslate %}">{% translate "Into the menu" %}</button>
+      </form>
+    </li>
+    {% empty %}<li class="muted">{% translate "Nothing here: everything stands in the menu." %}</li>
+    {% endfor %}
+  </ol>
+  {% if row_full %}<p class="small muted">{% blocktranslate %}The menu holds {{ row_max }} places. Move one of them under “More” to make room.{% endblocktranslate %}</p>{% endif %}
+  <p class="small muted">{% translate "The settings keep their place at the end of “More”. The assistant opens its chat window from wherever you put it." %}</p>
+
+  {% if changed %}<form method="post">{% csrf_token %}<button type="submit" name="move" value="reset" class="button-secondary">{% translate "Back to the usual order" %}</button></form>{% endif %}
+  <form method="post" data-menu-order hidden>{% csrf_token %}<input type="hidden" name="move" value="order"><input type="hidden" name="row"><input type="hidden" name="rest"></form>
+  <p class="visually-hidden" role="status" data-menu-status data-full="{% blocktranslate %}The menu holds {{ row_max }} places.{% endblocktranslate %}"></p>
+{% endblock %}
+{% block extra_body %}<script src="{% static 'js/menu.js' %}" defer></script>{% endblock %}

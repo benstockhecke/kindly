@@ -1,0 +1,11 @@
+{% load i18n %}<article class="card advice">
+  <h3 class="advice-title">{{ a.title }}</h3>
+  {% if show_text %}<p class="card-text">{{ a.text }}</p>{% endif %}
+  <details class="advice-more">
+    <summary>{% translate "Learn more" %}</summary>
+    <p>{{ a.more }}</p>
+    <p class="muted small"><strong>{% translate "Evidence" %}:</strong> {{ a.evidence }}<br>
+      <strong>{% blocktranslate %}{{ brand }} shows this when{% endblocktranslate %}:</strong> {{ a.condition }}</p>
+    <ul class="advice-sources">{% for citation, url in a.sources %}<li>{{ citation }} <a href="{{ url }}" rel="noopener noreferrer">{{ url }}</a></li>{% endfor %}</ul>
+  </details>
+</article>

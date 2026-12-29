@@ -1,0 +1,10 @@
+{% load i18n mail %}{% autoescape off %}{% blocktranslate %}Hello,
+
+you asked {{ brand }} to remind you. Something is due now; you see what on your start page:{% endblocktranslate %}
+
+{{ url }}
+
+{% blocktranslate %}The email does not say what it is about, on purpose. You can switch email reminders off in {{ brand }} under Reminders.{% endblocktranslate %}
+
+{% mail_footer %}
+{% endautoescape %}

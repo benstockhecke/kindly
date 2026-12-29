@@ -1,0 +1,17 @@
+{% extends "administration/_page/form.html" %}
+{% load i18n %}
+{% block head_title %}{% if adapter %}{% blocktranslate with n=adapter.label %}Interval of {{ n }}{% endblocktranslate %}{% else %}{% translate "Schedule" %}{% endif %}{% endblock %}
+{% block heading %}{% if adapter %}{% blocktranslate with n=adapter.label %}Interval of {{ n }}{% endblocktranslate %}{% else %}{% translate "Schedule" %}{% endif %}{% endblock %}
+{% block form %}
+  <p>{% if adapter %}{% blocktranslate with n=adapter.label %}How often {{ brand }} fetches from {{ n }}, if not as often as from all services.{% endblocktranslate %}{% else %}{% blocktranslate %}How often {{ brand }} fetches data from the connected services, and when it brings the daily analyses up to date. Changes are recorded in the change history.{% endblocktranslate %}{% endif %}</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}{% include "administration/_schedule_field.html" %}{% endfor %}
+    {% if can_change %}
+      <div class="form-actions"><button type="submit">{% translate "Save" %}</button> <a href="{% url 'administration:sources' %}">{% translate "Cancel" %}</a></div>
+    {% else %}
+      <p class="secondary-link">{% translate "You can see these settings but not change them." %}</p>
+    {% endif %}
+  </form>
+{% endblock %}

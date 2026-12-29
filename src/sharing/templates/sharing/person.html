@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load i18n icons %}
+{% block head_title %}{{ who.name|default:_("Shared data") }}{% endblock %}
+{% block main_class %}content--wide{% endblock %}
+{% block content %}
+  {% if guest %}
+    <p class="guest-banner">{% blocktranslate with date=share.valid_until|date:"SHORT_DATETIME_FORMAT" %}Shared with you by link until {{ date }}. Please do not pass the link on.{% endblocktranslate %}</p>
+  {% else %}
+    <p class="back-link"><a href="{% url 'care:index' %}">← {% if user.is_relative %}{% translate "People I care for" %}{% else %}{% translate "People" context "menu" %}{% endif %}</a></p>
+  {% endif %}
+  <header class="person-head">
+    <span class="avatar avatar--big avatar--person" aria-hidden="true">{{ who.initials|default:"?" }}</span>
+    <div>
+      <h1>{{ who.name|default:_("Shared data") }}</h1>
+      <p class="muted person-areas">{% if name_relation %}{% blocktranslate with role=share.get_role_display %}Shared with you as {{ role }}{% endblocktranslate %} · {% endif %}{{ shown.areas|join:", " }}</p>
+    </div>
+    {% if not guest and user.is_relative and "proxy" in share.items and share.kind == "account" %}<form method="post" action="{% url 'care:act' share.pk %}" class="person-act">{% csrf_token %}<button type="submit">{% blocktranslate with name=who.name|default:_("this person") %}Act for {{ name }}{% endblocktranslate %}</button></form>{% endif %}
+  </header>
+  {% if tabs %}<nav class="hub-tabs person-tabs" aria-label="{% translate 'Sections' %}">{% for key, label, icon in tabs %}<a href="?tab={{ key }}"{% if key == tab %} aria-current="page"{% endif %}>{% icon icon %}<span>{{ label }}</span></a>{% endfor %}</nav>{% endif %}
+  {% if paused and not guest %}<p class="callout" role="status">{% blocktranslate with areas=paused|join:", " %}The person has switched off the modules of these shared areas: {{ areas }}. You do not see them until the person switches them on again.{% endblocktranslate %}</p>{% endif %}
+  {% if tab == "overview" or tab == "all" %}
+  {% if not guest and user.is_professional %}
+    {% if pending %}
+      <div class="focus-actions">
+        <p class="muted small">{% blocktranslate with date=pending.created_at|date:"SHORT_DATETIME_FORMAT" %}Your request for a focus of {{ date }} is waiting for the person's decision.{% endblocktranslate %}</p>
+        <a href="{% url 'care:focus' share.pk %}">{% translate "Change request" %}</a>
+        <form method="post" action="{% url 'care:focus_withdraw' share.pk %}">{% csrf_token %}<button type="submit" class="button-secondary button-small">{% translate "Withdraw" %}</button></form>
+      </div>
+    {% else %}
+      {% if role.hint_compose and not shown.focus.agreed %}<p class="callout">{% translate "Compose your focus: choose the values you look at first, each with a reason. The person decides on each value." %} <a class="button-small" href="{% url 'care:focus' share.pk %}">{% translate "Compose your focus" %}</a></p>{% endif %}
+      <details class="focus-menu"><summary class="button-secondary button-small">{% translate "Focus" %}</summary>
+        <div><a href="{% url 'care:focus' share.pk %}">{% translate "Compose your focus" %}</a><a href="{% url 'care:focus' share.pk %}#id_code_0">{% translate "Ask for more values" %}</a></div></details>
+    {% endif %}
+  {% endif %}
+  {% for key in sections %}{% include "sharing/sections/"|add:key|add:".html" %}{% endfor %}
+  {% endif %}
+
+  {% if tab == "records" or tab == "all" %}
+  {% if shown.documents and not guest %}
+    <section>
+      <h2>{% translate "Documents" %}</h2>
+      <table><thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Kind" %}</th></tr></thead>
+        <tbody>{% for d in shown.documents %}<tr><td>{{ d.issued_on|date:"SHORT_DATE_FORMAT"|default:"–" }}</td><td><a href="{% url 'care:document' share.pk d.uid %}{% if d.mime == 'application/pdf' %}?download=1{% endif %}">{{ d.title }}</a></td><td>{{ d.get_category_display }}</td></tr>{% endfor %}</tbody></table>
+    </section>
+  {% endif %}
+  {% endif %}
+  {% if tab == "values" or tab == "all" %}
+  {% if shown.lab and "lab" not in sections %}{% include "sharing/sections/lab.html" %}{% endif %}
+  {% if shown.meals and "meals" not in sections %}{% include "sharing/sections/meals.html" %}{% endif %}
+  {% endif %}
+  {% if tab == "records" or tab == "all" %}
+  {% if shown.meds is not None and not guest and "meds" not in sections %}{% include "sharing/sections/meds.html" %}{% endif %}
+  {% endif %}
+  {% if tab == "plan" or tab == "all" %}
+  {% if shown.suggestions is not None and not guest %}
+    <section id="plan">
+      <h2>{% translate "Suggestions for calendar and plan" %}</h2>
+      <p class="muted small">{% translate "The person allowed you to suggest entries for their week. Each one waits until they accept or decline it. You see only your own suggestions, not their other entries." %}</p>
+      <details class="diary-card"{% if not shown.suggestions %} open{% endif %}>
+        <summary><span class="h2-like">{% translate "Suggest an entry" %}</span></summary>
+        <form method="post" action="{% url 'care:suggest_plan' share.pk %}" class="plan-add">{% csrf_token %}
+          {% include "planner/_fields.html" with e=None note_label=_("Note for the person") %}
+          <button type="submit">{% translate "Suggest" %}</button>
+        </form>
+      </details>
+      {% if shown.suggestions %}
+        <ul class="plan-suggest-list">
+          {% for p in shown.suggestions %}
+            <li><strong>{{ p.title }}</strong>
+              <span class="muted">{% if p.weekly %}{% blocktranslate with day=p.day|date:"l" date=p.day|date:"SHORT_DATE_FORMAT" %}every {{ day }}, from {{ date }}{% endblocktranslate %}{% else %}{{ p.day|date:"D" }}, {{ p.day|date:"SHORT_DATE_FORMAT" }}{% endif %}{% if p.start %} · {{ p.start|time:"H:i" }}{% if p.end %}–{{ p.end|time:"H:i" }}{% endif %}{% endif %} · {{ p.kind_label }}</span>
+              <span class="badge">{% if p.waiting %}{% translate "waiting" %}{% elif p.declined %}{% translate "declined" %}{% elif p.status == "planned" %}{% translate "accepted" %}{% else %}{{ p.status_label }}{% endif %}</span>
+              {% if p.waiting %}<form method="post" action="{% url 'care:suggest_plan' share.pk %}">{% csrf_token %}<input type="hidden" name="action" value="withdraw"><input type="hidden" name="uid" value="{{ p.uid }}"><button type="submit" class="link-button">{% translate "Withdraw" %}</button></form>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <h3>{% translate "Recommend a package" %}</h3>
+      <p class="muted small">{% blocktranslate %}Packages switch on the parts of {{ brand }} that fit, e.g. for low mood or pain. The person decides.{% endblocktranslate %} <a href="{% url 'care:packages' %}">{% translate "What the packages contain" %}</a></p>
+      <form method="post" action="{% url 'care:suggest_task' share.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="action" value="add"><input type="hidden" name="kind" value="package"><input type="hidden" name="title" value="package">
+        <select name="package" aria-label="{% translate 'Package' %}">{% for p in packages %}<option value="{{ p.key }}">{{ p.name }}</option>{% endfor %}</select>
+        <button type="submit" class="button-secondary button-small">{% translate "Recommend" %}</button></form>
+      <h3>{% translate "Tasks for the plan" %}</h3>
+      <p class="muted small">{% blocktranslate %}Something to practise, a value to measure for a while, a questionnaire at intervals. The person decides whether to take it; {{ brand }} then reminds them.{% endblocktranslate %}</p>
+      {% url 'care:suggest_task' share.pk as task_url %}{% translate "Suggest" as submit_label %}{% include "careplan/_forms.html" with action_url=task_url submit_label=submit_label %}
+      {% if shown.tasks %}<ul class="plan-suggest-list">{% for r in shown.tasks %}<li>{% include "careplan/_row.html" %}
+        <span class="badge">{{ r.status_label }}</span>
+        {% if r.status == "suggested" %}<form method="post" action="{% url 'care:suggest_task' share.pk %}">{% csrf_token %}<input type="hidden" name="action" value="withdraw"><input type="hidden" name="uid" value="{{ r.uid }}"><button type="submit" class="link-button">{% translate "Withdraw" %}</button></form>{% endif %}</li>{% endfor %}</ul>{% endif %}
+    </section>
+  {% endif %}
+  {% endif %}
+  {% if tab == "values" or tab == "all" %}
+  {% if shown.values %}
+    <section class="source">
+      <h2>{% translate "Current values" %}</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table>
+        <thead><tr><th scope="col">{% translate "Value" %}</th><th scope="col">{% translate "Area" %}</th><th scope="col">{% translate "Day" %}</th><th scope="col" class="num">{% translate "Measured" %}</th></tr></thead>
+        <tbody>{% for v in shown.values %}<tr><td>{{ v.name }}</td><td>{{ v.area }}</td><td>{{ v.day|date:"SHORT_DATE_FORMAT" }}</td><td class="num">{{ v.value }}{% if v.unit %} {{ v.unit }}{% endif %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+  {% endif %}
+
+  {% if shown.history %}
+    <section class="source">
+      <h2>{% translate "Courses over the last 90 days" %}</h2>
+      <div class="spark-grid">
+        {% for h in shown.history %}
+          <figure class="spark-card">
+            <figcaption>{{ h.name }}</figcaption>
+            <svg viewBox="0 0 240 44" preserveAspectRatio="none" role="img" aria-label="{% blocktranslate with low=h.low high=h.high unit=h.unit n=h.count %}from {{ low }} to {{ high }} {{ unit }}, {{ n }} days{% endblocktranslate %}"><polyline points="{{ h.points }}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+            <p class="muted small">{{ h.low }}–{{ h.high }} {{ h.unit }}</p>
+          </figure>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if shown.table %}
+    <section class="source">
+      <h2>{% translate "Daily values of the last two weeks" %}</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table class="day-table">
+        <thead><tr><th scope="col">{% translate "Day" %}</th>{% for c in shown.table.columns %}<th scope="col" class="num">{{ c.name }}{% if c.unit %} <small>({{ c.unit }})</small>{% endif %}</th>{% endfor %}</tr></thead>
+        <tbody>{% for r in shown.table.rows %}<tr><th scope="row">{{ r.day|date:"D, d.m." }}</th>{% for cell in r.cells %}<td class="num">{{ cell|default:"–" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+  {% endif %}
+
+  {% if shown.sources %}
+    <section class="source">
+      <h2>{% translate "Sources and devices" %}</h2>
+      <ul>{% for r in shown.sources %}<li>{{ r.source_label }} – {{ r.type_label }}: {% blocktranslate count n=r.count %}{{ n }} record{% plural %}{{ n }} records{% endblocktranslate %}{% if r.latest %}, {% blocktranslate with date=r.latest|date:"SHORT_DATE_FORMAT" %}latest {{ date }}{% endblocktranslate %}{% endif %}</li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+  {% endif %}
+
+  {% if not shown.values and not shown.history and not shown.normal and not shown.table %}
+    <p>{% translate "There are no values in the shared areas yet." %}</p>
+  {% endif %}
+
+  {% if "export" in shown.items %}<div class="actions"><a class="button" href="{% if guest %}{% url 'guest:export' token %}{% else %}{% url 'care:export' share.pk %}{% endif %}">{% translate "Download as a table (CSV)" %}</a></div>{% endif %}
+  {% if not guest %}
+    <section class="share-end">
+      <h2>{% translate "Share" %}</h2>
+      <p class="muted small">{% if share.valid_until %}{% blocktranslate with date=share.valid_until|date:"SHORT_DATE_FORMAT" %}The person shares with you until {{ date }}.{% endblocktranslate %}{% else %}{% translate "The person shares with you until one of you ends it." %}{% endif %}</p>
+      <form method="post" action="{% url 'care:end' share.pk %}">{% csrf_token %}<button type="submit" class="button-secondary" data-confirm="{% translate 'No longer receive this share? You will no longer see the data; only the person can share again.' %}">{% translate "No longer receive" %}</button></form>
+    </section>
+  {% endif %}
+{% endblock %}

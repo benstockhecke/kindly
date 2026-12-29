@@ -1,0 +1,10 @@
+{% extends "administration/_page/form.html" %}
+{% load i18n %}
+{% block head_title %}{% if announcement %}{{ announcement.title }}{% else %}{% translate "New announcement" %}{% endif %}{% endblock %}
+{% block heading %}{% if announcement %}{{ announcement.title }}{% else %}{% translate "New announcement" %}{% endif %}{% endblock %}
+{% block form %}
+  <form method="post" class="announcement-form">{% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions"><button type="submit">{% translate "Save" %}</button> <a href="{% url 'administration:operations' %}">{% translate "Cancel" %}</a></div>
+  </form>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n icons %}
+{% block head_title %}{% translate "Packages" %}{% endblock %}
+{% block main_class %}content--wide{% endblock %}
+{% block content %}
+  <p class="back-link"><a href="{% url 'care:index' %}">← {% translate "People I accompany" %}</a></p>
+  <h1>{% translate "Packages for the people you accompany" %}</h1>
+  <p class="lead-muted">{% blocktranslate %}{{ brand }} shows each person only the parts they use. A package switches on what fits a situation. You can recommend one on the page of a person who allows suggestions; the person decides and can change every module later.{% endblocktranslate %}</p>
+  <div class="package-grid">
+    {% for x in packages %}
+      <article class="package-card">
+        <h2 class="h2-like">{% icon x.p.icon %} {{ x.p.name }}</h2>
+        <p class="muted small">{{ x.p.for_whom }}</p>
+        <p>{{ x.p.description }}</p>
+        <ul class="small">{% for m in x.modules %}<li>{% icon m.icon %} <strong>{{ m.name }}</strong>: {{ m.description }}</li>{% endfor %}</ul>
+      </article>
+    {% endfor %}
+  </div>
+{% endblock %}

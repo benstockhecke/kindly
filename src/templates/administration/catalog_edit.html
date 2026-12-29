@@ -1,0 +1,11 @@
+{% extends "administration/_page/form.html" %}
+{% load i18n %}
+{% block head_title %}{% if concept %}{{ concept.name }}{% else %}{% translate "New entry" %}{% endif %}{% endblock %}
+{% block heading %}{% if concept %}{{ concept.name }}{% else %}{% translate "New catalogue entry" %}{% endif %}{% endblock %}
+{% block form %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions"><button type="submit">{% translate "Save" %}</button> <a href="{% url 'administration:catalog' %}">{% translate "Cancel" %}</a></div>
+  </form>
+{% endblock %}

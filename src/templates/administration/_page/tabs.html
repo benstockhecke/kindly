@@ -1,0 +1,2 @@
+{% load i18n %}{# The filter bar (ADR-0152, AP4): states as tabs with their number, the current one marked; search and further filters next to it. tabs: (url, label, count or None, current) #}
+<nav class="filter-row admin-tabs" aria-label="{% translate 'Filter' %}">{% for url, label, count, current in tabs %}<a href="{{ url }}"{% if current %} aria-current="page"{% endif %}>{{ label }}{% if count is not None %} <span class="tab-count">{{ count }}</span>{% endif %}</a>{% endfor %}</nav>

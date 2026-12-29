@@ -1,0 +1,14 @@
+{% extends "administration/_page/form.html" %}
+{% load i18n %}
+{% block head_title %}{% if editing %}{{ editing.name }}{% else %}{% translate "New deadline" %}{% endif %}{% endblock %}
+{% block heading %}{% if editing %}{% blocktranslate with n=editing.name %}Change “{{ n }}”{% endblocktranslate %}{% else %}{% translate "New deadline" %}{% endif %}{% endblock %}
+{% block form %}
+  <p>{% translate "What runs out and has to be renewed by hand: client secrets at the providers (Microsoft: at most 24 months), the domain, contracts. The overview warns in time." %}</p>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions"><button type="submit">{% translate "Save" %}</button> <a href="{% url 'administration:system' %}#deadlines">{% translate "Cancel" %}</a></div>
+  </form>
+  {% if editing %}
+    <form method="post" class="form-delete">{% csrf_token %}<button type="submit" name="delete" value="delete" class="link-button danger">{% translate "Delete the deadline" %}</button></form>
+  {% endif %}
+{% endblock %}

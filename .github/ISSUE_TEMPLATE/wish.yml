@@ -1,0 +1,18 @@
+name: Wish / Wunsch
+description: Something you miss or would do differently. / Etwas, das fehlt oder anders sein sollte.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public: no health data, please. / Diese Seite ist öffentlich: bitte keine Gesundheitsdaten.
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do, and what is in the way? / Was möchtest du tun, und was steht dir im Weg?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea, if you have one / Deine Idee, falls du eine hast

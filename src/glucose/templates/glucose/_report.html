@@ -1,0 +1,5 @@
+{% load i18n numformat %}<section><h3>{% translate "Glucose" %}</h3>
+  {% if data.target %}<p class="small">{% blocktranslate with low=data.target.0|floatformat:0 high=data.target.1|floatformat:0 %}Own target range {{ low }}–{{ high }} mg/dL (set by the person or their diabetes team).{% endblocktranslate %}</p>{% endif %}
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table><thead><tr><th scope="col">{% translate "Day" %}</th><th scope="col" class="num">{% translate "Mean" %}</th><th scope="col" class="num">{% translate "Lowest–highest" %}</th>{% if data.target %}<th scope="col" class="num">{% translate "In the range" %}</th>{% endif %}</tr></thead>
+    <tbody>{% for r in data.rows %}{% if r.mean is not None %}<tr><td>{{ r.day|date:"D d.m." }}</td><td class="num">{{ r.mean }} mg/dL</td><td class="num">{{ r.low|num:0 }}–{{ r.high|num:0 }}</td>{% if data.target %}<td class="num">{{ r.inside|default_if_none:"–" }} %</td>{% endif %}</tr>{% endif %}{% endfor %}</tbody></table></div>
+</section>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{{ link.label }}{% endblock %}
+{% block main_class %}content--wide{% endblock %}
+{% block content %}
+  <h1>{% blocktranslate with name=link.label %}Invitation link “{{ name }}”{% endblocktranslate %}</h1>
+  <dl class="facts">
+    <dt>{% translate "For" %}</dt><dd>{{ link.get_account_type_display }}</dd>
+    <dt>{% translate "Used" %}</dt><dd>{{ link.uses }} / {{ link.max_uses }}</dd>
+    <dt>{% translate "Valid until" %}</dt><dd>{{ link.expires_at|date:"SHORT_DATETIME_FORMAT" }}</dd>
+    <dt>{% translate "Status" %}</dt><dd>{% if state == "active" %}{% translate "active" %}{% elif state == "used_up" %}{% translate "used up" %}{% elif state == "expired" %}{% translate "expired" %}{% else %}{% translate "withdrawn" %}{% endif %}</dd>
+    <dt>{% translate "Created" %}</dt><dd>{{ link.created_at|date:"SHORT_DATETIME_FORMAT" }}{% if link.created_by %}, {{ link.created_by.email }}{% endif %}</dd>
+  </dl>
+  {% if may_show %}
+    <form method="post" action="{% url 'administration:invitation_link' link.pk %}">{% csrf_token %}<button type="submit" class="button-secondary">{% translate "Show link" %}</button></form>
+  {% endif %}
+
+  <h2>{% translate "Accounts created with this link" %}</h2>
+  {% if users %}
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Accounts created with this link' %}">
+  <table>
+    <thead><tr><th scope="col">{% translate "Email address" %}</th><th scope="col">{% translate "Created" %}</th>
+      <th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Second factor" %}</th><th scope="col">{% translate "Last sign-in" %}</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+        <tr>
+          <td><a href="{% url 'administration:user' u.pk %}">{{ u.email }}</a></td>
+          <td>{{ u.invite_link_use.at|date:"SHORT_DATETIME_FORMAT" }}</td>
+          <td><span class="badge{% if u.status == 'active' %} badge--ok{% elif u.status == 'locked' %} badge--warn{% endif %}">{{ u.status_label }}</span></td>
+          <td>{% if u.factors %}{% translate "yes" %}{% else %}{% translate "no" %}{% endif %}</td>
+          <td>{{ u.last_login|date:"SHORT_DATETIME_FORMAT"|default:"–" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+    <p>{% translate "Nobody has used this link yet." %}</p>
+  {% endif %}
+{% endblock %}

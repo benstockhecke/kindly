@@ -1,0 +1,9 @@
+{% load i18n %}          <p class="card-text"><strong>{{ p.name }}</strong>: {{ p.text }}{% if p.also %} <span class="muted small">{% blocktranslate with names=p.also|join:", " %}{{ names }} the same (they move in step).{% endblocktranslate %}</span>{% endif %}</p>
+          <svg viewBox="0 0 300 110" class="mini" role="img" aria-label="{{ p.name }}: {{ p.text }}">
+            <line x1="8" x2="292" y1="96" y2="96" class="chart-baseline"/>
+            {% if p.dots %}{% for d in p.dots %}<circle cx="{{ d.x }}" cy="{{ d.y }}" r="{% if d.high %}5.5{% else %}4.5{% endif %}" class="dot-mean"><title>{{ d.label }}: {{ d.value }}</title></circle><text x="{{ d.x }}" y="108" text-anchor="middle" class="chart-axis">{{ d.label }}</text>{% endfor %}{% endif %}
+            {% if p.path %}<path d="{{ p.path }}" class="mini-line"/>{% endif %}
+            {% if p.steps %}<path d="{{ p.steps }}" class="mini-steps"/>{% endif %}
+            {% if p.cut %}<line x1="{{ p.cut }}" x2="{{ p.cut }}" y1="4" y2="96" class="change-line"/>{% endif %}
+            {% if p.bars %}{% for b in p.bars %}<rect x="{{ b.x }}" y="{{ b.y }}" width="5" height="{{ b.h }}" rx="1" class="acf-bar{% if b.peak %} acf-bar--peak{% endif %}"/>{% endfor %}{% endif %}
+          </svg>

@@ -1,0 +1,10 @@
+{% load i18n %}<article class="card trend-card trend-card--{{ c.direction }}">
+  <p class="card-text"><strong>{{ c.name }}</strong>: {{ c.text }}</p>
+  <svg viewBox="0 0 300 110" class="mini" role="img" aria-label="{{ c.name }}: {{ c.text }}">
+    <line x1="8" x2="292" y1="96" y2="96" class="chart-baseline"/>
+    <path d="{{ c.path }}" class="mini-line"/>
+    <path d="{{ c.line }}" class="mini-steps"/>
+  </svg>
+  <p class="card-note">{% blocktranslate with low=c.low high=c.high %}How sure: the change per month lies most likely between {{ low }} and {{ high }}.{% endblocktranslate %}</p>
+  <p class="card-links"><a href="{{ c.explore }}">{% translate "Explore this trend" %}</a></p>
+</article>

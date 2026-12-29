@@ -1,0 +1,12 @@
+{% load i18n mail %}{% autoescape off %}{% blocktranslate %}Hello,
+
+{{ sharer }} has shared part of their health data with you in {{ brand }}. Sign in to see it:{% endblocktranslate %}
+
+{{ url }}
+{% if role_switch %}
+{% translate "You care for them as a relative: this is a second role behind your sign-in. Switch to it in the menu under your name." %}
+{% endif %}
+{% translate "If you did not expect this, you can ignore it." %}
+
+{% mail_footer %}
+{% endautoescape %}

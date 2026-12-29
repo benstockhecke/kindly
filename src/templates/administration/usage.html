@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{{ admin_nav.here.label }}{% endblock %}
+{% block main_class %}content--wide{% endblock %}
+{% block content %}
+  {# Zielgruppen Z0.2, ADR-0122: only sums per week; no account, no pseudonym, no content #}
+  {% include "administration/_page/title.html" %}
+  <p class="lead-muted">{% blocktranslate %}Only sums per week. Nothing here belongs to a person: {{ brand }} keeps no list of who used what.{% endblocktranslate %}</p>
+
+  <h2>{% translate "Still active" %}</h2>
+  <ul>{% for r in retention %}
+    <li>{% blocktranslate with n=r.weeks active=r.active of=r.of %}After {{ n }} weeks: {{ active }} of {{ of }} accounts that are at least that old.{% endblocktranslate %}</li>
+  {% endfor %}</ul>
+
+  {% if weeks %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="{% translate 'Use per week' %}">
+  <table class="board-table">
+    <thead><tr><th scope="col">{% translate "Week from" %}</th>{% for w in weeks %}<th scope="col" class="num">{{ w|date:"d.m." }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      <tr><th scope="row">{% translate "Accounts counted" %}</th>{% for n in persons %}<td class="num">{{ n }}</td>{% endfor %}</tr>
+      <tr><th scope="row">{% translate "with at least one data source" %}</th>{% for c in source %}<td class="num">{{ c.count }}{% if c.of %} <span class="muted small">/ {{ c.of }}</span>{% endif %}</td>{% endfor %}</tr>
+      <tr><th scope="row">{% translate "with a share or a note for the report" %}</th>{% for c in sharing %}<td class="num">{{ c.count }}{% if c.of %} <span class="muted small">/ {{ c.of }}</span>{% endif %}</td>{% endfor %}</tr>
+    </tbody>
+    <tbody>
+      <tr><th scope="rowgroup" colspan="{{ weeks|length|add:1 }}">{% translate "Topics switched on" %}</th></tr>
+      {% for row in topics %}<tr><th scope="row">{{ row.name }}</th>{% for n in row.counts %}<td class="num">{{ n }}</td>{% endfor %}</tr>{% endfor %}
+    </tbody>
+    <tbody>
+      <tr><th scope="rowgroup" colspan="{{ weeks|length|add:1 }}">{% translate "Functions used (accounts per week; several devices of one person count more than once)" %}</th></tr>
+      {% for row in features %}<tr><th scope="row">{{ row.name }}</th>{% for n in row.counts %}<td class="num">{{ n }}</td>{% endfor %}</tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p>{% translate "No week counted yet." %}</p>
+  {% endif %}
+{% endblock %}

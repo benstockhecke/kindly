@@ -1,0 +1,66 @@
+// The texts of acute illness. Entries that address the person carry both forms. The groups, symptoms, levels and
+// the hints when to see a doctor come from the server (src/illness/mappers.py, views.py).
+import { defineMessages } from "../../app/i18n";
+
+export const messages = defineMessages({
+  title: { de: "Akute Beschwerden" },
+  phaseHeading: { de: "Krankheitsphase" },
+  lead: {
+    de: {
+      du: "Wenn du krank bist, zum Beispiel erkältet: was du spürst und deine Temperatur, Tag für Tag. Für deinen Überblick und für einen Arzttermin.",
+      sie: "Wenn Sie krank sind, zum Beispiel erkältet: was Sie spüren und Ihre Temperatur, Tag für Tag. Für Ihren Überblick und für einen Arzttermin.",
+    },
+  },
+  loading: { de: "Wird geladen …" },
+  failed: { de: "Die Seite konnte nicht geladen werden." },
+  retry: { de: "Noch einmal versuchen" },
+  notSaved: { de: "Das wurde nicht gespeichert. Bitte noch einmal versuchen." },
+  notIll: {
+    de: { du: "Gerade bist du nicht als krank eingetragen.", sie: "Gerade sind Sie nicht als krank eingetragen." },
+  },
+  startIll: { de: "Ich bin krank" },
+  endIll: { de: "Wieder gesund" },
+  goesOn: { de: "Doch noch nicht gesund" },
+  removePhase: { de: "Diese Krankheitsphase entfernen" },
+  reallyRemove: { de: "Wirklich entfernen, mit allen Einträgen darin?" },
+  yesRemove: { de: "Ja, entfernen" },
+  cancel: { de: "Abbrechen" },
+  phaseHint: {
+    de: {
+      du: "Krankheitstage zählen nicht zu deinem üblichen Bereich in den Analysen.",
+      sie: "Krankheitstage zählen nicht zu Ihrem üblichen Bereich in den Analysen.",
+    },
+  },
+  howToday: { de: { du: "Wie geht es dir heute?", sie: "Wie geht es Ihnen heute?" } },
+  howOn: { de: { du: "Wie ging es dir am {day}?", sie: "Wie ging es Ihnen am {day}?" } },
+  day: { de: "Tag" },
+  whatBothers: { de: { du: "Was plagt dich?", sie: "Was plagt Sie?" } },
+  tests: { de: "Test (optional)" },
+  saveSymptoms: { de: "Symptome speichern" },
+  saveTemperature: { de: "Temperatur speichern" },
+  chooseSymptom: { de: "Bitte bei mindestens einem Symptom die Stärke wählen." },
+  temperature: { de: "Temperatur" },
+  degrees: { de: "Temperatur in °C" },
+  time: { de: "Uhrzeit" },
+  measured: { de: "Gemessen" },
+  fever: { de: "Fieber" },
+  course: { de: "Verlauf" },
+  scale: { de: "0 keine · 1 leicht · 2 mittel · 3 stark" },
+  scrollable: { de: "Tabelle, seitlich verschiebbar" },
+  past: { de: "Frühere Krankheitsphasen" },
+  emergency: { de: "Im Notfall 112 · ärztlicher Bereitschaftsdienst 116 117" },
+  noAdvice: {
+    de: "Keine Diagnose und kein medizinischer Rat: Die Hinweise folgen festen Grenzen aus Informationen für Patientinnen und Patienten.",
+  },
+  entries: { de: "Einträge" },
+  change: { de: "Ändern" },
+  delete: { de: "Löschen" },
+  reallyDelete: { de: "Diesen Eintrag löschen?" },
+  yesDelete: { de: "Ja, löschen" },
+  noTime: { de: "ohne Uhrzeit" },
+  fromDevice: { de: "vom Gerät" },
+  changing: { de: { du: "Du änderst einen Eintrag.", sie: "Sie ändern einen Eintrag." } },
+  saveChange: { de: "Änderung speichern" },
+  stopChange: { de: "Nicht ändern" },
+  symptomTime: { de: "Uhrzeit dieses Eintrags" },
+});

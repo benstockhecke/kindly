@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Your consent" %}{% endblock %}
+{% block content %}
+  <h1>{% translate "Before you start: your consent" %}</h1>
+  {% if again %}<p class="callout">{% translate "The privacy notice has changed. Please read it and confirm again." %}</p>{% endif %}
+  <p>{% blocktranslate %}{{ brand }} stores health data: what you enter and what comes from the sources you connect. The law protects such data specially, so {{ brand }} needs your explicit consent first.{% endblocktranslate %}</p>
+  <ul>
+    <li>{% translate "Your data lie on the server of whoever runs this, under a random pseudonym, partly encrypted. The administration does not see them." %}</li>
+    <li>{% translate "Nobody gets your data unless you share them yourself. Sources and the assistant send data only once you set them up." %}</li>
+    <li>{% translate "You can take everything back at any time: download your data, delete single areas or your whole account." %}</li>
+  </ul>
+  <p><a href="{% url 'privacy' %}" target="_blank" rel="noopener">{% translate "Read the full privacy notice" %}</a></p>
+  <form method="post" class="w-form">{% csrf_token %}
+    {% for field in form %}
+      <p class="check-line">{{ field }} <label for="{{ field.id_for_label }}">{{ field.label }}</label></p>
+      {% if field.errors %}<p class="error" role="alert">{% translate "Please confirm this to continue." %}</p>{% endif %}
+    {% endfor %}
+    <button type="submit">{% translate "Agree and continue" %}</button>
+  </form>
+  <p class="muted small">{% translate "If you do not agree, you can sign out or delete your account." %}
+    <a href="{% url 'account_logout' %}">{% translate "Sign out" %}</a> · <a href="{% url 'delete_account' %}">{% translate "Delete account" %}</a></p>
+{% endblock %}

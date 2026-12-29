@@ -1,0 +1,18 @@
+{% load i18n static %}<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% translate "No connection" %} · {{ brand }}</title>
+  <link rel="stylesheet" href="{% static 'css/kindly.css' %}">
+</head>
+<body>
+  <main class="content">
+    <h1>{% translate "No connection" %}</h1>
+    <p>{% blocktranslate %}{{ brand }} cannot reach the server at the moment. Your data stay on the server; nothing is lost. As soon as there is a connection again, reload the page.{% endblocktranslate %}</p>
+    <p><a class="button" href="/">{% translate "Try again" %}</a></p>
+    {% if crisis_hints %}<h2>{% translate "Help in a crisis, day and night" %}</h2>
+    <p>{% translate "Telephone counselling:" %} <a href="tel:08001110111">0800 111 0 111</a> · {% translate "Emergency:" %} <a href="tel:112">112</a></p>{% endif %}
+  </main>
+</body>
+</html>

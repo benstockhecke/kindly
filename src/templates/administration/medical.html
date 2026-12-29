@@ -1,0 +1,53 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n icons %}
+{% block intro %}
+  <p class="page-intro">{% translate "The parts of the software that would make it a medical device. Off, it is a wellness product: a diary that collects, shows and compares with the person's own course. Each part is switched on its own and given to everybody or to groups of accounts. What a server switch does not allow is switched on only after allowing it below." %}</p>
+  <section class="source" aria-labelledby="h-central">
+    <h2 id="h-central">{% translate "Emergency stop" %}</h2>
+    <p>{% if on %}<span class="badge badge--ok">{% translate "on" context "switch" %}</span> {% blocktranslate %}{{ on }} of {{ total }} functions the server allows are on.{% endblocktranslate %}{% else %}<span class="badge">{% translate "off" context "switch" %}</span> {% translate "Only the wellness product: every medical function is off." %}{% endif %}</p>
+    {% if may_change and on %}
+      <form method="post" action="{% url 'administration:medical_change' %}">{% csrf_token %}
+        <input type="hidden" name="action" value="all_off"><button type="submit" class="button-consequential">{% icon "triangle-alert" %} {% translate "Emergency stop: all off (wellness only)" %}</button>
+      </form>
+      <p class="small muted">{% translate "The emergency stop switches every function off, whatever each was. They are switched back on one by one below; that makes the central state “on” again without switching the others on." %}</p>
+    {% endif %}
+  </section>
+{% endblock %}
+{% block list %}
+  <h2>{% translate "Functions" %}</h2>
+  <p class="small muted">{% url 'administration:groups' as groups_url %}{% blocktranslate %}Who gets a function: “For everybody” here, or only the members of groups, ticked on the page of each <a href="{{ groups_url }}">group</a>.{% endblocktranslate %}</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Functions' %}"><table>
+    <thead><tr><th scope="col">{% translate "Function" %}</th><th scope="col">{% translate "State" %}</th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr id="part-{{ r.key|cut:':' }}"><td><strong>{{ r.part.name }}</strong><br><span class="small muted">{{ r.part.description }}</span>
+          <br><span class="small">{% translate "For" %}: {% if r.everyone %}{% translate "everybody" %}{% else %}{% for g in r.groups %}<a href="{% url 'administration:group' g.pk %}">{{ g.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}{% translate "nobody (no group yet)" %}{% endfor %}{% endif %}{% if r.part.audience == "professionals" %} ({% translate "professional accounts" %}){% endif %}</span>
+          {% if r.part.setting %}<br><span class="small muted">{% translate "Server switch" %} <code>{{ r.part.setting }}</code>: {% if r.server %}{% translate "allows it" %}{% else %}{% translate "does not allow it" %}{% endif %}</span>{% endif %}</td>
+        <td>{% if r.on %}<span class="badge badge--ok">{% translate "on" context "switch" %}</span>{% else %}<span class="muted">{% translate "off" context "switch" %}</span>{% endif %}
+          {% if may_change %}<form method="post" action="{% url 'administration:medical_change' %}" class="row-actions">{% csrf_token %}<input type="hidden" name="key" value="{{ r.key }}">
+            {% if r.on %}<button type="submit" name="action" value="off" class="button-secondary button-small">{% translate "Switch off" %}</button>
+            {% elif r.server %}<button type="submit" name="action" value="on" class="button-consequential button-small">{% icon "triangle-alert" %} {% translate "Switch on" %}</button>{% endif %}
+            {% if not r.everyone %}<button type="submit" name="action" value="audience" class="button-consequential button-small">{% icon "triangle-alert" %} {% translate "For everybody" %}</button><input type="hidden" name="everyone" value="yes">{% endif %}
+          </form>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+
+  <h2 id="server-switches">{% translate "Server switches" %}</h2>
+  <p class="small muted">{% translate "The upper limit of the functions above. Without a word here, the server's environment decides; here you can allow or forbid each switch yourself." %}</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Server switches' %}"><table>
+    <thead><tr><th scope="col">{% translate "Switch" %}</th><th scope="col">{% translate "State" %}</th></tr></thead>
+    <tbody>{% for w in switches %}
+      <tr><td><code>{{ w.setting }}</code><br><span class="small muted">{{ w.parts|join:", " }}</span>
+          <br><span class="small">{% translate "Environment" %}: {% if w.environment %}{% translate "allows it" %}{% else %}{% translate "does not allow it" %}{% endif %}{% if w.word is not None %} · {% translate "set here" %}{% endif %}</span></td>
+        <td>{% if w.allows %}<span class="badge badge--ok">{% translate "allowed" %}</span>{% else %}<span class="muted">{% translate "not allowed" %}</span>{% endif %}
+          {% if may_change %}<form method="post" action="{% url 'administration:medical_change' %}" class="row-actions">{% csrf_token %}<input type="hidden" name="setting" value="{{ w.setting }}">
+            {% if w.allows %}<button type="submit" name="action" value="server_forbid" class="button-secondary button-small">{% translate "Forbid" %}</button>
+            {% else %}<button type="submit" name="action" value="server_allow" class="button-consequential button-small">{% icon "triangle-alert" %} {% translate "Allow" %}</button>{% endif %}
+            {% if w.word is not None %}<button type="submit" name="action" value="server_environment" class="button-secondary button-small">{% translate "As the environment says" %}</button>{% endif %}
+          </form>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+
+  <h2>{% translate "Change history" %}</h2>
+  {% if history %}<ul>{% for entry in history %}<li>{{ entry.0.action_time|date:"SHORT_DATETIME_FORMAT" }} · {{ entry.0.user.email|default:"–" }} · {{ entry.0.object_repr|slice:"8:" }}: {{ entry.1 }}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">{% translate "Nothing yet." %}</p>{% endif %}
+{% endblock %}

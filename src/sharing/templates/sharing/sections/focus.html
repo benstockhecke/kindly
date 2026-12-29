@@ -1,0 +1,14 @@
+{% load i18n %}{% if shown.focus.rows or shown.focus.labs %}
+<section class="source focus">
+  <h2>{{ shown.focus.name }}</h2>
+  <p class="muted small">{% if shown.focus.agreed %}{% translate "The values you asked for and the person approved, as far as they are shared." %}{% else %}{% translate "The values your role usually looks at first, as far as they are shared." %}{% endif %} {% translate "Each summed up by its kind: measurements as the 7-day average, a yes or no as days of the last 7, levels as the highest." %}</p>
+  {% if "share" in role.days and not guest %}<p class="chips-line small"><a class="chip" href="?tab=overview"{% if not focus_since %} aria-current="true"{% endif %}>{% translate "30 days" %}</a> <a class="chip" href="?tab=overview&amp;days=share"{% if focus_since %} aria-current="true"{% endif %}>{% translate "Since the share began" %}</a></p>{% endif %}
+  <div class="focus-grid">
+    {% for f in shown.focus.rows %}{% include "sharing/_focus_card.html" %}{% endfor %}
+  </div>
+  {% if shown.focus.labs %}
+    <h3>{% translate "Laboratory, latest reports" %}</h3>
+    <div class="focus-grid">{% for f in shown.focus.labs %}{% include "sharing/_focus_card.html" %}{% endfor %}</div>
+  {% endif %}
+</section>
+{% endif %}

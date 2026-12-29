@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load i18n static icons %}
+{% block head_title %}{% translate "Overview" %}{% endblock %}
+{% block main_class %}content--full{% endblock %}
+{% block content %}
+  <div class="home-head">
+    <div>
+      <h1 class="greeting">{{ greeting }}</h1>
+      {% if relative %}<p class="greeting-sub">{% translate "What the people you care for share with you." %}</p>
+      {% elif professional %}<p class="greeting-sub">{% translate "The people you accompany, as far as they share with you. Connections in time, not diagnoses." %}</p>
+      {% elif day_card %}<p class="day-card">{{ day_card }}</p>{% endif %}
+      {% if not professional and statement %}<p class="day-statement" role="status">{{ statement.overall }}{% if statement.notable %} <strong>{{ statement.notable }}</strong>{% endif %}{% if statement.link %} <a href="{{ statement.link }}">{% translate "What can help you" %}</a>{% endif %}</p>{% endif %}
+    </div>
+    {% if not professional or not setup.fixed %}<button type="button" class="button-secondary" data-customize aria-expanded="false" aria-controls="home-customize"
+      data-open-text="{% translate 'Customize the page' %}" data-done-text="{% translate 'Done' %}">{% translate "Customize the page" %}</button>{% endif %}
+  </div>
+  {% if not professional or not setup.fixed %}<div class="home-customize" id="home-customize" data-customize-panel hidden>
+    {% if not professional %}<form method="post" action="{% url 'view_mode' %}" class="view-switch home-view-switch" aria-label="{% translate 'How much detail' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'home' %}?edit=1">
+      <span>{% translate "View" %}</span>
+      <button type="submit" name="mode" value="simple"{% if setup.fixed %} aria-pressed="true"{% endif %}>{% translate "simple" %}</button><button type="submit" name="mode" value="full"{% if not setup.fixed %} aria-pressed="true"{% endif %}>{% translate "detailed" %}</button>
+    </form>{% endif %}
+    {% if setup.fixed %}<p class="home-edit-hint">{% translate "The simple view shows a fixed page. Choose “detailed” to add, move and resize widgets." %}</p>
+    {% else %}<button type="button" class="button-secondary button-small" data-add-widget>+ {% translate "Add a widget" %}</button>
+    <p class="home-edit-hint" data-edit-hint><span class="hint-pointer">{% translate "Drag a widget by its bar or use the arrows in its bar, change its size at the lower right corner or with the buttons next to the arrows, remove it with ×. Every change is kept at once." %}</span><span class="hint-touch">{% translate "Drag a widget by its bar, change its size at the lower right corner, remove it with ×. Arrows for position and size are under ⚙. Every change is kept at once." %}</span></p>
+    <p class="visually-hidden" aria-live="polite" data-arrange-status></p>
+    <p class="home-edit-hint" data-narrow-hint hidden>{% translate "Moving and resizing works on a larger screen; here you can add widgets." %}</p>{% endif %}
+  </div>{% endif %}
+  {% if contact_changes %}<p class="callout home-notice" role="status">{% blocktranslate count n=contact_changes|length %}A contact in your address book changed their details.{% plural %}{{ n }} contacts in your address book changed their details.{% endblocktranslate %} <a href="{% url 'contacts:index' %}">{% translate "See what changed" %}</a></p>{% endif %}
+  {% if plan_suggestions %}<p class="callout home-notice" role="status">{% blocktranslate count n=plan_suggestions %}A suggestion for your calendar waits for your answer.{% plural %}{{ n }} suggestions for your calendar wait for your answer.{% endblocktranslate %} <a href="{% url 'planner:week' %}">{% translate "To the calendar" %}</a></p>{% endif %}
+  {% include "mind/_early.html" %}
+  {% if choose_modules %}<p class="callout home-notice" role="status">{% blocktranslate %}What do you want to use {{ brand }} for? Choose packages like “low mood”, “menopause” or “sleep”; {{ brand }} then shows just that.{% endblocktranslate %} <a href="{% url 'modules:index' %}">{% translate "Choose packages" %}</a></p>{% endif %}
+  {% if package_suggestions %}<p class="callout home-notice" role="status">{% translate "Your therapist or doctor recommends a package of modules." %} <a href="{% url 'modules:index' %}">{% translate "Have a look" %}</a></p>{% endif %}
+  {% if task_suggestions %}<p class="callout home-notice" role="status">{% blocktranslate count n=task_suggestions %}A suggested task for your plan waits for your answer.{% plural %}{{ n }} suggested tasks for your plan wait for your answer.{% endblocktranslate %} <a href="{% url 'careplan:index' %}">{% translate "To my plan" %}</a></p>{% endif %}
+  {% if not professional and not nav_intro_closed %}<aside class="callout nav-intro" data-nav-intro aria-labelledby="nav-intro-title">
+    <h2 id="nav-intro-title" class="nav-intro-title">{% translate "Where to find what" %}</h2>
+    <dl class="nav-intro-list">
+      <dt>{% translate "Today" %}</dt><dd>{% translate "What is due today and how your values are." %}</dd>
+      <dt>{% translate "My topics" %}</dt><dd>{% translate "A page for each topic you chose, such as sleep or blood pressure." %}</dd>
+      <dt>{% translate "Enter" %}</dt><dd>{% translate "Values, diary and meals by hand." %}</dd>
+      <dt>{% translate "My data" %}</dt><dd>{% translate "Everything that comes in: what your devices measured, and what you entered yourself, such as the diary and questionnaires." %}</dd>
+      <dt>{% translate "Insights" %}</dt><dd>{% blocktranslate %}What {{ brand }} finds in your data: connections, trends, patterns, and your self-experiments.{% endblocktranslate %}</dd>
+      <dt>{% translate "Plan" context "navigation" %}</dt><dd>{% translate "Calendar, tasks, goals and reminders." %}</dd>
+      <dt>{% translate "Menu on the right" %}</dt><dd>{% translate "People who may see your data, your medications and supplements, your records (documents, report for appointments, emergency card), settings." %}</dd>
+    </dl>
+    <button type="button" class="button-secondary button-small" data-nav-intro-close>{% translate "Got it" %}</button>
+  </aside>{% endif %}
+
+  <div class="home-grid" data-grid>
+    <div class="home-cells" data-cells aria-hidden="true"></div>
+    {% for w in widgets %}
+      <section class="widget widget--{{ w.type }} gx-{{ w.x|add:1 }} gy-{{ w.y|add:1 }} gw-{{ w.w }} gh-{{ w.h }}" data-widget="{{ w.id }}" aria-label="{{ w.kind.name }}">
+        <header class="widget-bar" data-handle>
+          <h2 class="widget-title">{% if w.body.title %}{{ w.body.title }}{% elif w.type == "value" and w.body.short %}{{ w.body.short }}{% else %}{{ w.kind.name }}{% endif %}</h2>
+          <span class="widget-tools">
+            {# without dragging, also by keyboard (B02; WCAG 2.1.1, 2.5.7) #}
+            <span class="widget-arrange" data-arrange>
+              {% include "home/_arrange.html" %}
+            </span>
+            <button type="button" class="icon-button" data-settings="{{ w.id }}" aria-label="{% translate 'Settings' %}" title="{% translate 'Settings' %}">⚙</button>
+            <button type="button" class="icon-button" data-remove="{{ w.id }}" aria-label="{% translate 'Remove' %}" title="{% translate 'Remove' %}">×</button>
+          </span>
+        </header>
+        <div class="widget-body">{% include "home/widgets/"|add:w.type|add:".html" with w=w b=w.body %}</div>
+        <span class="widget-resize" data-resize aria-hidden="true"></span>
+        {% include "home/_settings.html" with w=w %}
+      </section>
+    {% endfor %}
+  </div>
+  {% if news %}{% with first=news.0 %}{# What's new: one line below the widgets that can be closed (DR-02, decision 5.3) #}
+  <div class="news-row" data-news-note="{{ first.version }}"><details class="news-note">
+    <summary>{% icon "sparkles" %} <span>{% blocktranslate with v=first.version count n=first.items|length %}New in {{ v }}: {{ n }} change{% plural %}New in {{ v }}: {{ n }} changes{% endblocktranslate %}</span></summary>
+    <ul>{% for item in first.items %}<li>{{ item }}</li>{% endfor %}</ul>
+    <p class="news-note-foot">{% translate "Something not working, or missing?" %} <button type="button" class="link-button" data-feedback-open>{% translate "Tell us" %}</button></p>
+  </details>
+  <button type="button" class="icon-button news-note-close" data-news-close aria-label="{% translate 'Hide until the next update' %}" title="{% translate 'Hide until the next update' %}">{% icon "x" %}</button></div>
+  {% endwith %}{% endif %}
+
+  <dialog class="editor" data-catalog aria-labelledby="catalog-title">
+    <h2 id="catalog-title">{% translate "Add a widget" %}</h2>
+    <p class="muted">{% translate "Choose one: it appears at the top of your page." %}</p>
+    <ul class="catalog">
+      {% for kind in kinds %}
+        <li><form method="post" action="{% url 'home:add' %}">{% csrf_token %}<input type="hidden" name="type" value="{{ kind.key }}">
+          <button type="submit" class="catalog-item"><strong>{{ kind.name }}</strong><span>{{ kind.description }}</span>{% if kind.key in present %}<span class="catalog-present">✓ {% translate "already on your page" %}</span>{% endif %}</button></form></li>
+      {% endfor %}
+    </ul>
+    <div class="editor-buttons"><span class="spacer"></span><button type="button" class="button-secondary" data-close>{% translate "Close" %}</button></div>
+  </dialog>
+
+  {% csrf_token %}
+  {{ setup|json_script:"home-setup" }}
+  <div class="chart-tooltip" data-tooltip hidden></div>
+  {% include "analysis/_chart_i18n.html" %}
+  <span data-i18n hidden data-no-values="{% translate 'No values in this period' %}"
+        data-days="{% translate 'days' %}" data-average="{% translate 'your average' %}" data-day="{% translate 'Day' %}"
+        data-few="{% translate 'Too few days for a trend line' %}" data-unadjusted="{% translate 'Plain correlation, without adjustment.' %}"
+        data-common-hint="{% translate 'One scale: each value as its distance from its average, in its usual variation.' %}"
+        data-period="{% translate 'Period' %}" data-month="{% translate 'Month' %}" data-week="{% translate 'Week' %}"
+        data-failed="{% translate 'Could not be saved. Please reload the page.' %}"></span>
+  <script src="{% static 'js/chartkit.js' %}" defer></script>
+  <script src="{% static 'js/boardcharts.js' %}" defer></script>
+  <script src="{% static 'js/home.js' %}" defer></script>
+  <script src="{% static 'js/diary.js' %}" defer></script>
+  <script src="{% static 'js/soreness.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Profile" %}{% endblock %}
+{% block main_class %}content--settings{% endblock %}
+
+{% block content %}
+  <h1>{% translate "Profile" %}</h1>
+  {% if advise_mfa %}<p class="callout">{% translate "You see the health data of someone you care for. A second factor protects them when your password gets into the wrong hands. We recommend it; it is not required." %} <a href="{% url 'mfa_index' %}">{% translate "Set up a second factor" %}</a></p>{% endif %}
+  <div class="profile-card">
+    {% include "includes/avatar.html" with big=True %}
+    <div>
+      <p class="profile-card-name">{{ profile.name|default:user.email }}</p>
+      <p class="muted">{% if user.is_staff or user.is_superuser %}{% translate "Your administration account. It has no health data and shares nothing." %}{% elif user.is_professional %}{% blocktranslate %}This is how {{ brand }} greets you.{% endblocktranslate %}{% else %}{% blocktranslate %}This is how {{ brand }} greets you. Whoever you share data with sees your full name.{% endblocktranslate %}{% endif %}</p>
+    </div>
+  </div>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form.main_fields %}<p>{{ field.label_tag }} {{ field }} {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %} {{ field.errors }}</p>{% endfor %}
+    {% if form.body_fields %}
+      <fieldset class="profile-body">
+        <legend>{% translate "For calculations from body measurements" %}</legend>
+        {% for field in form.body_fields %}<p>{{ field.label_tag }} {{ field }} {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %} {{ field.errors }}</p>{% endfor %}
+      </fieldset>
+    {% endif %}
+    <button type="submit">{% translate "Save" %}</button>
+  </form>
+{% endblock %}

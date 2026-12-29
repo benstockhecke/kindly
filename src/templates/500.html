@@ -1,0 +1,13 @@
+{% load i18n brand %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE|default:'de'|slice:":2" }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% translate "Something went wrong" %} · {% brand_name %}</title></head>
+<body>
+  <main>
+    <h1>{% translate "Something went wrong" %}</h1>
+    <p>{% blocktranslate %}{{ brand }} could not show this page. Nothing you entered before was lost. Please try again in a moment.{% endblocktranslate %}</p>
+    <p><a href="/">{% translate "To the start page" %}</a></p>
+  </main>
+</body>
+</html>

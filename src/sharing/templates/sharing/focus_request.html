@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block head_title %}{% translate "Compose your focus" %}{% endblock %}
+{% block main_class %}content--wide{% endblock %}
+{% block content %}
+  <p class="back-link"><a href="{% url 'care:person' share.pk %}">← {{ who.name|default:_("Shared data") }}</a></p>
+  <h1>{% translate "Compose your focus" %}</h1>
+  <p class="lead-muted">{% blocktranslate with name=who.name %}Choose the values you want to see first for {{ name }}, in this order. {{ name }} sees every value with your reason and decides on each one.{% endblocktranslate %}</p>
+  <p class="muted small">{% blocktranslate with areas=areas|join:", " %}Shared at the moment: {{ areas }}. A value outside these areas needs a reason: approving it lets you see its whole area.{% endblocktranslate %}</p>
+  {% if pending %}<div class="callout"><p>{% blocktranslate with date=pending.created_at|date:"SHORT_DATETIME_FORMAT" %}Your request of {{ date }} is waiting for a decision. Sending again replaces it.{% endblocktranslate %}</p></div>{% endif %}
+  {% if errors %}<div class="callout callout--problem" role="alert">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <form method="post" class="focus-form">
+    {% csrf_token %}
+    {# Enter in a reason sends the request, not the first "up" (the first submit button of a form is its default) #}
+    <input type="submit" name="act" value="send" class="visually-hidden" tabindex="-1" aria-hidden="true">
+    <h2>{% translate "Your values, in this order" %}</h2>
+    {% if rows %}<ol class="focus-chosen">
+      {% for row in rows %}<li>
+        <input type="hidden" name="code_{{ forloop.counter0 }}" value="{{ row.code }}">
+        <p class="focus-chosen-name"><strong>{{ row.name }}</strong>{% if row.open %} <span class="badge badge--soon">{% blocktranslate with area=row.area %}opens {{ area }}, reason needed{% endblocktranslate %}</span>{% endif %}</p>
+        <label for="id_reason_{{ forloop.counter0 }}">{% translate "Why you need it" %}</label>
+        <input type="text" name="reason_{{ forloop.counter0 }}" id="id_reason_{{ forloop.counter0 }}" value="{{ row.reason }}" maxlength="{{ max_reason }}" placeholder="{% translate 'e.g. to see whether the new therapy settings work' %}"{% if row.open %} required{% endif %}>
+        <span class="focus-moves">
+          <button type="submit" name="act" value="up-{{ forloop.counter0 }}" class="icon-button" aria-label="{% blocktranslate with name=row.name %}{{ name }} up{% endblocktranslate %}"{% if forloop.first %} disabled{% endif %}>↑</button>
+          <button type="submit" name="act" value="down-{{ forloop.counter0 }}" class="icon-button" aria-label="{% blocktranslate with name=row.name %}{{ name }} down{% endblocktranslate %}"{% if forloop.last %} disabled{% endif %}>↓</button>
+          <button type="submit" name="act" value="remove-{{ forloop.counter0 }}" class="icon-button" aria-label="{% blocktranslate with name=row.name %}Remove {{ name }}{% endblocktranslate %}" formnovalidate>×</button>
+        </span>
+      </li>{% endfor %}
+    </ol>{% else %}<p class="muted">{% translate "No value chosen yet." %}</p>{% endif %}
+    {% if not full %}
+      <h2>{% translate "Add a value" %}</h2>
+      {% if suggestions %}<p class="chips-line">{% for c in suggestions %}<button type="submit" name="suggest" value="{{ c.code }}" class="chip" formnovalidate>+ {{ c.name }}{% if c.code in suggestions_open %} ◌{% endif %}</button>{% endfor %}</p>{% endif %}
+      <p class="focus-add">
+        <label for="focus-filter" class="visually-hidden">{% translate "Filter the values" %}</label>
+        <input type="search" id="focus-filter" placeholder="{% translate 'Filter the values' %}" data-focus-filter hidden>
+        <label for="id_add_code" class="visually-hidden">{% translate "Value" %}</label>
+        <select name="add_code" id="id_add_code" data-focus-list>
+          <option value="">{% translate "Choose a value" %}</option>
+          {% for group, values in choices %}<optgroup label="{{ group }}">{% for code, name, opens in values %}<option value="{{ code }}">{{ name }}{% if opens %} ◌{% endif %}</option>{% endfor %}</optgroup>{% endfor %}
+        </select>
+        <button type="submit" name="act" value="add" class="button-secondary" formnovalidate>{% translate "Add" %}</button>
+      </p>
+      <p class="muted small">{% translate "◌: not shared yet; choosing it opens its area and needs a reason." %}</p>
+    {% endif %}
+    <p class="muted small">{% translate "Write the reason for the person, in plain words." %}</p>
+    <button type="submit" name="act" value="send">{% translate "Send request" %}</button>
+    <a href="{% url 'care:person' share.pk %}">{% translate "Cancel" %}</a>
+  </form>
+  <script src="{% static 'js/focus_filter.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% load i18n %}<section>
+  <h2>{% translate "Laboratory values over time" %}</h2>
+  {% include "health/_lab_table.html" with lab=shown.lab %}
+</section>

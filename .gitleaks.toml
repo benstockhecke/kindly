@@ -1,0 +1,7 @@
+# Synthetic keys of the tests are no secrets.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "invented key and record id in the tests"
+regexes = ['''GCDC_synthetic-key-0000''', '''efe6801c-4aee-4959-bcdd-fca3f272821b''']

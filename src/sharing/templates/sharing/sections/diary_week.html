@@ -1,0 +1,5 @@
+{% load i18n %}<section>
+  <h2>{% translate "Diary: the last seven days" %}</h2>
+  {% include "mind/_week_table.html" with card=shown.week %}
+  <p class="muted">{% translate "Own ratings of the person (0-100 unless stated otherwise). Notes are never shared. Nobody is alerted about entries; please do not treat this as monitoring." %}</p>
+</section>

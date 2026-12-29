@@ -1,0 +1,44 @@
+{
+	# Browsers send no SNI when a site is opened by IP address; this tells
+	# Caddy which certificate to present in that case.
+	default_sni {$KINDLY_DEFAULT_SNI}
+}
+
+# Comma-separated list of names/addresses, e.g. "kindly-dev.lab, 192.168.0.20".
+{$KINDLY_SITE_ADDRESSES} {
+	# Certificates from Caddy's own local CA: the system is LAN/VPN-only.
+	# Trust its root certificate once on each client device.
+	tls internal
+
+	encode zstd gzip
+	header -Server
+
+	import /etc/caddy/maintenance.caddy
+
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+
+	# Development mail catcher (no real emails are sent).
+	handle /mailpit* {
+		reverse_proxy mailpit:8025
+	}
+
+	# Request size (test of 2026-12-07, S-DH1): uploads of a source's archive (SD card, export) up to its own
+	# limit of 4 GiB, checked again in the web process; everything else 25 MB, documents are at most 20.
+	@source_upload path_regexp ^/sources/[a-z0-9_-]+/upload/$
+	handle @source_upload {
+		request_body {
+			max_size 4100MB
+		}
+		reverse_proxy web:8000
+	}
+
+	handle {
+		request_body {
+			max_size 25MB
+		}
+		reverse_proxy web:8000
+	}
+}

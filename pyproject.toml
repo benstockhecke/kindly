@@ -1,0 +1,135 @@
+[project]
+name = "kindly"
+version = "0.1.0"
+description = "Personal health and fitness data platform"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "django>=6.1,<6.2",
+    "django-allauth[mfa]>=65.23,<66",
+    "argon2-cffi>=25.1",
+    "cryptography>=46",
+    "psycopg[binary]>=3.3,<4",
+    "gunicorn>=27",
+    "httpx>=0.28,<1",
+    "numpy>=2.3",
+    "pandas>=2.3",
+    "scipy>=1.16",
+    "statsmodels>=0.14.5",
+    "pillow>=12",
+    "pypdfium2>=4.30",
+    "anthropic>=1",
+    "openai>=2",
+    "icalendar>=6",
+    "recurring-ical-events>=3",
+    "django-ninja>=1.4,<2",
+    "django-oauth-toolkit>=3,<4",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs>=5.2",
+    "mypy>=1.18",
+    "pytest>=9.2",
+    "pytest-django>=4.14",
+    "ruff>=0.14",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+# Style and typical mistakes are checked by a program, not by people (ADR-0162, section 5).
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+src = ["src", "tests"]
+extend-exclude = ["frontend", "ResMedSDOriginal"]
+
+[tool.ruff.lint]
+# E/W: PEP 8, F: Pyflakes, I: imports, B: bugbear, UP: modern Python, DJ: Django, S: security, PLC0415 off (lazy
+# imports are kindly's way to keep the layers and the start-up light)
+select = ["E", "W", "F", "I", "B", "UP", "DJ", "S"]
+ignore = [
+    "E501",  # line length: the formatter keeps to 120 where it can; long texts stay whole
+    "S101",  # assert is how pytest tests
+    "S311",  # random for synthetic data and jitter, never for secrets
+    "S603", "S607",  # subprocess calls are reviewed where they stand
+    "B904",  # raise ... from None is chosen case by case
+    "DJ001",  # empty text is "" by convention here; null is used on purpose where it stands
+    "DJ008",  # models without __str__: kindly has no Django admin that would show them
+    "B905",  # zip without strict: lengths are equal by construction where it stands
+    "UP031",  # "%(name)s" % {...} is how translated texts are filled
+    "S105", "S106",  # names like TOKEN_URL or password__startswith are no passwords
+    "S110", "S112",  # try/except/pass: each one stands with its reason in a comment
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B"]
+"ci/**" = ["S", "E", "B"]
+"deploy/**" = ["S", "E402"]  # scripts that set Django up before they import
+"**/migrations/**" = ["E", "S", "B", "UP", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["config", "conftest"]
+
+# Types as contracts (ADR-0162, section 5): strict for the API and the modules written since; the list grows with
+# every page that moves. Errors in the modules these import are not reported yet (follow_imports = "silent").
+[tool.mypy]
+python_version = "3.13"
+mypy_path = "src"
+plugins = ["mypy_django_plugin.main"]
+files = [
+    "src/api",
+    "src/core/spa.py",
+    "src/core/safexml.py",
+    "src/health/api.py",
+    "src/health/nights.py",
+    "src/health/trainings.py",
+    "src/home/api.py",
+    "src/reminders/api.py",
+    "src/mind/api.py",
+    "src/women/api.py",
+    "src/analysis/api.py",
+    "src/selfcare/api.py",
+    "src/consumption/api.py",
+    "src/recovery/api.py",
+    "src/focus/api.py",
+    "src/energy/api.py",
+    "src/shifts/api.py",
+    "src/headache/api.py",
+    "src/illness/api.py",
+    "src/illness/service.py",
+    "src/illness/views.py",
+    "src/illness/mappers.py",
+    "src/glucose/api.py",
+    "src/documents/api.py",
+    "src/visit/api.py",
+    "src/meds/api.py",
+    "src/planner/api.py",
+    "src/careplan/api.py",
+    "src/goals/api.py",
+    "src/questionnaires/api.py",
+    "src/contacts/api.py",
+    "src/sharing/api.py",
+    "src/modules/api.py",
+    "src/offline/api.py",
+    "src/offline/service.py",
+    "src/offline/middleware.py",
+    "src/sources/api.py",
+    "src/core/said.py",
+    "src/health/value_kinds.py",
+]
+follow_imports = "silent"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings"

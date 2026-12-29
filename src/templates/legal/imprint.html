@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Imprint" %}{% endblock %}
+{% block content %}
+  <article class="legal" lang="de">
+    <h1>{% translate "Imprint" %}</h1>
+    <p>Angaben nach § 5 Digitale-Dienste-Gesetz (DDG) und verantwortlich für den Inhalt nach § 18 Abs. 2 Medienstaatsvertrag:</p>
+    {% include "legal/_operator.html" %}
+    {% if kindly_beta %}<p>{{ brand }} ist eine private, nicht kommerzielle Plattform in einer geschlossenen Testphase. Zugang gibt es nur auf Einladung.</p>{% endif %}
+    <p>{{ brand }} ist kein Medizinprodukt. Es stellt keine Diagnosen und ersetzt keine ärztliche oder psychotherapeutische Untersuchung oder Behandlung. Im Notfall: 112. Ärztlicher Bereitschaftsdienst: 116 117. Telefonseelsorge, Tag und Nacht: 0800 111 0 111.</p>
+    <p><a href="{% url 'privacy' %}">{% translate "Privacy notice" %}</a></p>
+  </article>
+{% endblock %}

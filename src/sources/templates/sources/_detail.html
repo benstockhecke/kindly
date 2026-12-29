@@ -1,0 +1,121 @@
+{% load i18n sources %}{% comment %}One source in the words of the server (ADR-0162, addendum 2026-12-12): what fails and why, what the module
+   brings, the state of the connection, what was fetched. Rendered part by part (sources/views.py: source_page); buttons
+   and forms are the app's.{% endcomment %}
+{% if part == "problems" %}
+  {% for p in row.problems %}
+    <div class="callout callout--problem" role="status">
+      <p><strong>{% if p.all %}{% translate "Fetching fails for all data types" %}{% else %}{% blocktranslate with types=p.labels|join:", " %}Fetching fails for: {{ types }}{% endblocktranslate %}{% endif %}</strong></p>
+      <p>{% translate "Reason" %}: {{ p.message|source_message }}{% if p.detail %} <small class="muted">({{ p.detail }})</small>{% endif %}</p>
+      <p><small>
+        {% if p.since %}{% blocktranslate with date=p.since|date:"SHORT_DATETIME_FORMAT" %}Last successful fetch on {{ date }}.{% endblocktranslate %}{% endif %}
+        {% if p.attempts %}{% blocktranslate count n=p.attempts %}{{ n }} failed attempt since then{% plural %}{{ n }} failed attempts since then{% endblocktranslate %}{% if p.last_attempt %}, {% blocktranslate with date=p.last_attempt|date:"SHORT_DATETIME_FORMAT" %}the last on {{ date }}{% endblocktranslate %}{% endif %}.{% endif %}
+        {% if p.next %}{% blocktranslate with date=p.next|date:"SHORT_DATETIME_FORMAT" %}Next attempt: {{ date }}.{% endblocktranslate %}{% endif %}
+      </small></p>
+      <p>{{ p.hint }}</p>
+    </div>
+  {% endfor %}
+
+{% elif part == "intro" %}
+      {% if adapter.writes %}
+        <h2>{% translate "What it does" %}</h2>
+        <p>{% blocktranslate with name=adapter.short_label %}Your entries from the calendar here appear in your {{ name }} calendar too, in a calendar of their own named “{{ brand }}”: trainings and appointments you made or confirmed, with title and time. Changes follow; {{ brand }} reads nothing from there.{% endblocktranslate %}</p>
+        {% if adapter.data_types %}<p>{% translate "Below you can choose another of your calendars instead and switch on reading your appointments." %}</p>{% endif %}
+        <p class="muted">{% translate "Off until you connect it. You decide; you can end it at any time." %}</p>
+      {% else %}
+      <h2>{% blocktranslate %}What {{ brand }} takes from it{% endblocktranslate %}</h2>
+      <ul class="data-type-list">
+        {% for name, dt in adapter.data_types.items %}<li><strong>{{ dt.label }}</strong><span class="data-type-text">{{ dt.description }}</span></li>{% endfor %}
+      </ul>
+      <p class="muted">{% blocktranslate %}After connecting you can switch off any data type you do not want {{ brand }} to have.{% endblocktranslate %}</p>
+      {% endif %}
+      {% if adapter.risk_notice %}<p class="callout callout--problem">{% blocktranslate with name=adapter.short_label|default:adapter.label %}At your own risk: {{ name }} has no interface for programs, so {{ brand }} signs in with your password like a browser. {{ name }}'s terms do not allow that; your account could be blocked. Details before connecting.{% endblocktranslate %}</p>{% endif %}
+{% elif part == "connection" %}
+      {% if row.paused %}<p class="callout" role="status">{% blocktranslate with name=adapter.short_label|default:adapter.label %}{{ brand }} has paused {{ name }} for everybody for now, for example because the service has problems or changed. Your connection and your data stay; once it goes on, {{ brand }} fetches what is missing.{% endblocktranslate %}</p>{% endif %}
+      <p>
+        {% if conn.status_detail and not row.problems %}{{ conn.status_detail|source_message }}<br>{% endif %}
+        {% if row.interval and conn.status == "active" %}{% blocktranslate with every=row.interval %}Fetched {{ every }}.{% endblocktranslate %}<br>{% endif %}
+        {% if row.last_activity %}{% if row.is_file_source %}{% translate "Last upload" %}{% else %}{% translate "Last fetch" %}{% endif %}: {{ row.last_activity|date:"SHORT_DATETIME_FORMAT" }}<br>{% endif %}
+        {% if row.credential_since %}<small class="muted">{% if adapter.oauth %}{% blocktranslate with date=row.credential_since|date:"SHORT_DATETIME_FORMAT" %}Access granted on {{ date }}.{% endblocktranslate %}{% else %}{% blocktranslate with date=row.credential_since|date:"SHORT_DATETIME_FORMAT" %}Key stored on {{ date }}. It is never shown again.{% endblocktranslate %}{% endif %}</small>{% endif %}
+      </p>
+{% elif part == "written" %}
+        <h2>{% translate "In your calendar there" %}</h2>
+        <p>{% blocktranslate count n=written.count %}{{ n }} entry is in the calendar “{{ brand }}”.{% plural %}{{ n }} entries are in the calendar “{{ brand }}”.{% endblocktranslate %}
+          {% if written.written_at %}<br><small class="muted">{% translate "Last compared" %}: {{ written.written_at|source_time|date:"SHORT_DATETIME_FORMAT" }}{% if written.due %} · {% translate "a change is waiting" %}{% endif %}</small>{% elif conn.status == "active" %}<br><small class="muted">{% translate "Being written for the first time." %}</small>{% endif %}</p>
+        {% if written.errors %}<p class="callout callout--problem">{% blocktranslate count n=written.errors %}{{ n }} entry was refused there; it is tried again with its next change.{% plural %}{{ n }} entries were refused there; each is tried again with its next change.{% endblocktranslate %}</p>{% endif %}
+        <p class="muted">{% translate "Written: the entries you made or accepted, from yesterday on, and weekly ones. Not written: suggestions you have not accepted, the tasks and trainings of your plan, and notes. Deleted there, an entry stays away until you change it here." %}</p>
+        <p><a href="{% url 'planner:week' %}">{% translate "To the calendar" %}</a></p>
+{% elif part == "tasks" %}
+        <p>{% blocktranslate with word=tasks.word %}The assistant can suggest tasks, for example to reorder a medication. A task is only created when you press the button under the suggestion, and only in the {{ word }} you choose here. Choose a {{ word }} only you can see: everyone with access to it reads the tasks.{% endblocktranslate %}</p>
+{% elif part == "created" %}
+          <ul class="plain-list">{% for t in tasks.created %}
+            <li>{% if t.url %}<a href="{{ t.url }}" target="_blank" rel="noopener noreferrer">{{ t.title }}</a>{% else %}{{ t.title }}{% endif %}{% if t.due %} · {% translate "due" %} {{ t.due|date:"SHORT_DATE_FORMAT" }}{% endif %} · <span class="muted">{% if t.state == "waiting" %}{% translate "is being created" %}{% elif t.state == "failed" %}{% translate "could not be created" %}{% elif t.state == "done" %}{% translate "done" %}{% elif t.state == "open" %}{% translate "open" %}{% else %}{% translate "created" %}{% endif %}</span></li>
+          {% endfor %}</ul>
+{% elif part == "latest" %}
+        <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table>
+          <thead><tr><th scope="col">{% translate "Value" %}</th><th scope="col">{% translate "Day" %}</th><th scope="col" class="num">{% translate "Measured" %}</th></tr></thead>
+          <tbody>
+            {% for v in latest %}<tr><td><a href="{% url 'health:concept' v.code %}">{{ v.name }}</a></td><td>{{ v.day|date:"SHORT_DATE_FORMAT" }}</td><td class="num">{{ v.value }}{% if v.unit %} {{ v.unit }}{% endif %}</td></tr>{% endfor %}
+          </tbody>
+        </table></div>
+{% elif part == "devices" %}
+        {% if row.devices %}
+          <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table>
+            <thead><tr><th scope="col">{% translate "Serial number" %}</th><th scope="col">{% translate "Device" %}</th><th scope="col">{% translate "Last upload" %}</th><th scope="col"></th></tr></thead>
+            <tbody>
+              {% for d in row.devices %}
+                <tr>
+                  <td>{{ d.external_id|default:_("taken from the next upload of a new device") }}</td>
+                  <td>{{ d.label|default:"–" }}</td>
+                  <td>{{ d.last_upload_at|date:"SHORT_DATETIME_FORMAT"|default:"–" }}</td>
+                  <td><a href="{% url 'sources:device_remove' adapter.source d.pk %}">{% translate "Remove" %}</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table></div>
+        {% else %}
+          <p>{% translate "No device yet. The first upload registers its device." %}</p>
+        {% endif %}
+{% elif part == "counts" %}
+        <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table>
+          <thead><tr><th scope="col">{% translate "Data type" %}</th><th scope="col" class="num">{% translate "Stored" %}</th></tr></thead>
+          <tbody>{% for item in row.counts %}<tr><td>{{ item.label }}</td><td class="num">{{ item.count }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+        {% if row.uploads %}
+          <h3>{% translate "Recent uploads" %}</h3>
+          <ul>
+            {% for u in row.uploads %}
+              <li>{{ u.created_at|date:"SHORT_DATETIME_FORMAT" }} · {{ u.get_status_display }}
+                {% if u.status == "done" %}· {% blocktranslate with n=u.files_new c=u.files_changed s=u.files_unchanged %}{{ n }} new files, {{ c }} changed, {{ s }} already known{% endblocktranslate %}{% endif %}
+                {% if u.error %}· {{ u.error|source_message }}{% endif %}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+{% elif part == "states" %}
+        <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table class="sync-table">
+          <thead><tr>
+            <th scope="col">{% translate "Data type" %}</th>
+            <th scope="col">{% translate "State" %}</th>
+            <th scope="col">{% translate "Last successful fetch" %}</th>
+            <th scope="col">{% translate "Complete up to" %}</th>
+          </tr></thead>
+          <tbody>
+            {% for item in row.states %}{% with s=item.state %}
+              <tr>
+                <td>{{ item.label }}</td>
+                <td>{% if s.data_type in conn.switched_off %}{% translate "switched off" %}{% elif conn.status == "needs_attention" %}{% translate "paused" %}{% elif s.last_error %}<span class="state-failed">✕ {% translate "failed" %}</span>{% elif not s.initial_import_done %}{% translate "initial import running" %}{% if s.backfill_until %} <small class="muted">({% blocktranslate with date=s.backfill_until|date:"SHORT_DATE_FORMAT" %}back to {{ date }}{% endblocktranslate %})</small>{% endif %}{% elif s.last_success_at %}✓ {% translate "fine" %}{% else %}–{% endif %}</td>
+                <td>{{ s.last_success_at|date:"SHORT_DATETIME_FORMAT"|default:"–" }}</td>
+                <td>{{ s.complete_until|date:"SHORT_DATE_FORMAT"|default:"–" }}</td>
+              </tr>
+            {% endwith %}{% endfor %}
+          </tbody>
+        </table></div>
+{% elif part == "runs" %}
+        <ul class="run-list">
+          {% for run in row.runs %}
+            <li{% if run.solved_at %} class="run-solved"{% endif %}>{{ run.started_at|date:"SHORT_DATETIME_FORMAT" }} · {{ run.get_kind_display }}{% if run.data_type %} {{ run.data_type_label }}{% endif %} · {{ run.get_status_display }}
+              {% if run.kind == "sync" and run.status == "success" %}· {% blocktranslate with c=run.created u=run.updated d=run.deleted %}{{ c }} new, {{ u }} changed, {{ d }} deleted{% endblocktranslate %}{% endif %}
+              {% if run.error %}· {{ run.error|source_message }}{% endif %}
+              {% if run.solved_at %}<br><span class="run-solved__note">✓ {% blocktranslate with date=run.solved_at|date:"SHORT_DATETIME_FORMAT" %}solved: fetched successfully again on {{ date }}{% endblocktranslate %}</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+{% endif %}

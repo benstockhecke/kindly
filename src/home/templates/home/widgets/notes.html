@@ -1,0 +1,3 @@
+{% load i18n %}{% if b.entries %}<ul class="w-list">{% for e in b.entries %}<li><a href="{% url 'care:person' e.share.pk %}"><strong>{{ e.person.name|default:e.share.label }}</strong></a><br>
+  <span class="note">{% for n in e.notes %}{{ n.name }}: {{ n.words }}{% if not forloop.last %}; {% endif %}{% endfor %}</span></li>{% endfor %}</ul>
+{% else %}<p class="note">{% translate "Nobody's values are outside their normal range on the side of strain." %}</p>{% endif %}

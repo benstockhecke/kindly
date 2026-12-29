@@ -1,0 +1,9 @@
+{% load i18n %}{% if meds %}<div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table>
+  <thead><tr><th scope="col">{% translate "Medication" %}</th><th scope="col">{% translate "Dose" %}</th><th scope="col">{% translate "When" %}</th><th scope="col">{% translate "What for" %}</th><th scope="col">{% translate "Intake, 14 days" %}</th><th scope="col">{% translate "Side effects, 30 days" %}</th></tr></thead>
+  <tbody>{% for m in meds %}{% ifchanged m.supplement %}{% if m.supplement %}<tr class="group-row"><th scope="rowgroup" colspan="6">{% translate "Supplements" %}</th></tr>{% endif %}{% endifchanged %}<tr><td><strong>{{ m.label }}</strong> <span class="muted small">{{ m.form }}</span>{% if m.active %}<br><span class="small">{% translate "Active ingredient" %}: {{ m.active }}</span>{% endif %}</td><td>{{ m.dose|default:"–" }}</td>
+    <td>{% if m.as_needed %}{% translate "when needed" %}{% if m.needed_recent is not None %} ({% blocktranslate count n=m.needed_recent %}once in 30 days{% plural %}{{ n }} times in 30 days{% endblocktranslate %}){% endif %}{% else %}{{ m.times|join:", " }}{% endif %}</td>
+    <td>{{ m.reason|default:"–" }}</td><td>{% if m.adherence %}{{ m.adherence.percent }} % ({{ m.adherence.taken }}/{{ m.adherence.planned }}){% else %}<span class="muted">{% translate "not recorded (no intake ticked off)" %}</span>{% endif %}</td>
+    <td>{% for e in m.effects %}{{ e.day|date:"d.m." }} {{ e.text|default:"–" }}{% if not forloop.last %}; {% endif %}{% empty %}–{% endfor %}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="muted small">{% translate "As entered by the person; intake as marked by them." %}</p>
+{% else %}<p class="muted">{% translate "No current medications or supplements entered." %}</p>{% endif %}

@@ -1,0 +1,17 @@
+{% load i18n %}{# The menu of the administration from accounts.admin_nav (ADR-0152): a side bar on wide screens, on narrow ones behind "Menu" or as one row (at most five entries). #}
+<nav id="admin-nav" class="admin-nav{% if admin_nav.row %} admin-nav--row{% endif %}" aria-label="{% translate 'Administration' %}">
+  {% for area in admin_nav.areas %}<div class="admin-nav-area">
+    {% if area.label %}<p class="admin-nav-group" id="admin-nav-{{ area.key }}">{{ area.label }}</p>{% endif %}
+    <ul{% if area.label %} aria-labelledby="admin-nav-{{ area.key }}"{% endif %}>
+      {% for e in area.entries %}<li><a href="{{ e.url }}"{% if e.current %} aria-current="page"{% endif %}{% if e.external %} data-no-prefetch{% endif %}>{{ e.label }}{% if e.count %}<span class="admin-nav-count"><span class="visually-hidden">: </span>{% if e.count > 99 %}99+{% else %}{{ e.count }}{% endif %}<span class="visually-hidden"> {% translate "open" %}</span></span>{% endif %}</a></li>{% endfor %}
+    </ul>
+  </div>{% endfor %}
+  {% if not admin_nav.row %}<div class="admin-nav-area admin-nav-account">
+    <p class="admin-nav-group" id="admin-nav-account">{% translate "My account" %}</p>
+    <ul aria-labelledby="admin-nav-account">
+      <li><a href="{% url 'personal_settings' %}">{% translate "My account" %}</a></li>
+      <li><a href="{% url 'administration:index' %}?tour=1">{% translate "Show the introduction" %}</a></li>
+      <li><a href="{% url 'account_logout' %}">{% translate "Sign out" %}</a></li>
+    </ul>
+  </div>{% endif %}
+</nav>

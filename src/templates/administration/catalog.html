@@ -1,0 +1,29 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n numformat %}
+{% block page_actions %}{% if perms.health.change_concept %}<a class="button" href="{% url 'administration:catalog_new' %}">{% translate "New entry" %}</a>{% endif %}{% endblock %}
+{% block intro %}<p class="page-intro">{% blocktranslate %}What a value means: code, unit, plausible range and area. All sources are translated into these quantities. Entries shipped with {{ brand }} are kept up to date by every update and cannot be changed here; own entries can.{% endblocktranslate %}</p>{% endblock %}
+{% block filters %}
+  {% include "administration/_page/tabs.html" %}
+  <form method="get" class="filter-form" role="search">
+    {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+    <label>{% translate "Search" %} <input type="search" name="q" value="{{ query }}" placeholder="{% translate 'Name or code' %}"></label>
+    <label>{% translate "Area" %} <select name="area"><option value="">{% translate "all" %}</option>{% for key, name in areas %}<option value="{{ key }}"{% if key == area %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <button type="submit" class="button-secondary">{% translate "Filter" %}</button>
+    {% if query or area %}<a href="?{% if kind %}kind={{ kind }}{% endif %}">{% translate "Reset" %}</a>{% endif %}
+  </form>
+{% endblock %}
+{% block list %}
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{{ admin_nav.here.label }}"><table>
+    <thead><tr><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Code" %}</th><th scope="col">{% translate "Unit" %}</th><th scope="col">{% translate "Plausible" %}</th><th scope="col">{% translate "Areas" %}</th><th scope="col"><span class="visually-hidden">{% translate "Actions" %}</span></th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr><td>{{ row.concept.name }}{% if row.concept.entry_group == "lab" %} <span class="badge">{% translate "entry" %}</span>{% endif %}</td>
+          <td><code>{{ row.concept.code }}</code></td><td>{{ row.concept.unit|default:"–" }}</td>
+          <td>{% if row.concept.plausible_min is not None or row.concept.plausible_max is not None %}{{ row.concept.plausible_min|num }} – {{ row.concept.plausible_max|num }}{% else %}–{% endif %}</td>
+          <td>{{ row.domains|join:", " }}</td>
+          <td>{% if row.concept.managed %}<span class="badge">{% translate "shipped" %}</span>{% elif perms.health.change_concept %}<a href="{% url 'administration:catalog_edit' row.concept.code %}">{% translate "Change" %}</a>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="6">{% translate "Nothing found." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+{% endblock %}

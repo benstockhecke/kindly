@@ -1,0 +1,29 @@
+{% load i18n %}<form method="post" action="{% url 'home:soreness' %}" class="w-form w-soreness" id="soreness" data-soreness>{% csrf_token %}<input type="hidden" name="day" value="{{ b.day|date:'Y-m-d' }}">
+  <div class="bm-day">
+    <a class="button-secondary button-small" href="?sore={{ b.previous|date:'Y-m-d' }}#soreness" aria-label="{% translate 'Previous day' %}" data-no-prefetch><span aria-hidden="true">←</span></a>
+    <strong>{% if b.is_today %}{% translate "Today" %}{% else %}{{ b.day|date:"l, j. F" }}{% endif %}</strong>
+    {% if b.next %}<a class="button-secondary button-small" href="{% if b.next_is_today %}?{% else %}?sore={{ b.next|date:'Y-m-d' }}{% endif %}#soreness" aria-label="{% translate 'Next day' %}" data-no-prefetch><span aria-hidden="true">→</span></a>{% endif %}
+  </div>
+  <p class="bm-hint">{% translate "Tap where your muscles are sore; tap again for stronger." %}</p>
+  <div class="bm-figures">
+    {% for f in b.figures %}
+      <figure class="bm-figure">
+        <svg viewBox="0 0 100 206" role="group" aria-label="{% blocktranslate with side=f.label %}Body from the {{ side }}{% endblocktranslate %}">
+          {% if forloop.first %}{{ f.defs }}{% endif %}<g class="bm-outline" aria-hidden="true">{{ f.outline }}</g>
+          <g class="bm-lines" aria-hidden="true">{{ f.lines }}</g>
+          {% for s in f.shapes %}<g class="bm-m bm-l{{ s.level }}{% if s.trained %} bm-trained{% endif %}" data-muscle="{{ s.key }}" role="button" tabindex="0" aria-label="{{ s.name }}: {{ s.level_name }}"><title>{{ s.name }}</title>{{ s.svg }}</g>{% endfor %}
+        </svg>
+        <figcaption>{{ f.label|capfirst }}</figcaption>
+      </figure>
+    {% endfor %}
+  </div>
+  <ul class="bm-legend" aria-hidden="true">
+    {% for n, name in b.levels %}{% if n %}<li><span class="bm-swatch bm-l{{ n }}"></span>{{ name }}</li>{% endif %}{% endfor %}
+    {% if b.trained %}<li><span class="bm-swatch bm-swatch--trained"></span>{% translate "trained yesterday" %}</li>{% endif %}
+  </ul>
+  <details class="bm-list">
+    <summary>{% translate "As a list" %}</summary>
+    {% for m in b.muscles %}<label>{{ m.name }}<select name="{{ m.key }}" data-muscle-select="{{ m.key }}">{% for n, name in b.levels %}<option value="{{ n }}"{% if n == m.level %} selected{% endif %}>{{ name|capfirst }}</option>{% endfor %}</select></label>{% endfor %}
+  </details>
+  <div class="w-form-row"><span class="muted bm-state">{% if b.entered %}{% blocktranslate with at=b.entered|date:"j. F, H:i" %}Entered {{ at }}; you can change it.{% endblocktranslate %}{% else %}{% translate "Nothing entered for this day yet." %}{% endif %}</span><button type="submit">{% translate "Save" %}</button></div>
+</form>

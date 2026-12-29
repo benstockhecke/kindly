@@ -1,0 +1,17 @@
+{% extends "account/base_entrance.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Sign up as a professional" %}{% endblock head_title %}
+{% block content %}
+  <h1>{% translate "Sign up as a professional" %}</h1>
+  <p>{% translate "For doctors, therapists, trainers and other health professions. With a professional account you see what the people you accompany share with you, in a view made for your work. You keep no own health data here." %}</p>
+  <p class="muted">{% blocktranslate %}{{ brand }} cannot check your profession. People who share with you see your statement and that it is not checked.{% endblocktranslate %}</p>
+  <form method="post" action="{% url 'signup_professional' %}">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}{% if field.name != "statement" %}{{ field.as_field_group }}{% endif %}{% endfor %}
+    <p>{{ form.statement.errors }}{{ form.statement }} <label for="{{ form.statement.id_for_label }}" class="inline-label">{{ form.statement.label }}</label></p>
+    {{ redirect_field }}
+    <button type="submit">{% translate "Create professional account" %}</button>
+  </form>
+  <p>{% blocktranslate with url=login_url %}Already have an account? <a href="{{ url }}">Sign in</a>.{% endblocktranslate %}</p>
+{% endblock content %}

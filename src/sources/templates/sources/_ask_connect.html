@@ -1,0 +1,50 @@
+{% load i18n static %}{% if adapter.connect_steps %}
+  {# a short guide with screenshots of the source's pages, cut to what matters (ADR-0171) #}
+  <h2>{% translate "How to get there" %}</h2>
+  <ol class="steps steps--pictures">{% for text, picture, link in adapter.connect_steps %}
+    <li>{{ text }}{% if link %} <a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ link }}</a>{% endif %}{% if picture %}<img class="step-picture" src="{% static picture %}" alt="" loading="lazy">{% endif %}</li>{% endfor %}
+  </ol>
+{% endif %}{% if adapter.oauth %}
+    {# ADR-0097: consent on the source's own page; kindly never sees a password #}
+    {% if adapter.writes %}
+    {# ADR-0140: writing into the person's calendar, by their own choice #}
+    <p>{% blocktranslate with name=adapter.short_label %}You will now be taken to {{ name }}. Sign in there and allow {{ brand }} to write into your calendar. {{ name }} then sends you back here.{% endblocktranslate %}</p>
+    <ul>
+      <li>{% blocktranslate with name=adapter.short_label %}{{ brand }} creates a calendar of its own named “{{ brand }}” in your {{ name }} account and writes only there. Your other calendars stay untouched.{% endblocktranslate %}</li>
+      <li>{% blocktranslate %}What goes there: the entries of your calendar here that you made or accepted, with their title and time, never the note. Suggestions only once you accepted them. Changed or deleted here, changed or deleted there.{% endblocktranslate %}</li>
+      <li>{% blocktranslate with name=adapter.short_label %}Everyone who can see that calendar at {{ name }} reads the titles. Choose plain titles for anything private.{% endblocktranslate %}</li>
+      {% if adapter.data_types %}<li>{% blocktranslate %}Reading your appointments is off at first. You switch it on in the settings of this source: then {{ brand }} reads your main calendar and the calendar it writes into.{% endblocktranslate %}</li>{% else %}<li>{% blocktranslate %}{{ brand }} reads nothing from there. Your appointments still come in through the secret address of the calendar, if you connected it.{% endblocktranslate %}</li>{% endif %}
+      <li>{% blocktranslate with name=adapter.short_label %}You can end it at any time: disconnect here, and remove {{ brand }} in your {{ name }} account under the connected apps. The calendar “{{ brand }}” stays until you delete it there.{% endblocktranslate %}</li>
+    </ul>
+    {% else %}
+    <p>{% blocktranslate with name=adapter.label %}You will now be taken to {{ name }}. Sign in there and allow {{ brand }} to read your data. {{ name }} then sends you back here.{% endblocktranslate %}</p>
+    <ul>
+      <li>{% blocktranslate with name=adapter.label %}{{ brand }} never sees your {{ name }} password. It receives an access that only allows reading.{% endblocktranslate %}</li>
+      <li>{% blocktranslate with name=adapter.label %}You can withdraw it at any time: disconnect here, and remove {{ brand }} in your {{ name }} account under the connected services.{% endblocktranslate %}</li>
+    </ul>
+    {% endif %}
+    {% if connection %}<p>{% blocktranslate with name=adapter.label %}A connection already exists. Connecting again replaces the access; it must be the same {{ name }} account.{% endblocktranslate %}</p>{% endif %}
+  {% else %}
+  {% if other_way %}
+    <div class="callout">
+      <h2>{% translate "Two ways" %}</h2>
+      <p><a class="button" href="{{ other_way.href }}">{% translate "Connect with your Microsoft account" %}</a> {% translate "(recommended): your appointments without delay, and your entries from here in your calendar." %}</p>
+      <p>{% translate "Or below with the secret iCal address: reading only, no Microsoft sign-in, and Outlook updates it only every few hours." %}</p>
+    </div>
+  {% endif %}
+  {% if connection %}
+    <p>{% if adapter.risk_notice %}{% translate "A sign-in is already stored. A new one replaces it; it must belong to the same account at the source." %}{% else %}{% translate "A key is already stored. A new key replaces it; it must belong to the same account at the source." %}{% endif %}</p>
+  {% endif %}
+  {% if adapter.risk_notice %}
+    <div class="callout callout--problem risk-notice">
+      <h2>{% translate "Please read before connecting" %}</h2>
+      <p>{% if adapter.risk_how %}{{ adapter.risk_how }}{% else %}{% blocktranslate with name=adapter.short_label|default:adapter.label %}{{ name }} has no interface for programs. {{ brand }} therefore signs in with your user name and password like a browser and reads your diary page by page.{% endblocktranslate %}{% endif %}</p>
+      <ul>
+        <li>{% blocktranslate with name=adapter.short_label|default:adapter.label %}<strong>Terms of use:</strong> {{ name }}'s terms do not allow scripts beyond its own functions. {{ name }} may block or delete your account. Only you decide whether you accept that.{% endblocktranslate %}</li>
+        <li>{% blocktranslate with name=adapter.short_label|default:adapter.label %}<strong>Reliability:</strong> when {{ name }} changes its pages, the import stops until {{ brand }} is adapted. {{ brand }} then says so here; it never stores numbers it could not read safely.{% endblocktranslate %}</li>
+        <li>{% blocktranslate with name=adapter.short_label|default:adapter.label %}<strong>Your password:</strong> {{ brand }} needs it in a form it can use again and sends it only to {{ name }}. Use a password you use nowhere else.{% endblocktranslate %}</li>
+        <li>{% translate "<strong>Ending it:</strong> disconnecting deletes the stored sign-in at once. Change your password there as well if you want to be sure." %}</li>
+      </ul>
+    </div>
+  {% endif %}
+  {% endif %}

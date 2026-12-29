@@ -1,0 +1,69 @@
+{% load i18n %}{# The three forms for a task; "action_url" empty: the page itself. #}
+<div class="task-forms">
+  <details class="diary-card">
+    <summary><span class="h2-like">{% translate "A task" %}</span> <span class="muted small">{% translate "e.g. practise a skill, a walk, a call" %}</span></summary>
+    <form method="post"{% if action_url %} action="{{ action_url }}"{% endif %} class="plan-add">{% csrf_token %}<input type="hidden" name="action" value="add"><input type="hidden" name="kind" value="homework">
+      <p><label>{% translate "What" %}<input type="text" name="title" maxlength="200" required></label></p>
+      <p><label>{% translate "Note" %}<input type="text" name="note" maxlength="1000"></label></p>
+      <fieldset><legend>{% translate "On these days (none: every day)" %}</legend>{% for n, label in weekdays %}<label class="inline-label"><input type="checkbox" name="weekday" value="{{ n }}"> {{ label }}</label> {% endfor %}</fieldset>
+      <div class="entry-grid">
+        <p><label>{% translate "Remind at" %}<input type="time" name="time" value="18:00"></label></p>
+        <p><label>{% translate "From" %}<input type="date" name="start" value="{{ today|date:'Y-m-d' }}"></label></p>
+        <p><label>{% translate "For how many days (optional)" %}<input type="number" name="days" min="1" max="365"></label></p>
+      </div>
+      <button type="submit">{{ submit_label }}</button>
+    </form>
+  </details>
+  <details class="diary-card">
+    <summary><span class="h2-like">{% translate "Measuring" %}</span> <span class="muted small">{% translate "e.g. blood pressure mornings and evenings for 14 days" %}</span></summary>
+    <form method="post"{% if action_url %} action="{{ action_url }}"{% endif %} class="plan-add">{% csrf_token %}<input type="hidden" name="action" value="add"><input type="hidden" name="kind" value="measure">
+      <p><label>{% translate "What to measure" %}<select name="concept">{% for code, name in measurable %}<option value="{{ code }}">{{ name }}</option>{% endfor %}</select></label></p>
+      <p><label>{% translate "Times" %}</label><span class="time-span"><input type="time" name="time" value="08:00" aria-label="{% translate 'Time' %}"> <input type="time" name="time" value="20:00" aria-label="{% translate 'Time' %}"> <input type="time" name="time" aria-label="{% translate 'Time' %}"></span></p>
+      <div class="entry-grid">
+        <p><label>{% translate "From" %}<input type="date" name="start" value="{{ today|date:'Y-m-d' }}"></label></p>
+        <p><label>{% translate "For how many days" %}<input type="number" name="days" min="1" max="365" value="14"></label></p>
+      </div>
+      <p><label>{% translate "Note" %}<input type="text" name="note" maxlength="1000" placeholder="{% translate 'e.g. sitting, after 5 minutes of rest' %}"></label></p>
+      <button type="submit">{{ submit_label }}</button>
+    </form>
+  </details>
+  <details class="diary-card">
+    <summary><span class="h2-like">{% translate "Training plan" %}</span> <span class="muted small">{% translate "exercises with sets and repetitions; can be created as a routine in Hevy" %}</span></summary>
+    <form method="post"{% if action_url %} action="{{ action_url }}"{% endif %} class="plan-add">{% csrf_token %}<input type="hidden" name="action" value="add"><input type="hidden" name="kind" value="training">
+      <p><label>{% translate "Name of the plan" %}<input type="text" name="title" maxlength="200" required placeholder="{% translate 'e.g. back strength twice a week' %}"></label></p>
+      {% if replaceable %}{# Zielgruppen Z5: the professional changes their plan; the person decides #}
+        <p><label>{% translate "Replaces" %} <select name="replaces"><option value="">{% translate "nothing, a new plan" %}</option>{% for t in replaceable %}<option value="{{ t.uid }}">{{ t.title }}</option>{% endfor %}</select></label></p>{% endif %}
+      <table class="exercise-rows"><thead><tr><th scope="col">{% translate "Exercise (as named in Hevy)" %}</th><th scope="col">{% translate "Sets" %}</th><th scope="col">{% translate "Repetitions" %}</th><th scope="col">{% translate "kg" %}</th></tr></thead>
+        <tbody>{% for i in "123456" %}<tr><td><input type="text" name="ex_name" maxlength="80" aria-label="{% translate 'Exercise' %}"></td><td><input type="number" name="ex_sets" min="1" max="10" value="3" aria-label="{% translate 'Sets' %}"></td><td><input type="number" name="ex_reps" min="1" max="100" aria-label="{% translate 'Repetitions' %}"></td><td><input type="text" inputmode="decimal" name="ex_weight" aria-label="{% translate 'kg' %}"></td></tr>{% endfor %}</tbody></table>
+      <fieldset><legend>{% translate "On these days (none: every day)" %}</legend>{% for n, label in weekdays %}<label class="inline-label"><input type="checkbox" name="weekday" value="{{ n }}"> {{ label }}</label> {% endfor %}</fieldset>
+      {% if adapt_allowed %}{# stage C (ADR-0135); on the person's own plan too (ADR-0136) #}
+        <fieldset><legend>{% translate "Adapting the amount" %}</legend>
+          <label class="inline-label"><input type="checkbox" name="adapt" value="on"> {% blocktranslate %}{{ brand }} may adapt repetitions and weight week by week from how the sessions went{% endblocktranslate %}</label>
+          <div class="entry-grid">
+            <p><label>{% translate "Lowest amount (%)" %}<input type="number" name="adapt_low" min="{{ adapt_bounds.0 }}" max="100" value="80"></label></p>
+            <p><label>{% translate "Highest amount (%)" %}<input type="number" name="adapt_high" min="100" max="{{ adapt_bounds.1 }}" value="120"></label></p>
+          </div>
+          <p class="muted small">{% if action_url %}{% translate "One step a week at most: up 5 %, down 10 %. Thoughts of self-harm in a questionnaire stop it. The person can keep last week's amount any time." %}{% else %}{% translate "One step a week at most: up 5 %, down 10 %, from how many sessions you did, how hard they felt and your mood afterwards. Thoughts of self-harm in a questionnaire stop it. You can keep last week's amount or stop the adapting any time." %}{% endif %}</p>
+        </fieldset>{% endif %}
+      <div class="entry-grid">
+        <p><label>{% translate "Remind at" %}<input type="time" name="time" value="17:00"></label></p>
+        <p><label>{% translate "From" %}<input type="date" name="start" value="{{ today|date:'Y-m-d' }}"></label></p>
+        <p><label>{% translate "For how many days (optional)" %}<input type="number" name="days" min="1" max="365"></label></p>
+      </div>
+      <p><label>{% translate "Note" %}<input type="text" name="note" maxlength="1000"></label></p>
+      <button type="submit">{{ submit_label }}</button>
+    </form>
+  </details>
+  <details class="diary-card">
+    <summary><span class="h2-like">{% translate "Questionnaire" %}</span> <span class="muted small">{% translate "filled in at regular intervals" %}</span></summary>
+    <form method="post"{% if action_url %} action="{{ action_url }}"{% endif %} class="plan-add">{% csrf_token %}<input type="hidden" name="action" value="add"><input type="hidden" name="kind" value="questionnaire">
+      <p><label>{% translate "Which" %}<select name="key">{% for key, name in instruments %}<option value="{{ key }}">{{ name }}</option>{% endfor %}</select></label></p>
+      <div class="entry-grid">
+        <p><label>{% translate "How often" %}<select name="every"><option value="7">{% translate "every week" %}</option><option value="14" selected>{% translate "every two weeks" %}</option><option value="30">{% translate "every month" %}</option></select></label></p>
+        <p><label>{% translate "From" %}<input type="date" name="start" value="{{ today|date:'Y-m-d' }}"></label></p>
+        <p><label>{% translate "For how many days (optional)" %}<input type="number" name="days" min="1" max="365"></label></p>
+      </div>
+      <button type="submit">{{ submit_label }}</button>
+    </form>
+  </details>
+</div>

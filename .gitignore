@@ -1,0 +1,41 @@
+# Secrets and local configuration – never commit
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Claude Code local settings
+.claude/settings.local.json
+*.mo
+
+# A copied SD card (health data): never commit, never in images
+/ResMedSDOriginal/
+
+# Version currently on staging (deploy/deploy.sh)
+deploy/.staging-version
+deploy/.rehearsals/
+
+# The app (ADR-0162): packages and build output
+frontend/node_modules/
+src/static/app/

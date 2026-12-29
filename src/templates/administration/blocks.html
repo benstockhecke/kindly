@@ -1,0 +1,48 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n icons %}
+{% block intro %}
+  <p class="page-intro">{% blocktranslate with installed=counts.installed available=counts.available %}{{ installed }} installed, {{ available }} come with this release and are not installed.{% endblocktranslate %}
+    {% translate "Active: offered and working. Withdrawn: keeps working for whoever has it, offered to nobody new. Inactive: off for everybody, the data stays. A theme is offered only while all its building blocks are active." %}</p>
+{% endblock %}
+{% block filters %}{% include "administration/_page/tabs.html" %}
+  <p class="small"><a href="#h-modules">{% translate "Building blocks" %}</a> · <a href="#h-themes">{% translate "Themes" %}</a> · <a href="#h-approval">{% translate "Approval" %}</a></p>
+{% endblock %}
+{% block list %}
+  <section aria-labelledby="h-approval">
+    <h2 id="h-approval">{% translate "Approval" %}</h2>
+    {% if policy.approval_required %}
+      <p>{% translate "Every change waits until a second account with the right to approve agrees." %}</p>
+    {% else %}
+      <p>{% translate "Changes are carried out at once. With the approval switched on, a second account has to agree to each one." %}</p>
+    {% endif %}
+    {% if user.is_superuser %}
+      <form method="post" action="{% url 'administration:block_policy' %}">{% csrf_token %}
+        <input type="hidden" name="approval" value="{% if policy.approval_required %}off{% else %}on{% endif %}">
+        <button type="submit" class="button-consequential button-small">{% icon "triangle-alert" %} {% if policy.approval_required %}{% translate "Switch off the approval" %}{% else %}{% translate "Switch on the approval by a second account" %}{% endif %}</button></form>
+    {% endif %}
+    {% if waiting %}
+      <h3>{% translate "Waiting for approval" %}</h3>
+      <table>
+        <thead><tr><th scope="col">{% translate "Building block or theme" %}</th><th scope="col">{% translate "Change" %}</th><th scope="col">{% translate "Asked by" %}</th><th scope="col">{% translate "Asked" %}</th><th scope="col"></th></tr></thead>
+        <tbody>{% for w in waiting %}
+          <tr><td>{{ w.name }}</td><td>{{ w.action_name }}</td><td>{{ w.asked_by.email|default:"–" }}</td><td>{{ w.asked_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+            <td><form method="post" action="{% url 'administration:block_request' w.pk %}">{% csrf_token %}
+              {% if not w.mine and may_approve %}<button type="submit" name="decision" value="approve" class="button-small">{% translate "Approve" %}</button>
+                <button type="submit" name="decision" value="reject" class="button-secondary button-small">{% translate "Reject" %}</button>
+              {% elif w.mine %}<button type="submit" name="decision" value="reject" class="button-secondary button-small">{% translate "Cancel" %}</button>{% endif %}
+            </form></td></tr>
+        {% endfor %}</tbody>
+      </table>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="h-modules">
+    <h2 id="h-modules">{% translate "Building blocks" %}</h2>
+    {% if areas %}{% include "administration/_blocks_table.html" with sections=areas %}{% else %}<p class="muted">{% translate "None." %}</p>{% endif %}
+  </section>
+
+  <section aria-labelledby="h-themes">
+    <h2 id="h-themes">{% translate "Themes" %}</h2>
+    {% if groups %}{% include "administration/_blocks_table.html" with sections=groups themes=True %}{% else %}<p class="muted">{% translate "None." %}</p>{% endif %}
+  </section>
+{% endblock %}

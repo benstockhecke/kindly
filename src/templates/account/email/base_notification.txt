@@ -1,0 +1,12 @@
+{% extends "account/email/base_message.txt" %}
+{% load i18n %}
+{% block content %}{% autoescape off %}{% blocktranslate %}This was just changed in your {{ brand }} account:{% endblocktranslate %}
+
+{% block notification_message %}
+{% endblock notification_message %}
+
+{% blocktranslate %}If that was not you, change your password at once and check your second factor. The change came from:
+
+- IP address: {{ ip }}
+- Browser: {{ user_agent }}
+- Time: {{ timestamp }}{% endblocktranslate %}{% endautoescape %}{% endblock content %}

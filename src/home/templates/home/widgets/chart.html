@@ -1,0 +1,1 @@
+{% load i18n %}{% if b.empty %}<p class="note">{% if b.two %}{% translate "X against Y needs two values: the first is X, the second Y." %}{% else %}{% translate "Choose values in the settings." %}{% endif %}</p>{% else %}<div class="w-chart" data-chart="{{ w.id }}"></div>{% endif %}

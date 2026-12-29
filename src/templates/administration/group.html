@@ -1,0 +1,42 @@
+{% extends "administration/_page/detail.html" %}
+{% load i18n icons %}
+{% block head_title %}{{ group.name }}{% endblock %}
+{% block heading %}{{ group.name }}{% endblock %}
+{% block subtitle %}{% if group.description %}<p class="page-subtitle">{{ group.description }}</p>{% endif %}{% endblock %}
+{% block detail %}
+  <h2>{% translate "Members" %}</h2>
+  {% if protected and not user.is_superuser and perms.accounts.change_persongroup %}<p class="callout">{% translate "This group gets medical functions. Only owners change its members or delete it." %}</p>{% endif %}
+  {% if members %}
+    <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Members' %}"><table><thead><tr><th scope="col">{% translate "Email address" %}</th><th scope="col">{% translate "Kind" %}</th><th scope="col"><span class="visually-hidden">{% translate "Actions" %}</span></th></tr></thead>
+      <tbody>{% for m in members %}<tr><td><a href="{% url 'administration:user' m.pk %}">{{ m.email }}</a></td><td>{% if m.account_type == "professional" %}{{ kinds.professional }}{% else %}{{ kinds.person }}{% endif %}</td>
+        <td>{% if may %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="user" value="{{ m.pk }}"><button type="submit" class="link-button danger">{% translate "Remove" %}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="muted">{% translate "No members yet." %}</p>{% endif %}
+  {% if may %}
+    <form method="post" class="inline-form add-member">{% csrf_token %}<input type="hidden" name="action" value="add">
+      <label for="g-email">{% translate "Add by email address" %}</label> <input type="email" id="g-email" name="email" required>
+      <button type="submit" class="button-secondary">{% translate "Add" %}</button></form>
+  {% endif %}
+
+  <h2>{% translate "Medical functions for this group" %}</h2>
+  <p class="small muted">{% translate "Ticked: members of this group get the function (if it is switched on). A function given to groups is only for the members of those groups." %}</p>
+  {% if may_parts %}<form method="post" action="{% url 'administration:group_parts' group.pk %}">{% csrf_token %}{% endif %}
+  <ul class="plain-list">{% for p in parts %}
+    <li><input type="checkbox" name="parts" value="{{ p.key }}" id="part-{{ forloop.counter }}"{% if p.mine %} checked{% endif %}{% if not may_parts %} disabled{% endif %}>
+      <label for="part-{{ forloop.counter }}">{{ p.part.name }}</label>
+      <span class="small muted">{% if not p.server %}{% translate "the server does not allow it" %}{% elif not p.on %}{% translate "switched off" %}{% elif p.everyone %}{% translate "for everybody at the moment" %}{% endif %}</span></li>
+  {% endfor %}</ul>
+  {% if may_parts %}<button type="submit" class="button-consequential">{% icon "triangle-alert" %} {% translate "Save the medical functions" %}</button></form>{% endif %}
+
+  <h2>{% translate "Building blocks and themes on trial" %}</h2>
+  <p class="small muted">{% translate "Given to this group only (with others perhaps): its members see them, nobody else. Chosen on the page of each building block or theme." %}</p>
+  {% if trials %}<ul class="plain-list">{% for t in trials %}<li><a href="{% url 'administration:block' t.kind t.key %}">{{ t.name }}</a> <span class="small muted">{% if t.kind == "theme" %}{% translate "Theme" %}{% else %}{% translate "Building block" %}{% endif %} · {{ t.state }}</span></li>{% endfor %}</ul>
+  {% else %}<p class="muted">{% url 'administration:blocks' as blocks_url %}{% blocktranslate %}None. <a href="{{ blocks_url }}">Building blocks and themes</a>{% endblocktranslate %}</p>{% endif %}
+
+  {% if may and perms.accounts.delete_persongroup %}
+    <h2>{% translate "Actions" %}</h2>
+    <div class="action-row"><p>{% translate "Delete the group. Its members stay; medical functions and building blocks given to it lose this group." %}</p>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete">
+        <input type="checkbox" name="confirm" value="yes" id="confirm-group"><label for="confirm-group">{% translate "Delete for good" %}</label>
+        <button type="submit" class="link-button danger">{% translate "Delete group" %}</button></form></div>
+  {% endif %}
+{% endblock %}

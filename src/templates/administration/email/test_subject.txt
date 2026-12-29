@@ -1,0 +1,1 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Test mail from {{ brand }}{% endblocktranslate %}{% endautoescape %}

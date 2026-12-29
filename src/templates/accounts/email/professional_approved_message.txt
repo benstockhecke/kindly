@@ -1,0 +1,8 @@
+{% load i18n mail %}{% autoescape off %}{% blocktranslate %}Hello,
+
+your professional account at {{ brand }} has been approved. You now see what the people you accompany share with you:{% endblocktranslate %}
+
+{{ url }}
+
+{% mail_footer %}
+{% endautoescape %}

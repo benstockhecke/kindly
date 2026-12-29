@@ -1,0 +1,9 @@
+{% load i18n %}{% if b.entries %}<div class="w-overview-wrap"><table class="w-overview">
+  <thead><tr><th scope="col">{% translate "Person" %}</th><th scope="col" class="num">{% translate "Days with use, 7 days" %}</th><th scope="col" class="num">{% translate "28 days" %}</th><th scope="col" class="num">{% translate "Days since the last use" %}</th><th scope="col" class="num">{% translate "Drinks, 7 days" %}</th><th scope="col" class="num">{% translate "Highest urge, 7 days" %}</th></tr></thead>
+  <tbody>{% for e in b.entries %}<tr><th scope="row"><a href="{% url 'care:person' e.share.pk %}">{{ e.person.name|default:e.share.label }}</a></th>
+    <td class="num">{% if e.use.entries %}{% blocktranslate with n=e.use.days7 %}{{ n }} of 7{% endblocktranslate %}{% else %}–{% endif %}</td><td class="num">{% if e.use.entries %}{{ e.use.days28 }}{% else %}–{% endif %}</td>
+    <td class="num">{% if e.use.since is not None %}{{ e.use.since }}{% else %}–{% endif %}</td>
+    <td class="num">{{ e.use.drinks.main|default:"–" }}</td><td class="num">{% if e.use.urge %}{{ e.use.urge.main }}{% else %}–{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="note">{% translate "Counted from the person's own entries, like a calendar of the last weeks." %}</p>
+{% else %}<p class="note">{% translate "Nobody shares alcohol and tobacco with you, or there are no entries yet." %}</p>{% endif %}

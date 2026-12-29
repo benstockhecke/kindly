@@ -1,0 +1,5 @@
+{% extends "account/email/base_message.txt" %}
+{% load i18n %}
+{% block content %}{% autoescape off %}{% blocktranslate %}Someone asked {{ brand }} to set a new password for {{ email }}. There is no {{ brand }} account with this address, so nothing was changed.
+
+If that was you, perhaps you use another address for {{ brand }}. If not, you can ignore this email.{% endblocktranslate %}{% endautoescape %}{% endblock content %}

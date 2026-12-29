@@ -1,0 +1,5 @@
+{% load i18n %}<section><h3>{% translate "Headache" %}</h3>
+  <p>{% blocktranslate with a=data.attacks d=data.days m=data.acute_days %}{{ a }} attacks on {{ d }} days in this period; acute medication on {{ m }} days.{% endblocktranslate %}{% if data.strength is not None %} {% blocktranslate with s=data.strength %}Mean strength {{ s }} of 10.{% endblocktranslate %}{% endif %}</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table><thead><tr><th scope="col">{% translate "Month" %}</th><th scope="col" class="num">{% translate "Attacks" %}</th><th scope="col" class="num">{% translate "Days with headache" %}</th><th scope="col" class="num">{% translate "Days with acute medication" %}</th></tr></thead>
+    <tbody>{% for m in data.months %}<tr><td>{{ m.month|date:"F Y" }}</td><td class="num">{{ m.attacks }}</td><td class="num">{{ m.days }}</td><td class="num">{{ m.acute_days }}</td></tr>{% endfor %}</tbody></table></div>
+</section>

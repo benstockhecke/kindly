@@ -1,0 +1,16 @@
+{% extends "public/base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Waiting list" %}{% endblock %}
+{% block content %}
+  <article class="public-topic">
+    {% if ask_leave %}<h1>{% translate "Leave the waiting list?" %}</h1>
+      <form method="post" class="public-form"><button type="submit">{% translate "Delete my address" %}</button></form>
+    {% elif left %}<h1>{% translate "You are no longer on the list" %}</h1>
+      <p>{% translate "Your address has been deleted." %}</p>
+    {% elif confirmed %}<h1>{% translate "You are on the list" %}</h1>
+      <p>{% translate "We write to you once there is room. Nothing else." %}</p>
+      <p class="small"><a href="{{ leave }}">{% translate "Leave the list" %}</a></p>
+    {% else %}<h1>{% translate "This link is no longer valid" %}</h1>
+      <p>{% translate "Perhaps the address was deleted after a week without confirmation. You can sign up again." %}</p>{% endif %}
+  </article>
+{% endblock %}

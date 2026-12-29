@@ -1,0 +1,6 @@
+{% load i18n %}{# the bar of the settings (ADR-0167, E10): its groups come from modules/nav.py (settings_bar); base.html shows it on every page of the settings, the app's too #}
+<nav class="settings-nav" aria-label="{% translate 'Settings' %}">
+  <p class="settings-nav-title">{% translate "Settings" %}</p>
+  {% for g in nav_settings %}<p class="settings-nav-group">{{ g.title }}</p>
+  {% for l in g.links %}<a href="{{ l.url }}"{% if l.active %} aria-current="page"{% endif %}>{{ l.label }}</a>{% endfor %}{% endfor %}
+</nav>

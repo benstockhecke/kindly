@@ -1,0 +1,5 @@
+{% load i18n %}{% if b.status %}<p class="w-text">{{ b.status.text }}</p>
+  {% if b.status.months %}<ul class="w-bars">{% for m in b.status.months %}<li><span class="w-bar-label">{{ m.month }}</span><meter min="0" max="100" value="{{ m.width }}">{{ m.sri }}</meter><span class="w-bar-value">{{ m.sri }}</span></li>{% endfor %}</ul>{% endif %}
+  <p class="w-foot"><a href="{% url 'analysis:run' b.status.run.pk %}">{% translate "Details" %}</a></p>
+{% elif b.updating %}<p class="note">{% blocktranslate %}{{ brand }} is computing your sleep regularity; reload the page in a minute.{% endblocktranslate %}</p>
+{% else %}<p class="note">{% translate "No recorded nights yet." %}</p>{% endif %}

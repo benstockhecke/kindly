@@ -1,0 +1,12 @@
+{% load i18n %}<section>
+  <h2>{% translate "Blood pressure, last 14 days" %}</h2>
+  {% with p=shown.bp_points %}
+  <figure class="bp-points">
+    <svg viewBox="0 0 280 90" role="img" aria-label="{% blocktranslate with n=p.count low=p.low high=p.high %}{{ n }} measurements from {{ low }} to {{ high }} mmHg{% endblocktranslate %}">
+      {% for d in p.sys %}<circle cx="{{ d.x }}" cy="{{ d.y }}" r="2.6" class="bp-sys"><title>{{ d.day|date:"d.m." }}: {{ d.value }}</title></circle>{% endfor %}
+      {% for d in p.dia %}<circle cx="{{ d.x }}" cy="{{ d.y }}" r="2.6" class="bp-dia"><title>{{ d.day|date:"d.m." }}: {{ d.value }}</title></circle>{% endfor %}
+    </svg>
+    <figcaption class="muted small">{% blocktranslate with start=p.start|date:"d.m." end=p.end|date:"d.m." low=p.low high=p.high %}Every measurement from {{ start }} to {{ end }}: filled the systolic, ringed the diastolic value; {{ low }} to {{ high }} mmHg.{% endblocktranslate %}</figcaption>
+  </figure>
+  {% endwith %}
+</section>

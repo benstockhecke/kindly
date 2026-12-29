@@ -1,0 +1,9 @@
+{% load i18n %}{% if b.lines %}
+  <ul class="today-list">
+    {% for d in b.lines %}<li{% if d.reminder and not d.due %} class="muted"{% endif %}><span class="plan-time">{{ d.time|default:"" }}</span>
+      {% if d.entry %}<span>{{ d.title }}{% if d.entry.status == "suggested" %} <span class="muted small">({% translate "suggested" %})</span>{% elif d.entry.status == "done" %} ✓{% endif %}</span>
+      {% else %}<a href="{{ d.url }}">{{ d.title }}</a>{% endif %}
+      {% if d.reminder and d.due %}<form method="post" action="{% url 'reminders:mark' %}">{% csrf_token %}<input type="hidden" name="uid" value="{{ d.reminder }}"><input type="hidden" name="day" value="{{ d.day }}"><input type="hidden" name="time" value="{{ d.time }}"><input type="hidden" name="next" value="/"><button type="submit" class="link-button" aria-label="{% translate 'done' %}">✓</button></form>{% endif %}</li>{% endfor %}
+  </ul>
+{% else %}<p class="muted">{% translate "Nothing planned for today." %}</p>{% endif %}
+<div class="today-actions">{% for d in b.daily %}<a class="button-small" href="{{ d.url }}">{{ d.label }}</a>{% endfor %}<a class="button-secondary button-small" href="{% url 'planner:week' %}?view=day">{% translate "Calendar" %}</a><a class="button-secondary button-small" href="{% url 'mind:diary' %}">{% translate "Diary" %}</a><a class="button-secondary button-small" href="{% url 'careplan:index' %}">{% translate "My plan" %}</a></div>

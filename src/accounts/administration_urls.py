@@ -1,0 +1,56 @@
+from django.urls import path
+
+from feedback import administration as feedback_views
+
+from . import administration as views
+from . import logs_admin, system_admin
+
+app_name = "administration"
+urlpatterns = [
+    path("", views.overview, name="index"),
+    path("users/", views.user_list, name="users"),
+    path("users/invite/", views.user_invite, name="invite"),
+    path("invitations/", views.invitations, name="invitations"),
+    path("invitations/new/", views.invitation_new, name="invitation_new"),
+    path("invitations/<int:pk>/", views.invitation_detail, name="invitation"),
+    path("invitations/<int:pk>/revoke/", views.invitation_revoke, name="invitation_revoke"),
+    path("invitations/<int:pk>/link/", views.invitation_link, name="invitation_link"),
+    path("users/<int:pk>/invitation-link/", views.user_invitation_link, name="user_invitation_link"),
+    path("feedback/", feedback_views.inbox, name="feedback"),
+    path("feedback/<int:pk>/", feedback_views.detail, name="feedback_detail"),
+    path("feedback/<int:pk>/snapshot/", feedback_views.snapshot, name="feedback_snapshot"),
+    path("professionals/", views.professionals, name="professionals"),
+    path("professionals/<int:pk>/", views.professional_decide, name="professional_decide"),
+    path("users/<int:pk>/", views.user_detail, name="user"),
+    path("security/", views.security, name="security"),
+    path("security-log/", views.security_log, name="security_log"),
+    path("logs/", logs_admin.logs, name="logs"),
+    path("logs/audit/", logs_admin.audit, name="audit_log"),
+    path("logs/operations/", logs_admin.operations, name="operations_log"),
+    path("system/", system_admin.system_page, name="system"),
+    path("system/deadlines/new/", system_admin.deadline_save, name="deadline_new"),
+    path("system/deadlines/<int:pk>/", system_admin.deadline_save, name="deadline_save"),
+    path("data-sources/", system_admin.sources_page, name="sources"),
+    path("service-keys/", system_admin.service_keys, name="service_keys"),
+    path("data-sources/<slug:source>/pause/", system_admin.source_pause, name="source_pause"),
+    path("mails/", system_admin.mails, name="mails"),
+    path("mails/test/", system_admin.test_mail, name="test_mail"),
+    path("privacy/", system_admin.privacy, name="privacy"),
+    path("privacy/requests/new/", system_admin.data_request_edit, name="data_request_new"),
+    path("privacy/requests/<int:pk>/", system_admin.data_request_edit, name="data_request"),
+    path("privacy/breaches/new/", system_admin.breach_edit, name="breach_new"),
+    path("privacy/breaches/<int:pk>/", system_admin.breach_edit, name="breach"),
+    path("users/<int:pk>/notes/", system_admin.account_note, name="account_note"),
+    path("roles/", views.role_list, name="roles"),
+    path("roles/new/", views.role_edit, name="role_new"),
+    path("roles/<int:pk>/", views.role_edit, name="role_edit"),
+    path("roles/<int:pk>/delete/", views.role_delete, name="role_delete"),
+    path("catalogue/", views.catalog, name="catalog"),
+    path("knowledge/", views.knowledge, name="knowledge"),
+    path("schedule/", views.schedule, name="schedule"),
+    path("usage/", views.usage, name="usage"),
+    path("catalogue/new/", views.catalog_edit, name="catalog_new"),
+    path("catalogue/<str:code>/", views.catalog_edit, name="catalog_edit"),
+    path("users/<int:pk>/roles/", views.user_roles, name="user_roles"),
+    path("users/<int:pk>/<slug:action>/", views.user_action, name="user_action"),
+]

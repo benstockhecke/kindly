@@ -1,0 +1,33 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n sources %}
+{% block intro %}<p class="page-intro">{% translate "Professional accounts see health data that people share with them. Check whether the details are plausible, for example the practice in a public register, before you approve. You see only what the account says about itself and why it is checked, never whose data it is about." %}</p>{% endblock %}
+{% block list %}
+
+  <h2>{% translate "Waiting for review" %}</h2>
+  {% for p in waiting %}
+    <section class="source">
+      <h3>{{ p.first_name|default:"–" }} <small>{{ p.email }}</small></h3>
+      <dl class="facts">
+        <dt>{% translate "Profession" %}</dt><dd>{{ p.get_profession_display|default:"–" }}</dd>
+        <dt>{% translate "Practice or institution" %}</dt><dd>{{ p.organisation|default:"–" }}</dd>
+        <dt>{% translate "Since" %}</dt><dd>{{ p.date_joined|date:"SHORT_DATETIME_FORMAT" }}</dd>
+        <dt>{% translate "Why it is checked" %}</dt><dd>{{ p.review_note|source_message|default:"–" }}</dd>
+        <dt>{% translate "Email confirmed" %}</dt><dd>{% if p.emailaddress_set.all.0.verified %}{% translate "yes" %}{% else %}{% translate "not yet" %}{% endif %}</dd>
+      </dl>
+      <div class="actions">
+        <form method="post" action="{% url 'administration:professional_decide' p.pk %}">{% csrf_token %}<button type="submit" name="decision" value="approved">{% translate "Approve" %}</button></form>
+        <form method="post" action="{% url 'administration:professional_decide' p.pk %}">{% csrf_token %}<button type="submit" name="decision" value="rejected" class="link-button danger">{% translate "Reject" %}</button></form>
+      </div>
+    </section>
+  {% empty %}
+    <p>{% translate "No professional account is waiting." %}</p>
+  {% endfor %}
+
+  {% if decided %}
+    <h2>{% translate "Decided" %}</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table>
+      <thead><tr><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Email" %}</th><th scope="col">{% translate "Profession" %}</th><th scope="col">{% translate "State" %}</th></tr></thead>
+      <tbody>{% for p in decided %}<tr><td>{{ p.first_name|default:"–" }}</td><td>{{ p.email }}</td><td>{{ p.get_profession_display|default:"–" }}</td><td>{{ p.get_review_display }}{% if p.review == "rejected" %} · <form method="post" action="{% url 'administration:professional_decide' p.pk %}" class="inline-form">{% csrf_token %}<button type="submit" name="decision" value="approved" class="button-secondary button-small">{% translate "Approve after all" %}</button></form>{% elif p.review == "approved" %} · <form method="post" action="{% url 'administration:professional_decide' p.pk %}" class="inline-form">{% csrf_token %}<input type="checkbox" name="confirm" value="yes" id="withdraw-{{ p.pk }}"><label for="withdraw-{{ p.pk }}">{% translate "Confirm" %}</label> <button type="submit" name="decision" value="withdraw" class="link-button danger">{% translate "Withdraw approval" %}</button></form>{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  {% endif %}
+{% endblock %}

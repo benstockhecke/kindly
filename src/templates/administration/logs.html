@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{{ admin_nav.here.label }}{% endblock %}
+{% block main_class %}content--wide admin-page{% endblock %}
+{% block content %}
+  {% include "administration/_page/title.html" %}
+  <p>{% blocktranslate %}What happened in {{ brand }}, kept for a limited time. None of these logs contains passwords, codes or health data.{% endblocktranslate %}</p>
+  <ul class="plain-list log-hub">
+    {% if may_security %}<li><h2><a href="{% url 'administration:security_log' %}">{% translate "Security log" %}</a></h2>
+      <p>{% translate "Sign-ins, failed sign-ins, password and second-factor changes, locks and sessions of every account, with a shortened network address. One year." %}</p></li>{% endif %}
+    {% if may_audit %}<li><h2><a href="{% url 'administration:audit_log' %}">{% translate "Audit log" %}</a></h2>
+      <p>{% translate "What administration accounts changed and which accounts and reports they looked at, also what was done on the command line. Entries cannot be changed; a chain of checksums shows a missing or changed entry. Two years." %}</p></li>{% endif %}
+    {% if may_ops %}<li><h2><a href="{% url 'administration:operations_log' %}">{% translate "Operations log" %}</a></h2>
+      <p>{% blocktranslate %}For the quality of {{ brand }}: synchronisations per source and data type, file imports, background jobs, mails, requests to the assistant's provider, errors and slow pages - how often, how long, which kind of error. No person, no address, no content. 90 days.{% endblocktranslate %}</p></li>{% endif %}
+  </ul>
+  <p class="small muted">{% translate "The change history on each page and the access log of shares (which the person sees in their export) stay where they are." %}</p>
+{% endblock %}

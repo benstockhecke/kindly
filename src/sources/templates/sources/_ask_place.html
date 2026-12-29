@@ -1,0 +1,2 @@
+{% load i18n %}<p>{% blocktranslate with name=adapter.label %}{{ name }} uses this place; the key stays as it is. Only the place is changed and checked again at once; the data fetched so far stays.{% endblocktranslate %}</p>{% if not known %}
+<p>{% blocktranslate %}The place you entered when connecting is stored with the key, which only the fetching part of {{ brand }} can read: it cannot be shown here.{% endblocktranslate %}</p>{% endif %}

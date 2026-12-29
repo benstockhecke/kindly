@@ -1,0 +1,8 @@
+{% load i18n %}<div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table class="meals">
+  <thead><tr><th scope="col">{% translate "Meal" %}</th><th scope="col" class="num">kcal</th><th scope="col" class="num">{% translate "Fat" %} g</th><th scope="col" class="num">{% translate "Carbohydrates" %} g</th><th scope="col" class="num">{% translate "Protein" %} g</th></tr></thead>
+  <tbody>{% for meal in m.meals %}
+    <tr class="meal-row"><th scope="row">{{ meal.name|default:_("Without a meal") }}</th><td class="num">{{ meal.kcal|floatformat:0 }}</td><td class="num">{{ meal.fat|floatformat:0 }}</td><td class="num">{{ meal.carbs|floatformat:0 }}</td><td class="num">{{ meal.protein|floatformat:0 }}</td></tr>
+    {% for e in meal.entries %}<tr class="muted small"><td>{% if e.time %}{{ e.time }} {% endif %}{{ e.amount }} {{ e.name }}</td><td class="num">{{ e.kcal|floatformat:0 }}</td><td class="num">{{ e.fat|floatformat:1 }}</td><td class="num">{{ e.carbs|floatformat:1 }}</td><td class="num">{{ e.protein|floatformat:1 }}</td></tr>{% endfor %}
+  {% endfor %}
+  <tr class="meal-total"><th scope="row">{% translate "Day" %}</th><td class="num">{{ m.totals.kcal|floatformat:0 }}</td><td class="num">{{ m.totals.fat|floatformat:0 }}</td><td class="num">{{ m.totals.carbs|floatformat:0 }}</td><td class="num">{{ m.totals.protein|floatformat:0 }}</td></tr>
+  </tbody></table></div>

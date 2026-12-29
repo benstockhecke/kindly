@@ -1,0 +1,98 @@
+{% load i18n %}<dialog class="editor editor--small" data-settings-dialog="{{ w.id }}" aria-label="{% translate 'Settings' %}">
+  <form method="post" action="{% url 'home:settings' w.id %}">{% csrf_token %}
+    <h2>{{ w.kind.name }}</h2>
+    {% if w.type == "value" %}
+      <p><label for="{{ w.id }}-code">{% translate "Value" %}</label>
+        <select name="code" id="{{ w.id }}-code">{% for code, name in options.concepts %}<option value="{{ code }}"{% if code == w.s.code %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></p>
+      <p><label for="{{ w.id }}-days">{% translate "Small chart over" %}</label>
+        <select name="days" id="{{ w.id }}-days">{% for d in periods %}<option value="{{ d }}"{% if d == w.s.days %} selected{% endif %}>{{ d }} {% translate "days" %}</option>{% endfor %}</select></p>
+    {% elif w.type == "chart" %}
+      <p><label for="{{ w.id }}-kind">{% translate "Kind" %}</label>
+        <select name="kind" id="{{ w.id }}-kind">{% for key, name in chart_kinds %}<option value="{{ key }}"{% if key == w.s.kind %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></p>
+      {% for slot in w.slots %}
+        <p><label for="{{ w.id }}-codes{{ forloop.counter }}">{% translate "Value" %} {{ forloop.counter }}</label>
+          <select name="codes" id="{{ w.id }}-codes{{ forloop.counter }}"><option value="">–</option>
+            {% for area, rows in options.features.items %}<optgroup label="{{ area }}">{% for code, name in rows %}<option value="{{ code }}"{% if code == slot %} selected{% endif %}>{{ name }}</option>{% endfor %}</optgroup>{% endfor %}
+          </select></p>
+      {% endfor %}
+      <p class="note">{% translate "X against Y: value 1 is X, value 2 is Y. Calendar and patterns show value 1." %}</p>
+      <div class="editor-grid">
+        <p><label for="{{ w.id }}-cdays">{% translate "Period" %}</label>
+          <select name="days" id="{{ w.id }}-cdays">{% for d in periods %}<option value="{{ d }}"{% if d == w.s.days %} selected{% endif %}>{{ d }} {% translate "days" %}</option>{% endfor %}</select></p>
+        <p><label for="{{ w.id }}-smooth">{% translate "Smoothing" %}</label>
+          <select name="smooth" id="{{ w.id }}-smooth">{% for d in smoothing %}<option value="{{ d }}"{% if d == w.s.smooth %} selected{% endif %}>{% if d == 1 %}{% translate "off (daily values)" %}{% else %}{{ d }} {% translate "days" %}{% endif %}</option>{% endfor %}</select></p>
+        <p><label for="{{ w.id }}-group">{% translate "Boxes and rows" %}</label>
+          <select name="group" id="{{ w.id }}-group">{% for key, name in groups %}<option value="{{ key }}"{% if key == w.s.group %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></p>
+        <p><label class="check"><input type="checkbox" name="sums"{% if w.s.sums %} checked{% endif %}> {% translate "Table: sums for values that add up" %}</label></p>
+        <p><label for="{{ w.id }}-lag">{% translate "Y later by" %}</label>
+          <select name="lag" id="{{ w.id }}-lag">{% for n in "0123" %}<option value="{{ n }}"{% if n|add:0 == w.s.lag %} selected{% endif %}>{{ n }} {% translate "days" %}</option>{% endfor %}</select></p>
+      </div>
+      <fieldset class="layers"><legend>{% translate "Layers over the values" %}</legend>
+        <p class="layers-row"><span class="layers-label">{% translate "Moving averages (up to two)" %}</span>
+          {% for n in ma_windows %}<label class="check"><input type="checkbox" name="ma" value="{{ n }}"{% if n in w.s.ma %} checked{% endif %}> {{ n }} {% translate "days" %}</label>{% endfor %}</p>
+        <p class="layers-row"><label class="check"><input type="checkbox" name="trend"{% if w.s.trend %} checked{% endif %}> {% translate "Trend line" %}</label>
+          <label class="check"><input type="checkbox" name="curve"{% if w.s.curve %} checked{% endif %}> {% translate "Trend curve" %}</label></p>
+      </fieldset>
+    {% elif w.type == "board_chart" %}
+      {% if options.board_charts %}
+        <p><label for="{{ w.id }}-bc">{% translate "Chart" %}</label>
+          <select name="board_chart" id="{{ w.id }}-bc">{% for key, name in options.board_charts %}<option value="{{ key }}"{% if key == w.bc_key %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></p>
+      {% else %}<p>{% translate "You have no analysis tab with a chart yet." %}</p>{% endif %}
+    {% elif w.type == "connections" or w.type == "patterns" %}
+      <p><label for="{{ w.id }}-count">{% translate "How many" %}</label>
+        <select name="count" id="{{ w.id }}-count">{% for n in "123456" %}<option value="{{ n }}"{% if n|add:0 == w.s.count %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></p>
+    {% elif w.type == "trends" %}
+      <p><label for="{{ w.id }}-source">{% translate "Which trends" %}</label>
+        <select name="source" id="{{ w.id }}-source">
+          <option value="striking"{% if w.s.source == "striking" %} selected{% endif %}>{% translate "Striking trends of the day" %}</option>
+          <option value="mine"{% if w.s.source == "mine" %} selected{% endif %}>{% translate "Trends you watch" %}</option>
+        </select></p>
+      <p><label for="{{ w.id }}-tcount">{% translate "How many" %}</label>
+        <select name="count" id="{{ w.id }}-tcount">{% for n in "123456" %}<option value="{{ n }}"{% if n|add:0 == w.s.count %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></p>
+    {% elif w.type == "checkin" %}
+      <p><label for="{{ w.id }}-scale">{% translate "Which slider" %}</label>
+        <select name="scale" id="{{ w.id }}-scale">{% for key, name in options.scales %}<option value="{{ key }}"{% if key == w.s.scale %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></p>
+    {% elif w.type == "hrv" %}
+      {% if options.normal %}
+        <p><label for="{{ w.id }}-ncode">{% translate "Value" %}</label>
+          <select name="code" id="{{ w.id }}-ncode">{% for code, name in options.normal %}<option value="{{ code }}"{% if code == w.s.code %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></p>
+      {% else %}<p>{% translate "None of the values with a normal range has data yet." %}</p>{% endif %}
+    {% elif w.type == "analysis" %}
+      {% if options.runs %}
+        <p><label for="{{ w.id }}-run">{% translate "Analysis" %}</label>
+          <select name="run" id="{{ w.id }}-run">{% for pk, name in options.runs %}<option value="{{ pk }}"{% if pk == w.s.run %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></p>
+      {% else %}<p>{% translate "You have not started an analysis of your own yet." %}</p>{% endif %}
+    {% elif w.type == "quick_entry" %}
+      <p><label for="{{ w.id }}-entry">{% translate "What to enter" %}</label>
+        <select name="entry" id="{{ w.id }}-entry">
+          {% for group, items in options.entries %}<optgroup label="{{ group }}">{% for key, name in items %}<option value="{{ key }}"{% if w.s.entry == key %} selected{% endif %}>{{ name }}</option>{% endfor %}</optgroup>{% endfor %}
+        </select></p>
+    {% elif w.type == "people" %}
+      <p><label for="{{ w.id }}-count">{% translate "How many people" %}</label>
+        <input type="number" name="count" id="{{ w.id }}-count" min="1" max="30" value="{{ w.s.count }}"></p>
+    {% elif w.type == "person" or w.type == "care_today" %}
+      {% if options.shares %}<p><label for="{{ w.id }}-share">{% translate "Person" %}</label>
+        <select name="share" id="{{ w.id }}-share">{% for pk, name in options.shares %}<option value="{{ pk }}"{% if pk == w.s.share %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></p>
+      {% else %}<p>{% translate "Nobody shares data with you yet." %}</p>{% endif %}
+    {% else %}
+      <p>{% translate "This widget has no settings." %}</p>
+    {% endif %}
+    {# on touch screens the arrows live here, not in the narrow bar (request, 2026-12-08 #}
+    <fieldset class="widget-arrange-touch">
+      <legend>{% translate "Position and size" %}</legend>
+      <span class="arrange-row"><span class="arrange-label">{% translate "Position" %}</span>
+        <button type="button" class="button-secondary button-small" data-step="up">↑ {% translate "up" context "direction" %}</button>
+        <button type="button" class="button-secondary button-small" data-step="down">↓ {% translate "down" context "direction" %}</button>
+        <button type="button" class="button-secondary button-small" data-step="left">← {% translate "left" context "direction" %}</button>
+        <button type="button" class="button-secondary button-small" data-step="right">→ {% translate "right" context "direction" %}</button></span>
+      <span class="arrange-row"><span class="arrange-label">{% translate "Size" %}</span>
+        <button type="button" class="button-secondary button-small" data-step="wider">{% translate "Wider" %}</button>
+        <button type="button" class="button-secondary button-small" data-step="narrower">{% translate "Narrower" %}</button>
+        <button type="button" class="button-secondary button-small" data-step="taller">{% translate "Taller" %}</button>
+        <button type="button" class="button-secondary button-small" data-step="shorter">{% translate "Shorter" %}</button></span>
+    </fieldset>
+    <div class="editor-buttons"><span class="spacer"></span>
+      <button type="button" class="button-secondary" data-close>{% translate "Cancel" %}</button>
+      <button type="submit">{% translate "Save" %}</button></div>
+  </form>
+</dialog>

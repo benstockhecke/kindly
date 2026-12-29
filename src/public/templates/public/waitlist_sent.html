@@ -1,0 +1,13 @@
+{% extends "public/base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Waiting list" %}{% endblock %}
+{% block content %}
+  <article class="public-topic">
+    {% if invalid %}<h1>{% translate "That does not look like an email address" %}</h1>
+      <p>{% translate "Please go back and check it." %}</p>
+    {% elif limited %}<h1>{% translate "Please try again later" %}</h1>
+      <p>{% translate "Too many sign-ups from here in a short time." %}</p>
+    {% else %}<h1>{% translate "Please check your mailbox" %}</h1>
+      <p>{% translate "If the address is new on the list, you get a mail with a link. Only after you click it are you on the list." %}</p>{% endif %}
+  </article>
+{% endblock %}

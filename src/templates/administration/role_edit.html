@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% if role %}{{ role.group.name }}{% else %}{% translate "New role" %}{% endif %}{% endblock %}
+{% block main_class %}admin-page{% if readonly %} content--wide{% endif %}{% endblock %}
+{% block content %}
+  <div class="page-title"><h1>{% if role %}{{ role.group.name }}{% else %}{% translate "New role" %}{% endif %}{% if readonly %} <span class="badge">{% translate "predefined" %}</span>{% endif %}</h1></div>
+  {% if readonly %}
+    {% if role.description %}<p>{% translate role.description %}</p>{% endif %}
+    <p class="callout">{% blocktranslate %}Predefined roles come with {{ brand }}: every update brings their rights up to date, so they cannot be changed here. For other rights, copy the role; no update touches a role of your own.{% endblocktranslate %}</p>
+    {% for name, rights in areas %}{% if rights %}
+      <fieldset class="rights">
+        <legend>{{ name }}</legend>
+        <ul class="plain-list">{% for code, label, why, given in rights %}
+          <li class="{% if given %}given{% else %}muted{% endif %}">{% if given %}✓{% else %}–{% endif %} {{ label }}{% if why and given %} <span class="badge badge--soon" title="{{ why }}">{% translate "sensitive" %}</span><br><span class="small muted">{{ why|capfirst }}</span>{% endif %}</li>
+        {% endfor %}</ul>
+      </fieldset>
+    {% endif %}{% endfor %}
+    <p><a class="button" href="{% url 'administration:role_new' %}?copy={{ role.pk }}">{% translate "Copy as a role of my own" %}</a></p>
+  {% else %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <p>{{ form.name.errors }}<label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label> {{ form.name }}</p>
+      <p>{{ form.description.errors }}<label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label> {{ form.description }}</p>
+      <h2>{% translate "Rights" %}</h2>
+      <p class="small muted">{% translate "What only owners can do is not among them: roles and administration accounts, deleting accounts, the medical functions and the members of groups that get them." %}</p>
+      {{ form.permissions.errors }}
+      {% for name, rights in areas %}
+        <fieldset class="rights">
+          <legend>{{ name }}</legend>
+          <ul class="plain-list">{% for code, label, why, given in rights %}
+            <li><input type="checkbox" name="permissions" value="{{ code }}" id="right-{{ code|slugify }}"{% if given %} checked{% endif %}>
+              <label for="right-{{ code|slugify }}">{{ label }}</label>{% if why %} <span class="badge badge--soon">{% translate "sensitive" %}</span><br><span class="small muted">{{ why|capfirst }}</span>{% endif %}</li>
+          {% endfor %}</ul>
+        </fieldset>
+      {% endfor %}
+      <div class="form-actions"><button type="submit">{% translate "Save" %}</button>
+      <a href="{% url 'administration:roles' %}">{% translate "Cancel" %}</a></div>
+    </form>
+    {% if role %}
+      <h2>{% translate "Actions" %}</h2>
+      <div class="action-row"><p>{% translate "A copy to change further, under a name of its own." %}</p><a class="button button-secondary" href="{% url 'administration:role_new' %}?copy={{ role.pk }}">{% translate "Copy" %}</a></div>
+      <div class="action-row"><p>{% translate "Delete the role. Accounts that have it lose its rights; the accounts stay." %}</p>
+        <form method="post" action="{% url 'administration:role_delete' role.pk %}">{% csrf_token %}<button type="submit" class="link-button danger" name="action" value="delete">{% translate "Delete role" %}</button></form></div>
+    {% endif %}
+  {% endif %}
+{% endblock %}

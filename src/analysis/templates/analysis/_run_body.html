@@ -1,0 +1,168 @@
+{% load i18n analysis_text %}{# The result of an analysis in words (ADR-0162, addendum 6): the app shows it as it is and draws the charts at the marker. #}
+  {% if pending %}
+    <p>{% blocktranslate %}{{ brand }} is working on it; this page refreshes itself.{% endblocktranslate %}</p>
+  {% elif run.status == "failed" %}
+    <p>{% translate "The analysis failed. Please try again later; if it keeps failing, tell the administration." %}</p>
+  {% elif run.recipe == "discover" %}
+    {% with d=discovery r=run.result %}
+      <p class="lead">{% blocktranslate with tested=r.tested count n=d.main_count %}Of {{ tested }} possible connections, <strong>{{ n }}</strong> is worth a closer look.{% plural %}Of {{ tested }} possible connections, <strong>{{ n }}</strong> are worth a closer look.{% endblocktranslate %}</p>
+      <p class="note">{% translate "Each one is a hypothesis: the two values moved together. It does not say what causes what; something else (season, illness, travel) can be behind both." %}</p>
+
+      {% for group in d.groups %}
+        <section class="finding-group">
+          <h2>{{ group.title }}</h2>
+          <ul class="findings">
+            {% for f in group.shown %}{% include "analysis/_finding.html" %}{% endfor %}
+          </ul>
+          {% if group.more %}
+            <details><summary>{% blocktranslate count n=group.more|length %}{{ n }} more{% plural %}{{ n }} more{% endblocktranslate %}</summary>
+              <ul class="findings">{% for f in group.more %}{% include "analysis/_finding.html" %}{% endfor %}</ul>
+            </details>
+          {% endif %}
+        </section>
+      {% empty %}
+        <p>{% translate "Nothing held up against chance and pointed the same way in both halves of your data. That is a result, too." %}</p>
+      {% endfor %}
+
+      {% if d.more_groups %}
+        <details><summary>{% blocktranslate count n=d.more_groups|length %}{{ n }} more pair of areas{% plural %}{{ n }} more pairs of areas{% endblocktranslate %}</summary>
+          {% for group in d.more_groups %}
+            <section class="finding-group"><h3>{{ group.title }}</h3>
+              <ul class="findings">{% for f in group.rows %}{% include "analysis/_finding.html" %}{% endfor %}</ul></section>
+          {% endfor %}
+        </details>
+      {% endif %}
+
+      {% if d.weaker or d.expected or d.obvious or d.unstable %}
+        <h2 class="secondary-heading">{% translate "Also found" %}</h2>
+        {% if d.weaker %}
+          <details><summary>{% blocktranslate count n=d.weaker|length %}{{ n }} weaker connection{% plural %}{{ n }} weaker connections{% endblocktranslate %}</summary>
+            <ul class="findings">{% for f in d.weaker %}{% include "analysis/_finding.html" %}{% endfor %}</ul>
+          </details>
+        {% endif %}
+        {% if d.expected %}
+          <details><summary>{% blocktranslate count n=d.expected|length %}{{ n }} expected connection: it comes from how Garmin or {{ brand }} compute or measure the values{% plural %}{{ n }} expected connections: they come from how Garmin or {{ brand }} compute or measure the values{% endblocktranslate %}</summary>
+            <ul class="findings">{% for f in d.expected %}{% include "analysis/_finding.html" %}{% endfor %}</ul>
+          </details>
+        {% endif %}
+        {% if d.obvious %}
+          <details><summary>{% blocktranslate count n=d.obvious|length %}{{ n }} obvious connection: it follows from everyday life, for example more training, more drinking{% plural %}{{ n }} obvious connections: they follow from everyday life, for example more training, more drinking{% endblocktranslate %}</summary>
+            <ul class="findings">{% for f in d.obvious %}{% include "analysis/_finding.html" %}{% endfor %}</ul>
+          </details>
+        {% endif %}
+        {% if d.unstable %}
+          <details><summary>{% blocktranslate count n=d.unstable|length %}{{ n }} connection that points another way in the first and the second half of your data{% plural %}{{ n }} connections that point another way in the first and the second half of your data{% endblocktranslate %}</summary>
+            <ul class="findings">{% for f in d.unstable %}{% include "analysis/_finding.html" %}{% endfor %}</ul>
+          </details>
+        {% endif %}
+      {% endif %}
+    {% endwith %}
+
+  {% elif run.recipe == "association" %}
+    <p class="lead">{% blocktranslate %}How {{ y }} moved with {{ x }}{% endblocktranslate %}</p>
+    <ul class="findings">
+      {% for row in lags %}
+        {% if row.reason %}<li><div class="finding"><span class="finding-text">{{ row.when|capfirst }}: {% include "analysis/_reason.html" with reason=row.reason %}</span></div></li>
+        {% else %}{% include "analysis/_finding.html" with f=row %}{% endif %}
+      {% endfor %}
+    </ul>
+    <p class="note">{% translate "Adjusted for trend and weekday. “Unclear” means: the data fit no connection as well." %}</p>
+
+  {% elif run.recipe == "hrv_baseline" %}
+    {% with r=run.result %}
+      {% if r.reason %}<p>{% if r.reason == "too_few_days" %}{% translate "Too few nights with an HRV value for a normal range: it needs about as many nights as the normal range has days, plus a week." %}{% else %}{% include "analysis/_reason.html" with reason=r.reason %}{% endif %}</p>
+      {% else %}
+        <p class="lead">{% blocktranslate with day=latest_day|date:"SHORT_DATE_FORMAT" value=r.latest.value|num:0 low=r.latest.low|num:0 high=r.latest.high|num:0 %}Your 7-day average on {{ day }}: <strong>{{ value }} ms</strong>, your normal range {{ low }}–{{ high }} ms.{% endblocktranslate %}
+          {% if r.latest.state == "below" %}{% translate "That is below your normal range." %}{% elif r.latest.state == "above" %}{% translate "That is above your normal range." %}{% else %}{% translate "That is within your normal range." %}{% endif %}</p>
+        <p>{% blocktranslate with within=r.counts.within below=r.counts.below above=r.counts.above %}Days within the range: {{ within }} · below: {{ below }} · above: {{ above }}.{% endblocktranslate %}</p>
+        <p class="chart-legend"><span class="legend-line legend-line--mean" aria-hidden="true"></span>{% translate "7-day average" %}<span class="legend-band" aria-hidden="true"></span>{% blocktranslate with days=r.window %}normal range from the {{ days }} days before{% endblocktranslate %}<span class="legend-dot legend-dot--context" aria-hidden="true"></span>{% translate "single nights" %}</p>
+        <!--charts-->
+        <p class="note">{% translate "A stretch below the range often follows strain, short nights, illness or alcohol; sports science uses it to adjust training. It is not a diagnosis." %}</p>
+      {% endif %}
+    {% endwith %}
+
+  {% elif run.recipe == "normal_ranges" %}
+    {% if not normal %}<p>{% translate "Too few days with these values for a normal range: it needs about as many days as the normal range has, plus a week." %}</p>
+    {% else %}
+      {% if normal.together %}<p class="callout" role="note">{{ normal.together }}</p>{% endif %}
+      <p class="chart-legend"><span class="legend-line legend-line--mean" aria-hidden="true"></span>{% translate "7-day average" %}<span class="legend-band" aria-hidden="true"></span>{% blocktranslate with days=run.result.window %}normal range from the {{ days }} days before{% endblocktranslate %}<span class="legend-dot legend-dot--context" aria-hidden="true"></span>{% translate "single days" %}<span class="legend-dot--unusual" aria-hidden="true"></span>{% translate "unusual day (more than 2.5 standard deviations off)" %}</p>
+      <!--charts-->
+      <p class="note">{% translate "One day outside the range is common; what counts is a stretch of the 7-day average outside it. It is not a diagnosis." %}</p>
+    {% endif %}
+
+  {% elif run.recipe == "sleep_regularity" %}
+    {% with r=run.result %}
+      {% if r.reason %}<p>{% translate "Fewer than 7 pairs of days in a row with a recorded night." %}</p>
+      {% else %}
+        <p class="lead">{% blocktranslate with sri=r.sri|num:0 %}Your Sleep Regularity Index: <strong>{{ sri }}</strong>{% endblocktranslate %}</p>
+        <p>{% blocktranslate with pairs=r.pairs nights=r.nights %}From {{ pairs }} pairs of days in a row ({{ nights }} recorded nights). 100: asleep and awake at exactly the same times every day; 0: no regularity at all.{% endblocktranslate %}</p>
+        {% if r.months %}
+          <table>
+            <thead><tr><th scope="col">{% translate "Month" %}</th><th scope="col" class="num">{% translate "Index" %}</th><th scope="col" class="num">{% translate "Pairs of days" %}</th></tr></thead>
+            <tbody>{% for m in r.months %}<tr><td>{{ m.month }}</td><td class="num">{{ m.sri|num:0 }}</td><td class="num">{{ m.pairs }}</td></tr>{% endfor %}</tbody>
+          </table>
+        {% endif %}
+        <p class="note">{% translate "Naps count, too. Days without a recorded night are left out, and so are the pairs around them." %}</p>
+      {% endif %}
+    {% endwith %}
+
+  {% elif run.recipe == "trends" %}
+    {% with r=run.result t=trends %}
+      <p class="lead">{% blocktranslate count n=r.tested %}{{ n }} value looked at:{% plural %}{{ n }} values looked at:{% endblocktranslate %}
+        {% blocktranslate with rising=r.rising falling=r.falling %}{{ rising }} rising, {{ falling }} falling.{% endblocktranslate %}</p>
+      {% if t.cards %}<div class="cards">{% for c in t.cards %}{% include "analysis/_trend_card.html" %}{% endfor %}</div>
+      {% else %}<p>{% translate "No striking trend: no value moved clearly by half its usual spread or more." %}</p>{% endif %}
+      {% if t.flat %}
+        <details class="numbers"><summary>{% blocktranslate count n=t.flat|length %}{{ n }} value without a clear trend{% plural %}{{ n }} values without a clear trend{% endblocktranslate %}</summary>
+          <p>{{ t.flat|join:", " }}</p></details>
+      {% endif %}
+      <p class="note">{% translate "Rising or falling here means: over the period as a whole, later days tend to be higher (or lower) than earlier ones. It says nothing about why, and a trend need not go on." %} <a href="{% url 'analysis:trends' %}">{% translate "Trends with a period of your choice" %} →</a></p>
+    {% endwith %}
+
+  {% elif run.recipe == "events" %}
+    {% if not event_cards %}<p>{% blocktranslate %}{{ brand }} knows no day yet to compare around: a medication with a start or end date, the start of a CPAP therapy, or the day you stopped smoking.{% endblocktranslate %}</p>
+    {% else %}
+      {% for e in event_cards %}
+        <section class="diary-card">
+          <h2>{{ e.title }} · {{ e.day|date:"SHORT_DATE_FORMAT" }}</h2>
+          {% if e.empty %}<p>{% blocktranslate with days=run.result.days %}Too few days yet: it needs at least two weeks of values before and after the day, and a few months before it as a measure.{% endblocktranslate %}</p>
+          {% else %}
+            {% if e.unusual %}
+              <ul class="compact-list">{% for r in e.unusual %}<li>{% blocktranslate with name=r.name before=r.before after=r.after change=r.change share=r.share %}<strong>{{ name }}</strong>: {{ before }} before, {{ after }} after ({{ change }}). A difference this large between two such stretches came about on {{ share }} of 100 other days.{% endblocktranslate %}</li>{% endfor %}</ul>
+            {% else %}<p>{% translate "No value changed more than it usually does between two such stretches." %}</p>{% endif %}
+            {% if e.usual %}<details class="numbers"><summary>{% blocktranslate count n=e.usual|length %}{{ n }} value without an unusual change{% plural %}{{ n }} values without an unusual change{% endblocktranslate %}</summary><p>{{ e.usual|join:", " }}</p></details>{% endif %}
+          {% endif %}
+        </section>
+      {% endfor %}
+      <p class="note">{% translate "A change at the same time, not proof that the day caused it: the season, other changes or chance can be behind it, too." %}</p>
+    {% endif %}
+
+  {% elif run.recipe == "seasons" %}
+    <ul class="compact-list">
+      {% for c in season_cards %}
+        <li><strong>{{ c.y }} · {{ c.x }}</strong>:
+          {% if c.reason == "too_few_years" or c.reason == "too_few_days" %}{% translate "needs two full years with both values." %}
+          {% elif c.reason == "too_little_season" %}{% translate "the season changes too little here to tell." %}
+          {% elif c.reason == "no_data" %}{% translate "one of the two values is not recorded yet." %}
+          {% elif c.reason %}{% translate "not enough values." %}
+          {% elif c.clear %}{% blocktranslate with change=c.change step=c.step years=c.years %}follows the season: with {{ step }}, {{ change }}; the same in each of the {{ years }} years.{% endblocktranslate %}
+          {% else %}{% translate "no clear connection over the years." %}{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="note">{% translate "Light, temperature, holidays and habits all change with the seasons; the data cannot tell them apart." %}</p>
+
+  {% elif run.recipe == "compare" %}
+    {% with r=run.result %}
+      <table>
+        <thead><tr><th scope="col"></th><th scope="col">{% blocktranslate %}Average {{ y }}{% endblocktranslate %}</th><th scope="col">{% translate "Days" %}</th></tr></thead>
+        <tbody>
+          <tr><td>{% blocktranslate %}After {{ x }} above the threshold ({{ when }}){% endblocktranslate %}</td><td>{{ r.with.mean|num }} {{ y_unit }}</td><td>{{ r.with.n }}</td></tr>
+          <tr><td>{% translate "Other days" %}</td><td>{{ r.without.mean|num }} {{ y_unit }}</td><td>{{ r.without.n }}</td></tr>
+        </tbody>
+      </table>
+      {% if r.reason %}<p>{% include "analysis/_reason.html" with reason=r.reason %}</p>
+      {% else %}<p class="lead">{% blocktranslate with d=r.difference|num low=r.low|num high=r.high|num unit=y_unit %}Difference adjusted for trend and weekday: <strong>{{ d }} {{ unit }}</strong> (95 % range {{ low }} … {{ high }}).{% endblocktranslate %}</p>
+        <details class="numbers"><summary>{% translate "Numbers" %}</summary><dl><dt>p</dt><dd>{{ r.p|pvalue }}</dd></dl></details>{% endif %}
+    {% endwith %}
+  {% endif %}

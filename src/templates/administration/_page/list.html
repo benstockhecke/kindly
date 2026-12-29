@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load i18n %}{# Pattern "list" (ADR-0152, AP4): heading with one sentence and the main action at the right, filter bar, table, paging; 64 rem. #}
+{% block head_title %}{{ admin_nav.here.label }}{% endblock %}
+{% block main_class %}content--wide admin-page admin-page--list{% endblock %}
+{% block content %}
+  <div class="page-head">{% include "administration/_page/title.html" %}<div class="page-actions">{% block page_actions %}{% endblock %}</div></div>
+  {% block intro %}{% endblock %}
+  {% block filters %}{% endblock %}
+  {% block list %}{% endblock %}
+  {% if page_obj %}{% include "administration/_page/pager.html" %}{% endif %}
+  {% block after_list %}{% endblock %}
+{% endblock %}

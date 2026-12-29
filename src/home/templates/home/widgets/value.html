@@ -1,0 +1,10 @@
+{% load i18n %}{% if b.empty %}<p class="note">{% translate "No value chosen or no data yet." %}</p>{% else %}{% with a=b.a %}
+<a href="{{ b.href }}" class="w-value-link">
+  <span class="visually-hidden">{{ b.short }}:</span>
+  <span class="w-label">{{ a.label }}</span>
+  <span class="w-value">{{ a.value|default:"–" }}</span>
+  {% if a.words %}<span class="w-rating w-rating--{{ a.tone }}">{{ a.words }}{% if a.guideline %}, {% translate "but" %} {{ a.guideline }}{% endif %}</span>{% endif %}
+  <span class="w-meta">{% if a.single %}{{ a.single.label }}: {{ a.single.value }}{% elif a.so_far %}{% translate "so far today" %}: {{ a.so_far }}{% else %}{{ a.source }}{% endif %}</span>
+  <span class="w-spark" data-spark="{{ w.id }}" aria-hidden="true"></span>
+  <span class="w-spark-note">{% blocktranslate count n=w.s.days %}{{ n }} day{% plural %}{{ n }} days{% endblocktranslate %}{% if b.usual %} · <i class="spark-swatch" aria-hidden="true"></i>{% blocktranslate with range=b.usual %}usual {{ range }}{% endblocktranslate %}{% endif %}</span>
+</a>{% endwith %}{% endif %}

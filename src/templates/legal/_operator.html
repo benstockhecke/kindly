@@ -1,0 +1,7 @@
+{% load i18n %}{# Who runs kindly (settings.KINDLY_OPERATOR). A missing detail shows as a marked gap, never silently empty. #}
+<address class="legal-operator">
+  {% if operator.name %}{{ operator.name }}{% else %}<mark class="legal-gap">[{% translate "missing: name of the operator" %}]</mark>{% endif %}<br>
+  {% if operator.address %}{{ operator.address|linebreaksbr }}{% else %}<mark class="legal-gap">[{% translate "missing: postal address" %}]</mark>{% endif %}<br>
+  {% translate "Email" %}: {% if operator.email %}<a href="mailto:{{ operator.email }}">{{ operator.email }}</a>{% else %}<mark class="legal-gap">[{% translate "missing: email address" %}]</mark>{% endif %}
+  {% if operator.phone %}<br>{% translate "Phone" %}: {{ operator.phone }}{% endif %}
+</address>

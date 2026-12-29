@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Your professional account" %}{% endblock %}
+{% block content %}
+  {% if rejected %}
+    <h1>{% translate "Your professional account was not approved" %}</h1>
+    <p>{% blocktranslate %}The administration could not confirm your details. You see no shared data. If you think this is a mistake, please contact the administration of this {{ brand }}.{% endblocktranslate %}</p>
+  {% else %}
+    <h1>{% translate "Your professional account is being checked" %}</h1>
+    <p>{% translate "Because professional accounts see health data of other people, the administration looks at accounts that were registered without a personal invitation, or where something stands out, before they can be used. You get an email as soon as it is approved." %}</p>
+    <p>{% translate "This usually takes one to three working days." %}{% if operator.email %} {% blocktranslate with email=operator.email %}Questions: <a href="mailto:{{ email }}">{{ email }}</a>.{% endblocktranslate %}{% endif %}</p>
+    <p class="small muted">{% translate "The check does not confirm your professional qualification: people see your profession as your own statement." %}</p>
+    <p class="muted">{% translate "Meanwhile you can complete your profile: your name, profession and practice help with the check." %}
+      <a href="{% url 'personal_settings' %}">{% translate "Profile" %}</a></p>
+  {% endif %}
+{% endblock %}

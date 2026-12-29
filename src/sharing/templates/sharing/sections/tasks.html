@@ -1,0 +1,6 @@
+{% load i18n %}<section>
+  <h2>{% translate "Your suggestions" %}</h2>
+  {% if shown.tasks %}<ul class="plan-suggest-list">{% for r in shown.tasks|slice:":8" %}<li><strong>{{ r.title }}</strong> <span class="badge">{{ r.status_label }}</span>{% if r.progress %} <span class="muted small">{% blocktranslate with done=r.progress.done planned=r.progress.planned %}{{ done }} of {{ planned }} done{% endblocktranslate %}</span>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">{% translate "No suggestions yet." %}</p>{% endif %}
+  {% if shown.suggestions is not None %}<p><a href="?tab=plan#plan">{% translate "Plan and suggestions" %}</a></p>{% endif %}
+</section>

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Form of address" %}{% endblock %}
+{% block content %}
+  {# asked once of professional accounts from before the choice existed (decision 5.2, ADR-0111) #}
+  <h1>{% translate "Form of address" %}</h1>
+  <p>{% blocktranslate %}{{ brand }} can address you informally or formally, in every text and email. You can change it any time in the settings.{% endblocktranslate %}</p>
+  <form method="post">{% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">{% translate "Save" %}</button>
+  </form>
+{% endblock %}

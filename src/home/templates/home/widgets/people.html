@@ -1,0 +1,6 @@
+{% load i18n %}{% if b.entries %}<ul class="w-people">
+  {% for e in b.entries %}<li><a href="{% url 'care:person' e.share.pk %}"><span class="avatar avatar--person" aria-hidden="true">{{ e.person.initials|default:"?" }}</span>
+    <span><strong>{{ e.person.name|default:e.share.label }}</strong>
+      <span class="note">{% if e.quiet %}<strong class="w-quiet">{% blocktranslate count n=e.quiet %}no new values for {{ n }} day{% plural %}no new values for {{ n }} days{% endblocktranslate %}</strong> · {% endif %}{% if b.alerts and e.notes %}{% blocktranslate count n=e.notes|length %}{{ n }} value outside the normal range{% plural %}{{ n }} values outside the normal range{% endblocktranslate %} · {% endif %}{% if e.last %}{% blocktranslate with day=e.last|date:"d.m." %}data until {{ day }}{% endblocktranslate %}{% else %}{% translate "no values yet" %}{% endif %}</span></span></a></li>{% endfor %}
+</ul>{% if b.more %}<p class="w-foot"><a href="{% url 'care:index' %}">{% blocktranslate count n=b.more %}and {{ n }} more{% plural %}and {{ n }} more{% endblocktranslate %}</a></p>{% endif %}
+{% else %}<p class="note">{% translate "Nobody shares data with you yet. When someone shares with your email address, the person appears here." %}</p>{% endif %}

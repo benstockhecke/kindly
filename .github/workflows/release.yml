@@ -1,0 +1,82 @@
+# A tag vX.Y.Z: all checks, then the three images for amd64 and arm64, then the release. The installer looks for the
+# newest release, so the release comes last: until then nobody is offered a version whose images are missing.
+name: release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  images:
+    needs: checks
+    strategy:
+      matrix:
+        include:
+          - {arch: amd64, runner: ubuntu-24.04}
+          - {arch: arm64, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ github.ref_name }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          set -euo pipefail
+          registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          label=(--label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+                 --label "org.opencontainers.image.revision=$GITHUB_SHA"
+                 --label "org.opencontainers.image.version=$VERSION"
+                 --label "org.opencontainers.image.licenses=AGPL-3.0-or-later")
+          docker build -q "${label[@]}" --build-arg INSTALL_DEV=false -f docker/web/Dockerfile -t "$registry/kindly-web:$VERSION-$ARCH" .
+          docker build -q "${label[@]}" -t "$registry/kindly-db:$VERSION-$ARCH" docker/db
+          docker build -q "${label[@]}" -t "$registry/kindly-caddy:$VERSION-$ARCH" docker/caddy
+          docker run --rm --entrypoint python "$registry/kindly-web:$VERSION-$ARCH" -c \
+            "import argon2, cryptography, numpy, pandas, PIL, psycopg, pypdfium2, scipy, statsmodels"
+      - name: Push
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for name in web db caddy; do docker push -q "$registry/kindly-$name:$VERSION-$ARCH"; done
+          docker logout ghcr.io
+
+  release:
+    needs: images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      packages: write
+    env:
+      VERSION: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: One name for both architectures
+        run: |
+          set -euo pipefail
+          registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for name in web db caddy; do
+            docker buildx imagetools create -t "$registry/kindly-$name:$VERSION" \
+              "$registry/kindly-$name:$VERSION-amd64" "$registry/kindly-$name:$VERSION-arm64"
+          done
+          docker logout ghcr.io
+      - name: Release
+        run: |
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --title "kindly $VERSION" --verify-tag \
+            --notes "Install: docs/install/en.md (Deutsch: docs/install/de.md). Update an installation: \`install/update.sh\`, which makes a backup first."

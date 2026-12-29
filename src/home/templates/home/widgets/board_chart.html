@@ -1,0 +1,1 @@
+{% load i18n %}{% if b.empty %}<p class="note">{% translate "Choose a chart from one of your analysis tabs in the settings." %}</p>{% else %}<div class="w-chart" data-chart="{{ w.id }}"></div><p class="w-foot"><a href="{{ b.href }}">{{ b.board }}</a></p>{% endif %}

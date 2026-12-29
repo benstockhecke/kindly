@@ -1,0 +1,38 @@
+{% load i18n %}  <p class="lead-muted">{% blocktranslate with n=window %}Over weeks, what you eat minus what you burn shows in your weight. Turned round, your food diary and your weighings give an estimate of the energy you burn per day: average intake minus the weight change times 7,700 kcal per kilogram, over {{ n }} days.{% endblocktranslate %}</p>
+
+  {% if latest %}
+    <section class="energy-result">
+      <h2>{% blocktranslate with start=latest.start|date:"SHORT_DATE_FORMAT" end=latest.end|date:"SHORT_DATE_FORMAT" %}{{ start }} to {{ end }}{% endblocktranslate %}</h2>
+      <p class="energy-value">{% blocktranslate with value=latest.value|floatformat:"-0g" low=latest.low|floatformat:"-0g" high=latest.high|floatformat:"-0g" %}About {{ value }} kcal per day <small>(range from the weighings: {{ low }} to {{ high }})</small>{% endblocktranslate %}</p>
+      <ul>
+        <li>{% blocktranslate with value=latest.intake|floatformat:"-0g" n=latest.diary_days %}Average intake: {{ value }} kcal (from {{ n }} diary days){% endblocktranslate %}</li>
+        <li>{% blocktranslate with value=latest.weight_change|floatformat:"1" n=latest.weighings %}Weight change in the trend: {{ value }} kg ({{ n }} weighings){% endblocktranslate %}</li>
+        {% if latest.watch %}<li>{% blocktranslate with value=latest.watch|floatformat:"-0g" gap=latest.gap|floatformat:"-0g" %}Your watch estimated {{ value }} kcal per day on the same days, {{ gap }} kcal more than the weight shows (negative: less).{% endblocktranslate %}</li>{% endif %}
+        {% if latest.incomplete %}<li>{% blocktranslate count n=latest.incomplete|length %}{{ n }} day looked incomplete (less than half of your usual intake) and was left out.{% plural %}{{ n }} days looked incomplete (less than half of your usual intake) and were left out.{% endblocktranslate %}</li>{% endif %}
+      </ul>
+      {% if latest.end != current.end %}<p class="muted">{% translate "This is the last period that met the rules; the current one does not (see below)." %}</p>{% endif %}
+    </section>
+  {% endif %}
+
+  {% if not current.ok %}
+    <section class="callout" role="status">
+      <h2>{% translate "Not enough data for the last 28 days" %}</h2>
+      <ul>
+        {% if "diary" in current.reasons %}<li>{% blocktranslate with n=current.diary_days need=min_days days=window %}Food diary: {{ n }} complete days of {{ days }}; at least {{ need }} are needed.{% endblocktranslate %}</li>{% endif %}
+        {% if "weight" in current.reasons %}<li>{% blocktranslate with n=current.weighings need=rules.MIN_WEIGHINGS %}Weight: {{ n }} weighings; at least {{ need }} are needed, best every morning.{% endblocktranslate %}</li>{% endif %}
+      </ul>
+      <p>{% translate "Food diary and weight come from your data sources (such as fddb or scales) or from your manual entries." %}
+        <a href="{% url 'health:own' %}">{% translate "Manual entries" %}</a></p>
+    </section>
+  {% endif %}
+
+  <section>
+    <h2>{% translate "How to read it" %}</h2>
+    <ul>
+      <li>{% translate "It is the energy burned that fits your diary. Diaries usually miss something (in studies often 10 to 30 %), and nutrition labels may be about 20 % off. If you regularly forget entries, the estimate is too low by as much. It is not a measure of your metabolism." %}</li>
+      <li>{% translate "Watches estimate energy burned with errors of often more than 30 % in studies. The comparison shows how far your watch and your weight disagree, not which one is right." %}</li>
+      <li>{% translate "7,700 kcal per kilogram is an approximation for weeks; with longer changes the body adapts. The range shown comes from the scatter of the weighings only." %}</li>
+      <li>{% blocktranslate %}{{ brand }} shows the estimate without goals and without judging it.{% endblocktranslate %}</li>
+    </ul>
+    <p class="muted">{% translate "Sources: Hall et al. 2011 (Lancet), quantification of energy imbalance; Hall et al. 2017 and Sanghvi et al. 2015, intake-balance method against doubly labelled water; reviews of self-reported intake (2001, 2021); reviews of wearables (2020, 2022). Details in ADR-0039." %}</p>
+  </section>

@@ -1,0 +1,28 @@
+{% load i18n analysis_text %}{# One connection of the day: sentence, numbers, period, strength, the dot plot (the app adds "Add as a chart"). #}
+            <p class="card-text">{% include "analysis/_sentence.html" %}</p>
+            {% with p=f.picture %}{% if p %}<p class="card-numbers">{% numbers_sentence f p as german %}{% if german %}{{ german }}{% elif f.first_one_many %}{% blocktranslate with first=f.first_one high=p.dots.2.value low=p.dots.0.value unit=p.unit second=f.second_one up=f.first_word down=f.first_low_word %}{{ second }} on average: <strong>{{ high }} {{ unit }}</strong> when {{ first }} were {{ up }}, {{ low }} {{ unit }} when they were {{ down }}.{% endblocktranslate %}{% else %}{% blocktranslate with first=f.first_one high=p.dots.2.value low=p.dots.0.value unit=p.unit second=f.second_one up=f.first_word down=f.first_low_word %}{{ second }} on average: <strong>{{ high }} {{ unit }}</strong> when {{ first }} was {{ up }}, {{ low }} {{ unit }} when it was {{ down }}.{% endblocktranslate %}{% endif %}</p>{% endif %}{% endwith %}
+            <p class="card-period">{% blocktranslate count n=f.n with start=current.data_from|date:"m/Y" end=current.data_to|date:"m/Y" %}Based on {{ n }} day with both values, {{ start }} to {{ end }}.{% plural %}Based on {{ n }} days with both values, {{ start }} to {{ end }}.{% endblocktranslate %}{% if f.stable %} {% translate "It held in the first and in the second half of that time." %}{% endif %}</p>
+            {% include "analysis/_therapy_hint.html" %}
+            {% include "analysis/_strength.html" with level=f.level effect=f.effect uncertain=f.uncertain %}
+            {% with p=f.picture %}{% if p %}
+              <figure class="dotplot">
+                <svg viewBox="0 0 {{ p.width }} {{ p.height }}" role="img" aria-label="{% blocktranslate with second=f.second_one first=f.first_one summary=p.summary %}Average {{ second }} by {{ first }}: {{ summary }}{% endblocktranslate %}">
+                  <line x1="10" x2="290" y1="120" y2="120" class="chart-baseline"/>
+                  {% for d in p.dots %}
+                    <g{% if d.latest %} class="dot--latest"{% endif %}>
+                      <title>{{ d.name }} {{ f.first }} ({{ d.range }}): {{ d.value }} {{ p.unit }} · {% blocktranslate count n=d.n %}{{ n }} day{% plural %}{{ n }} days{% endblocktranslate %}</title>
+                      {% if d.latest %}<rect x="{{ d.x|add:-46 }}" y="2" width="92" height="146" rx="8" class="dot-highlight"/>{% endif %}
+                      <line x1="{{ d.x }}" x2="{{ d.x }}" y1="{{ d.top }}" y2="{{ d.bottom }}" class="dot-range"/>
+                      <circle cx="{{ d.x }}" cy="{{ d.y }}" r="5" class="dot-mean"/>
+                      <text x="{{ d.x|add:10 }}" y="{{ d.y }}" dy="4" class="dot-value">{{ d.value }}</text>
+                      <text x="{{ d.x }}" y="134" text-anchor="middle" class="chart-axis dot-name">{{ d.name }}</text>
+                      <text x="{{ d.x }}" y="147" text-anchor="middle" class="chart-axis">{{ d.range }}</text>
+                    </g>
+                  {% endfor %}
+                </svg>
+                <details class="card-more"><summary>{% translate "How to read this" %}</summary>
+                  <p>{% blocktranslate with second=f.second_one unit=p.unit first=f.first_one %}Average {{ second }} ({{ unit }}) on your days with low, middle and high {{ first }}; the line: the middle half of the days. Without adjustment.{% endblocktranslate %}</p>
+                  {% if p.latest %}<p class="dot-latest-text">{% blocktranslate with first=f.first_one value=p.latest.value unit=p.latest.unit day=p.latest.day|date:"SHORT_DATE_FORMAT" part=p.latest.part %}Your latest {{ first }}: {{ value }} {{ unit }} ({{ day }}), that is “{{ part }}”.{% endblocktranslate %}</p>{% endif %}
+                </details>
+              </figure>
+            {% endif %}{% endwith %}

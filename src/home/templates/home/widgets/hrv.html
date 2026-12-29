@@ -1,0 +1,6 @@
+{% load i18n %}{% if b.status %}<p class="w-text{% if b.status.attention %} w-text--attention{% endif %}"><strong>{{ b.status.name }}</strong>: {{ b.status.text }}</p>
+  {% if b.together %}<p class="w-text w-text--attention">{{ b.together }}</p>{% endif %}
+  <div class="w-chart w-chart--rest" data-chart="{{ w.id }}" aria-label="{{ b.status.name }}: {% translate '7-day average and normal range' %}"></div>
+  <p class="w-foot"><a href="{% url 'analysis:run' b.status.run.pk %}">{% translate "Show the course" %}</a></p>
+{% elif b.updating %}<p class="note">{% blocktranslate %}{{ brand }} is computing your normal range; reload the page in a minute.{% endblocktranslate %}</p>
+{% else %}<p class="note">{% translate "No normal range for this value yet: it needs a few weeks of values." %}</p>{% endif %}

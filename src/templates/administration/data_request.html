@@ -1,0 +1,13 @@
+{% extends "administration/_page/form.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Request under the GDPR" %}{% endblock %}
+{% block heading %}{% if item %}{{ item.get_kind_display }}{% else %}{% translate "Note a request" %}{% endif %}{% endblock %}
+{% block form %}
+  {% if item %}<p>{% blocktranslate with d=item.due|date:"SHORT_DATE_FORMAT" %}Answer by {{ d }}.{% endblocktranslate %}</p>{% endif %}
+  <p class="small muted">{% translate "Access and data portability: the person can download everything under Settings → Export; erasure: the account page in the administration (owners) or the person themselves. Note here what was done." %}</p>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    {% if can_change %}<div class="form-actions"><button type="submit">{% translate "Save" %}</button> <a href="{% url 'administration:privacy' %}">{% translate "Cancel" %}</a></div>
+    {% else %}<p class="secondary-link">{% translate "You can see this but not change it." %}</p>{% endif %}
+  </form>
+{% endblock %}

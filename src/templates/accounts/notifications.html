@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Notifications" %}{% endblock %}
+{% block main_class %}content--settings{% endblock %}
+
+{% block content %}
+  <h1>{% translate "Notifications" %}</h1>
+  <p>{% blocktranslate %}When {{ brand }} writes you an email. An email never says who wrote you or what about, and never shows health data: only that there is something new.{% endblocktranslate %}</p>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">{% translate "Save" %}</button>
+  </form>
+  <p class="small muted">{% translate "“At once” sends one email and then waits until you have read your messages, so a lively conversation does not fill your inbox. “Once a day” collects them for the evening." %}</p>
+{% endblock %}

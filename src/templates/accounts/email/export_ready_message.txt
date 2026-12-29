@@ -1,0 +1,10 @@
+{% load i18n mail %}{% autoescape off %}{% blocktranslate %}Hello,
+
+the export of your data you asked for is ready. You can download it here, after signing in again:{% endblocktranslate %}
+
+{{ url }}
+
+{% blocktranslate %}It is deleted after {{ days }} days. The email contains no data, on purpose.{% endblocktranslate %}
+
+{% mail_footer %}
+{% endautoescape %}

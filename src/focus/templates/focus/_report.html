@@ -1,0 +1,4 @@
+{% load i18n %}<section><h3>{% translate "Medication times" %}</h3>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Scrollable table' %}"><table><thead><tr><th scope="col">{% translate "Day" %}</th><th scope="col">{% translate "Taken" %}</th></tr></thead>
+    <tbody>{% for r in data.rows %}<tr><td>{{ r.day|date:"D d.m." }}</td><td>{{ r.intakes|join:", " }}</td></tr>{% endfor %}</tbody></table></div>
+</section>

@@ -1,0 +1,4 @@
+{% load i18n %}{% if b.rows %}<ul class="w-list">{% for r in b.rows %}<li><span class="w-dot{% if r.ok %} w-dot--ok{% endif %}" aria-hidden="true"></span><strong>{{ r.label }}</strong> · {{ r.status }}
+  <br><span class="note">{% if r.measured %}{% blocktranslate with day=r.measured|date:"SHORT_DATE_FORMAT" %}newest values from {{ day }}{% endblocktranslate %}{% elif r.has_data %}{% translate "data present" %}{% elif r.ok %}{% translate "waiting for the first data" %}{% else %}{% translate "no data yet" %}{% endif %}{% if r.imported %} · {% blocktranslate with when=r.imported|timesince %}last import {{ when }} ago{% endblocktranslate %}{% endif %}</span></li>{% endfor %}</ul>
+{% else %}<p class="note">{% translate "No data source connected yet." %}</p>{% endif %}
+<p class="w-foot"><a href="{% url 'sources:index' %}">{% translate "Data sources" %}</a></p>

@@ -1,0 +1,8 @@
+{% load i18n %}{% if b.entries %}<div class="w-overview-wrap"><table class="w-overview w-week">
+  <thead><tr><th scope="col">{% translate "Person" %}</th>{% for d in b.days %}<th scope="col" class="num">{{ d.day|date:"D" }}<br><small>{{ d.day|date:"d.m." }}</small></th>{% endfor %}<th scope="col" class="num">{% translate "Days" %}</th></tr></thead>
+  <tbody>{% for e in b.entries %}<tr><th scope="row"><a href="{% url 'care:person' e.share.pk %}">{{ e.person.name|default:e.share.label }}</a></th>
+    {% for c in e.diary.cells %}<td class="num">{% if c.mood is not None %}{{ c.mood }}{% if c.entries > 1 %} <small>×{{ c.entries }}</small>{% endif %}{% else %}<span class="muted">–</span>{% endif %}{% if c.tension is not None %}<br><small title="{% translate 'Highest tension' %}">{% translate "T" %} {{ c.tension }}</small>{% endif %}{% if c.activities %}<br><small title="{% translate 'Activities done/planned' %}">{{ c.activities }}</small>{% endif %}</td>{% endfor %}
+    <td class="num">{{ e.diary.entry_days }}/7</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="note">{% translate "Mood 0–100 as the mean of the day, ×n: entries of the day. T: the highest tension. The last seven days." %}</p>
+{% else %}<p class="note">{% translate "Nobody shares the diary with you, or there are no entries in the last seven days." %}</p>{% endif %}

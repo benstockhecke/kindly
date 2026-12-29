@@ -1,0 +1,3 @@
+{% load i18n mail %}{% autoescape off %}{% blocktranslate with t=at|date:"SHORT_DATETIME_FORMAT" %}This is a test mail from the administration of {{ brand }}, sent on {{ t }}. If it arrived, sending mails works.{% endblocktranslate %}
+
+{% mail_footer %}{% endautoescape %}

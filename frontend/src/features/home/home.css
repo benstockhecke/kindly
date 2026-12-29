@@ -1,0 +1,368 @@
+/* The start page in the app (ADR-0162). The grid, the widgets and their contents keep the classes of the site's
+   stylesheet until the shell moves (stage 2); here is only what the app adds. */
+.home-tip {
+  position: fixed;
+}
+.today-done {
+  margin-left: auto;
+}
+/* the arrows of the body map's day: buttons now (they change the day without loading a page), as tall as the
+   links they were */
+.bm-day button.button-small {
+  min-height: 2.2rem;
+  margin: 0;
+}
+/* weather and calendar at a glance (ADR-0173) */
+.w-weather-day {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.w-weather-icon {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: none;
+  color: var(--accent);
+}
+.w-weather-extra {
+  display: block;
+  color: var(--muted);
+  font-size: 0.92em;
+}
+.w-calendar-day + .w-calendar-day {
+  margin-top: 0.4rem;
+}
+.w-calendar-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.w-calendar-item.is-past {
+  opacity: 0.55;
+}
+/* the assistant's recommendations (ADR-0172): what to do at a glance, why below it */
+.advice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.advice-item {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.6rem;
+  line-height: 1.35;
+}
+.advice-title {
+  display: block;
+  font-size: 1.05em;
+}
+.advice-why {
+  display: block;
+  color: var(--muted);
+  font-size: 0.92em;
+}
+/* the calendar as hours (request, 2026-12-13: columns per day, blocks at their time, a colour per calendar */
+.cal-timeline {
+  --cal-hours: 2.2rem;
+}
+.cal-head,
+.cal-body {
+  display: grid;
+  grid-template-columns: var(--cal-hours) repeat(var(--cal-days, 1), minmax(0, 1fr));
+  gap: 0 4px;
+}
+.cal-day-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 0.3rem;
+  font-size: 0.85em;
+}
+.cal-body {
+  position: relative;
+  margin-top: 0.6rem; /* the first hour's number stands half above its line */
+}
+.cal-hours {
+  position: relative;
+}
+.cal-hours span {
+  position: absolute;
+  right: 0.3rem;
+  transform: translateY(-50%);
+  font-size: 0.72em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.cal-column {
+  position: relative;
+  border-left: 1px solid var(--border);
+}
+.cal-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--border);
+  opacity: 0.6;
+}
+.cal-block,
+.cal-allday {
+  border-left: 3px solid var(--cal);
+  background: color-mix(in srgb, var(--cal) 22%, var(--surface));
+  border-radius: 3px;
+  font-size: 0.78em;
+  line-height: 1.2;
+  overflow: hidden;
+}
+.cal-block {
+  position: absolute;
+  padding: 1px 4px;
+  box-sizing: border-box;
+}
+.cal-block span {
+  display: block;
+  color: var(--muted);
+}
+.cal-allday {
+  padding: 1px 4px;
+}
+.cal-block.is-past {
+  opacity: 0.55;
+}
+.cal-now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px solid var(--error);
+  z-index: 1;
+}
+.cal-own {
+  --cal: var(--accent);
+}
+.cal-c0 {
+  --cal: #5b7fb5;
+}
+.cal-c1 {
+  --cal: #9a6bb8;
+}
+.cal-c2 {
+  --cal: #c9a227;
+}
+.cal-c3 {
+  --cal: #c46b8c;
+}
+.cal-c4 {
+  --cal: #5f9e6e;
+}
+.cal-c5 {
+  --cal: #7d8a96;
+}
+.cal-c6 {
+  --cal: #d9822b;
+}
+.cal-c7 {
+  --cal: #3f9a9a;
+}
+/* the calendar widget's settings: a calendar, its swatch and its colour on one line */
+.cal-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 0.75rem;
+}
+.cal-swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--cal);
+  vertical-align: middle;
+}
+/* the list view: each entry marked in its calendar's colour (request, 2026-12-18 */
+.w-calendar-item {
+  border-left: 3px solid var(--cal, transparent);
+  padding-left: 0.4rem;
+}
+/* the assistant on the start page (ADR-0176): a chat, its questions, its own widget */
+.chat-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 0;
+  flex: 1;
+}
+.chat-log {
+  flex: 1;
+  min-height: 8rem;
+  max-height: 28rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.chat-msg {
+  border-radius: 10px;
+  padding: 0.35rem 0.6rem;
+  max-width: 92%;
+}
+.chat-msg p {
+  margin: 0.15rem 0;
+}
+.chat-msg--user {
+  align-self: flex-end;
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+.chat-msg--assistant,
+.chat-msg--notice {
+  align-self: flex-start;
+  background: color-mix(in srgb, var(--muted) 10%, var(--surface));
+}
+.chat-input {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-end;
+}
+.chat-input textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+}
+.ask-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.ask-form {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ask-form input {
+  max-width: 14rem;
+}
+.board-ask {
+  margin-top: 0.6rem;
+}
+.w-tasks .is-overdue .small {
+  color: var(--error);
+}
+.board-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.board-blocks > .advice-item {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.6rem;
+}
+.board-blocks .advice-title {
+  display: block;
+}
+.board-blocks .advice-why {
+  display: block;
+  color: var(--muted);
+  font-size: 0.92em;
+}
+.chat-msg ul {
+  margin: 0.2rem 0;
+  padding-left: 1.1rem;
+}
+.chat-msg li + li {
+  margin-top: 0.15rem;
+}
+.advice-act {
+  display: block;
+  margin-top: 0.4rem;
+}
+.advice-item--done .advice-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.advice-done {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+.ill-card-title {
+  font-size: 1.1rem;
+  margin: 0 0 0.25rem;
+}
+.ill-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0;
+}
+
+/* Medications today (request, 2026-12-15: a large tick per intake, the rest small */
+.meds-today {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.meds-today-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.meds-today .plan-time {
+  min-width: 3rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.meds-today-what {
+  flex: 1 1 8rem;
+}
+.meds-today-tick {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.chat-chart {
+  margin: 0.4rem 0;
+}
+.chat-chart-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin: 0 0 0.2rem;
+}
+.chat-chart .w-chart {
+  height: 200px;
+}
+
+/* Send with Enter: a choice for a keyboard and mouse only (request, 2026-12-16, as in the chat window */
+.chat-widget .assistant-enter {
+  display: none;
+  margin: 0.3rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  gap: 0.35rem;
+  align-items: center;
+}
+@media (hover: hover) and (pointer: fine) {
+  .chat-widget .assistant-enter {
+    display: flex;
+  }
+}
+/* arranging: the cells of the grid under the widgets (request, 2026-12-18: "wieder ein Raster"), whole arranged rows */
+.home-grid--fitted > .home-cells {
+  grid-auto-rows: var(--row-height);
+  z-index: 0;
+}
+/* on a phone, one below the other in the order the person set there (request, 2026-12-18 */
+@media (max-width: 50rem) {
+  .home-grid--fitted > .widget {
+    order: var(--phone, 0);
+  }
+  .home-grid--fitted > .home-cells {
+    display: none;
+  }
+}

@@ -1,0 +1,8 @@
+{% load i18n %}{# the tooltip and texts of the site's chart library (chartkit.js, boardcharts.js) #}
+<div class="chart-tooltip" data-tooltip hidden></div>
+  {% include "analysis/_chart_i18n.html" %}
+  <span data-i18n hidden data-no-values="{% translate 'No values in this period' %}"
+        data-days="{% translate 'days' %}" data-average="{% translate 'your average' %}" data-day="{% translate 'Day' %}"
+        data-few="{% translate 'Too few days for a trend line' %}" data-unadjusted="{% translate 'Plain correlation, without adjustment.' %}"
+        data-common-hint="{% translate 'One scale: each value as its distance from its average, in its usual variation.' %}"
+        data-period="{% translate 'Period' %}" data-month="{% translate 'Month' %}" data-week="{% translate 'Week' %}"></span>

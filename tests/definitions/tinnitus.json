@@ -1,0 +1,70 @@
+{
+  "format": 1,
+  "type": "diary",
+  "key": "tinnitus",
+  "version": 1,
+  "area": "body",
+  "icon": "activity",
+  "order": 500,
+  "data_area": "body",
+  "name": {
+    "de": "Ohrgeräusche (Beispiel)",
+    "de-formal": "Ohrgeräusche (Beispiel)",
+    "en": "Ear noise (example)"
+  },
+  "description": {
+    "de": "Wie laut die Geräusche heute sind und wie sehr sie dich stören.",
+    "de-formal": "Wie laut die Geräusche heute sind und wie sehr sie Sie stören.",
+    "en": "How loud the noise is today and how much it bothers you."
+  },
+  "purpose": {
+    "de": "Für dich selbst und für den Termin notieren; keine Bewertung.",
+    "de-formal": "Für sich selbst und für den Termin notieren; keine Bewertung.",
+    "en": "Noting it for yourself and for the appointment; no assessment."
+  },
+  "questions": [
+    {
+      "key": "loudness",
+      "version": 1,
+      "kind": "scale",
+      "when": "day",
+      "text": {
+        "de": "Wie laut waren die Geräusche heute?",
+        "de-formal": "Wie laut waren die Geräusche heute?",
+        "en": "How loud was the noise today?"
+      },
+      "label": {
+        "de": "Lautstärke der Ohrgeräusche",
+        "de-formal": "Lautstärke der Ohrgeräusche",
+        "en": "Loudness of the ear noise"
+      },
+      "low": {
+        "de": "gar nicht",
+        "de-formal": "gar nicht",
+        "en": "not at all"
+      },
+      "high": {
+        "de": "sehr laut",
+        "de-formal": "sehr laut",
+        "en": "very loud"
+      }
+    },
+    {
+      "key": "sleep",
+      "version": 1,
+      "kind": "yesno",
+      "when": "day",
+      "text": {
+        "de": "Haben die Geräusche dich heute Nacht wach gehalten?",
+        "de-formal": "Haben die Geräusche Sie heute Nacht wach gehalten?",
+        "en": "Did the noise keep you awake last night?"
+      },
+      "label": {
+        "de": "Wach durch Ohrgeräusche",
+        "de-formal": "Wach durch Ohrgeräusche",
+        "en": "Awake from ear noise"
+      },
+      "optional": true
+    }
+  ]
+}

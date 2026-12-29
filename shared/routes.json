@@ -1,0 +1,354 @@
+[
+  {
+    "path": "/",
+    "frame": "home"
+  },
+  {
+    "path": "/analysis/",
+    "frame": "analysis"
+  },
+  {
+    "path": "/analysis/advice/",
+    "frame": "analysis"
+  },
+  {
+    "path": "/analysis/energy/",
+    "frame": "analysis"
+  },
+  {
+    "path": "/analysis/explore/",
+    "frame": "explore"
+  },
+  {
+    "path": "/analysis/new/$key/",
+    "frame": "analysis"
+  },
+  {
+    "path": "/analysis/run/$pk/",
+    "frame": "analysis"
+  },
+  {
+    "path": "/analysis/tab/$pk/",
+    "frame": "board"
+  },
+  {
+    "path": "/analysis/trends/",
+    "frame": "trends"
+  },
+  {
+    "path": "/calendar/",
+    "frame": "calendar"
+  },
+  {
+    "path": "/consumption/alcohol/",
+    "frame": "alcohol"
+  },
+  {
+    "path": "/consumption/smokefree/",
+    "frame": "smokefree"
+  },
+  {
+    "path": "/contacts/",
+    "frame": "contacts"
+  },
+  {
+    "path": "/documents/",
+    "frame": "documents"
+  },
+  {
+    "path": "/documents/$uid/",
+    "frame": "documents"
+  },
+  {
+    "path": "/energy/",
+    "frame": "energy"
+  },
+  {
+    "path": "/enter/",
+    "frame": "entry"
+  },
+  {
+    "path": "/focus/",
+    "frame": "focus"
+  },
+  {
+    "path": "/folder/emergency/",
+    "frame": "emergency"
+  },
+  {
+    "path": "/folder/report/",
+    "frame": "report"
+  },
+  {
+    "path": "/glucose/",
+    "frame": "glucose"
+  },
+  {
+    "path": "/goals/",
+    "frame": "goals"
+  },
+  {
+    "path": "/goals/experiments/",
+    "frame": "experiments"
+  },
+  {
+    "path": "/headache/",
+    "frame": "headache"
+  },
+  {
+    "path": "/ill/",
+    "frame": "illness"
+  },
+  {
+    "path": "/medications/",
+    "frame": "meds"
+  },
+  {
+    "path": "/medications/supplements/",
+    "frame": "supplements"
+  },
+  {
+    "path": "/mind/activation/activities/",
+    "frame": "activities"
+  },
+  {
+    "path": "/mind/crisis/",
+    "frame": "crisis"
+  },
+  {
+    "path": "/mind/diary/",
+    "frame": "diary"
+  },
+  {
+    "path": "/mind/diary/day/$day/",
+    "frame": "mindhistory"
+  },
+  {
+    "path": "/mind/diary/history/",
+    "frame": "mindhistory"
+  },
+  {
+    "path": "/mind/diary/week/",
+    "frame": "mindweek"
+  },
+  {
+    "path": "/mind/stress/",
+    "frame": "stress"
+  },
+  {
+    "path": "/mind/stress/exercises/",
+    "frame": "stress"
+  },
+  {
+    "path": "/mind/stress/exercises/$key/",
+    "frame": "stress"
+  },
+  {
+    "path": "/mind/tension/breathe/",
+    "frame": "skills"
+  },
+  {
+    "path": "/mind/tension/skills/",
+    "frame": "skills"
+  },
+  {
+    "path": "/people/",
+    "frame": "people"
+  },
+  {
+    "path": "/plan/",
+    "frame": "careplan"
+  },
+  {
+    "path": "/questionnaires/",
+    "frame": "questionnaires"
+  },
+  {
+    "path": "/questionnaires/$key/",
+    "frame": "questionnaires"
+  },
+  {
+    "path": "/questionnaires/$key/result/",
+    "frame": "questionnaires"
+  },
+  {
+    "path": "/recovery/",
+    "frame": "recovery"
+  },
+  {
+    "path": "/recovery/plan/",
+    "frame": "recovery"
+  },
+  {
+    "path": "/reminders/",
+    "frame": "reminders"
+  },
+  {
+    "path": "/selfcare/blood-pressure/",
+    "frame": "pressure"
+  },
+  {
+    "path": "/selfcare/checkups/",
+    "frame": "checkups"
+  },
+  {
+    "path": "/selfcare/men/",
+    "frame": "men"
+  },
+  {
+    "path": "/selfcare/sleep-diary/",
+    "frame": "sleepdiary"
+  },
+  {
+    "path": "/settings/modules/",
+    "frame": "modules"
+  },
+  {
+    "path": "/settings/offline/",
+    "frame": "offline-setup"
+  },
+  {
+    "path": "/sharing/",
+    "frame": "sharing"
+  },
+  {
+    "path": "/sharing/$pk/edit/",
+    "frame": "sharing"
+  },
+  {
+    "path": "/sharing/$pk/request/",
+    "frame": "sharing"
+  },
+  {
+    "path": "/sharing/messages/",
+    "frame": "messages"
+  },
+  {
+    "path": "/sharing/messages/$pk/",
+    "frame": "messages"
+  },
+  {
+    "path": "/sharing/new/",
+    "frame": "sharing"
+  },
+  {
+    "path": "/sharing/new/link/",
+    "frame": "sharing"
+  },
+  {
+    "path": "/shifts/",
+    "frame": "shifts"
+  },
+  {
+    "path": "/sources/",
+    "frame": "sources"
+  },
+  {
+    "path": "/sources/$source/",
+    "frame": "sources"
+  },
+  {
+    "path": "/sources/$source/connect/",
+    "frame": "sources"
+  },
+  {
+    "path": "/sources/$source/data-types/$data_type/delete/",
+    "frame": "sources"
+  },
+  {
+    "path": "/sources/$source/delete-data/",
+    "frame": "sources"
+  },
+  {
+    "path": "/sources/$source/devices/$device_id/remove/",
+    "frame": "sources"
+  },
+  {
+    "path": "/sources/$source/devices/add/",
+    "frame": "sources"
+  },
+  {
+    "path": "/sources/$source/disconnect/",
+    "frame": "sources"
+  },
+  {
+    "path": "/sources/$source/place/",
+    "frame": "sources"
+  },
+  {
+    "path": "/topics/",
+    "frame": "themes"
+  },
+  {
+    "path": "/topics/$key/",
+    "frame": "theme"
+  },
+  {
+    "path": "/values/",
+    "frame": "values"
+  },
+  {
+    "path": "/values/entries/",
+    "frame": "entries"
+  },
+  {
+    "path": "/values/habits/",
+    "frame": "habits"
+  },
+  {
+    "path": "/values/lab/",
+    "frame": "lab"
+  },
+  {
+    "path": "/values/lab/$pk/",
+    "frame": "lab"
+  },
+  {
+    "path": "/values/lab/new/",
+    "frame": "lab"
+  },
+  {
+    "path": "/values/links/settings/",
+    "frame": "linking"
+  },
+  {
+    "path": "/values/meals/",
+    "frame": "meals"
+  },
+  {
+    "path": "/values/month/",
+    "frame": "month"
+  },
+  {
+    "path": "/values/nights/",
+    "frame": "night"
+  },
+  {
+    "path": "/values/nights/$day/",
+    "frame": "night"
+  },
+  {
+    "path": "/values/own/",
+    "frame": "own"
+  },
+  {
+    "path": "/values/source-order/",
+    "frame": "source_order"
+  },
+  {
+    "path": "/values/trainings/",
+    "frame": "training"
+  },
+  {
+    "path": "/values/value/$code/",
+    "frame": "value"
+  },
+  {
+    "path": "/women/",
+    "frame": "women"
+  },
+  {
+    "path": "/women/menopause/",
+    "frame": "menopause"
+  }
+]

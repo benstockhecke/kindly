@@ -1,0 +1,28 @@
+# Words that suggest recognising, monitoring or treating diseases (test of 2026-12-07, recht.md 4.5).
+# Regular expressions, German as the person reads them; matched without case. "keine Diagnose" is fine.
+Depression
+Störung
+Behandlung
+Therapie von
+Diagnos
+Frühwarn
+Infekt
+\bkrank(?!enkasse|enversicherung)  # the health insurance is no disease
+\bDBT\b
+Warnzeichen
+Bluthochdruck
+Übergewicht
+Untergewicht
+Schlafapnoe
+Chronische
+# Promises of an effect (Zielgruppen, Rahmen; HWG): what kindly does is collect and show, never help against something.
+gegen Migräne
+Migräne (?:behandeln|lindern|vorbeugen|verhindern)
+Rückf[aä]lle? (?:verhindern|vorbeugen|vermeiden)
+hilft (?:bei|gegen)
+\blindert
+\bheilt
+wirkt gegen
+(?:empfiehlt|empfohlen|Empfehlung)\w*[^.]{0,60}\bInsulin
+\bInsulin\w*[^.]{0,30}(?:spritzen|erhöhen|senken|anpassen|dosieren)
+Unterzucker-?Warnung

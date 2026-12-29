@@ -1,0 +1,41 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n admin_ui %}
+{% block page_actions %}{% if perms.accounts.change_datarequest %}<a class="button" href="{% url 'administration:data_request_new' %}">{% translate "Note a request" %}</a>{% endif %}
+  {% if perms.accounts.change_breach %}<a class="button button-secondary" href="{% url 'administration:breach_new' %}">{% translate "Note a data breach" %}</a>{% endif %}{% endblock %}
+{% block intro %}<p class="page-intro">{% blocktranslate %}Export and deletion people do themselves in {{ brand }}. What comes by mail, letter or phone is noted here, as proof that and when it was dealt with. No health data in here.{% endblocktranslate %}</p>{% endblock %}
+{% block list %}
+
+  {% if perms.accounts.view_datarequest %}
+  <section class="source" id="requests">
+    <h2>{% translate "Requests under the GDPR" %}</h2>
+    <p class="small muted">{% translate "Answer within one month of receipt; with many or complex requests it can be extended by two months, which the person has to be told within the first month (Art. 12 (3) GDPR). Check the identity first, as for a lost second factor." %}</p>
+    {% include "administration/_page/tabs.html" %}
+    {% if requests %}<div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Requests under the GDPR' %}"><table>
+      <thead><tr><th scope="col">{% translate "Received" %}</th><th scope="col">{% translate "Kind" %}</th><th scope="col">{% translate "Who" %}</th><th scope="col">{% translate "State" %}</th><th scope="col">{% translate "Answer by" %}</th></tr></thead>
+      <tbody>{% for row in requests %}<tr>
+        <td><a href="{% url 'administration:data_request' row.r.pk %}">{{ row.r.received|date:"SHORT_DATE_FORMAT" }}</a></td>
+        <td>{{ row.r.get_kind_display }}</td>
+        <td>{% if row.r.user %}{{ row.r.user.email }}{% else %}{{ row.r.requester|default:"–" }}{% endif %}{% if not row.r.identity_checked %} <span class="badge {{ "identity:unchecked"|badge }}">{% translate "identity not checked" %}</span>{% endif %}</td>
+        <td>{{ row.r.get_status_display }}{% if row.r.done_on %} <small>({{ row.r.done_on|date:"SHORT_DATE_FORMAT" }})</small>{% endif %}</td>
+        <td>{% if row.left is None %}–{% elif row.left < 0 %}<span class="badge badge--warn">{% translate "overdue" %}</span> {{ row.due|date:"SHORT_DATE_FORMAT" }}{% elif row.left <= 7 %}<span class="badge {{ "request:soon"|badge }}">{% blocktranslate count days=row.left %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %}</span> {{ row.due|date:"SHORT_DATE_FORMAT" }}{% else %}{{ row.due|date:"SHORT_DATE_FORMAT" }}{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>{% else %}<p class="muted">{% if show == "all" %}{% translate "No requests noted yet." %}{% else %}{% translate "No open requests." %}{% endif %}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if perms.accounts.view_breach %}
+  <section class="source" id="breaches">
+    <h2>{% translate "Data breaches" %}</h2>
+    <p class="small muted">{% translate "Every breach of the protection of personal data goes in here, also one that did not have to be reported (Art. 33 (5) GDPR). The authority has to be told within 72 hours of becoming aware of it, unless a risk is unlikely; with a high risk the persons concerned too (Art. 34)." %}</p>
+    {% if breaches %}<div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Data breaches' %}"><table>
+      <thead><tr><th scope="col">{% translate "Became aware" %}</th><th scope="col">{% translate "Risk" %}</th><th scope="col">{% translate "Reported" %}</th><th scope="col">{% translate "State" %}</th></tr></thead>
+      <tbody>{% for row in breaches %}<tr>
+        <td><a href="{% url 'administration:breach' row.b.pk %}">{{ row.b.noticed_at|date:"SHORT_DATETIME_FORMAT" }}</a></td>
+        <td>{{ row.b.get_risk_display }}</td>
+        <td>{% if row.b.reported_at %}{{ row.b.reported_at|date:"SHORT_DATETIME_FORMAT" }}{% elif row.hours_left is None %}–{% elif row.hours_left < 0 %}<span class="badge badge--warn">{% translate "72 hours over" %}</span>{% else %}<span class="badge badge--warn">{% blocktranslate with h=row.hours_left|floatformat:0 %}{{ h }} hours left{% endblocktranslate %}</span>{% endif %}</td>
+        <td>{% if row.b.closed %}{% translate "closed" %}{% else %}{% translate "open" %}{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>{% else %}<p class="muted">{% translate "No data breaches noted." %}</p>{% endif %}
+  </section>
+  {% endif %}
+{% endblock %}

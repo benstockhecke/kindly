@@ -1,0 +1,4 @@
+{% load i18n %}{% if b.entries %}<ul class="w-list">{% for e in b.entries %}<li><a href="{% url 'care:person' e.share.pk %}"><strong>{{ e.person.name|default:e.share.label }}</strong></a><br>
+  {% for t in e.training %}<span class="w-pair"><span class="note">{{ t.short }}:</span> <strong>{{ t.main }}</strong>{% if t.unit %} {{ t.unit }}{% endif %} <span class="note">({{ t.caption }})</span></span>{% if not forloop.last %}<br>{% endif %}{% endfor %}</li>{% endfor %}</ul>
+<p class="note">{% translate "The last seven days against the four weeks before, as numbers, without a judgement." %}</p>
+{% else %}<p class="note">{% translate "Nobody shares training with you, or there were no sessions in the last weeks." %}</p>{% endif %}

@@ -1,0 +1,8 @@
+{% load i18n %}<div class="scale{% if s.value is not None %} is-set{% endif %}" data-scale data-nothing="{% translate 'nothing chosen yet' %}">
+  <label for="{{ prefix }}{{ s.q.key }}">{{ s.q.text }}</label>
+  <input type="range" id="{{ prefix }}{{ s.q.key }}" name="{{ s.q.key }}" min="0" max="100" step="5" value="{{ s.value|default_if_none:50 }}" class="scale-input{% if s.value is None %} is-unset{% endif %}">
+  <input type="hidden" name="{{ s.q.key }}_set" value="{% if s.value is not None %}1{% endif %}" data-keep>
+  <div class="scale-anchors"><span>{{ s.q.low }}</span><output for="{{ prefix }}{{ s.q.key }}">{% if s.value is not None %}{{ s.value }}{% else %}{% translate "nothing chosen yet" %}{% endif %}</output><span>{{ s.q.high }}</span></div>
+  {% if s.meta.examples %}<p class="scale-example" data-example aria-live="polite">{% translate "Move the slider: examples for each step appear here." %}</p>{{ s.meta.examples|json_script:"" }}{% endif %}
+  <button type="button" class="link-button scale-reset" data-unset{% if s.value is None %} hidden{% endif %}>{% translate "not given" %}</button>
+</div>

@@ -1,0 +1,9 @@
+{% load i18n %}{% if b.entries %}<div class="w-overview-wrap"><table class="w-overview">
+  <thead><tr><th scope="col">{% translate "Person" %}</th><th scope="col" class="num">{% translate "Mean, 14 days" %}</th><th scope="col" class="num">{% translate "Lowest value" %}</th><th scope="col" class="num">{% translate "In the own target range" %}</th><th scope="col" class="num">{% translate "Days with sensor data" %}</th></tr></thead>
+  <tbody>{% for e in b.entries %}<tr><th scope="row"><a href="{% url 'care:person' e.share.pk %}">{{ e.person.name|default:e.share.label }}</a></th>
+    <td class="num">{{ e.glucose.mean }} <small>mg/dl</small></td><td class="num">{{ e.glucose.low }}</td>
+    <td class="num">{% if e.glucose.inside is not None %}{{ e.glucose.inside }} % <small>({{ e.glucose.target.0|floatformat:0 }}–{{ e.glucose.target.1|floatformat:0 }})</small>{% else %}<span class="muted" title="{% translate 'The person has not entered a target range.' %}">–</span>{% endif %}</td>
+    <td class="num">{{ e.glucose.days }}/14</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="note">{% blocktranslate %}The target range is the one the person entered; {{ brand }} sets none of its own.{% endblocktranslate %}</p>
+{% else %}<p class="note">{% translate "Nobody shares glucose from a sensor with you, or there are no values in the last 14 days." %}</p>{% endif %}

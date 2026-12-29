@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{{ admin_nav.here.label }}{% endblock %}
+{% block main_class %}content--wide{% endblock %}
+{% block content %}
+  {% include "administration/_page/title.html" %}
+  <p>{% blocktranslate %}Every mail {{ brand }} sends, as an account with “du” and with “Sie” gets it. The links and names are invented examples.{% endblocktranslate %}</p>
+
+  <section class="source">
+    <h2>{% translate "Test mail" %}</h2>
+    <p>{% blocktranslate with a=user.email %}Sends a short mail to your own address ({{ a }}), so you see whether the mail server takes it and it arrives.{% endblocktranslate %}</p>
+    <form method="post" action="{% url 'administration:test_mail' %}">{% csrf_token %}<button type="submit" class="button-secondary">{% translate "Send a test mail to me" %}</button></form>
+  </section>
+
+  <div class="mail-preview">
+    <nav aria-label="{% translate 'Mails' %}"><ul class="plain-list">
+      {% for key, name in mails %}<li><a href="?mail={{ key }}"{% if shown.key == key %} aria-current="page"{% endif %}>{{ name }}</a></li>{% endfor %}
+    </ul></nav>
+    {% if shown %}<section aria-labelledby="mail-shown">
+      <h2 id="mail-shown">{{ shown.name }}</h2>
+      <p><a href="?mail={{ shown.key }}"{% if not shown.formal %} aria-current="true"{% endif %}>du</a> · <a href="?mail={{ shown.key }}&amp;form=sie"{% if shown.formal %} aria-current="true"{% endif %}>Sie</a></p>
+      <dl class="facts"><dt>{% translate "Subject" %}</dt><dd>{{ shown.subject }}</dd></dl>
+      <pre class="mail-body">{{ shown.body }}</pre>
+    </section>{% else %}<p class="muted">{% translate "Choose a mail." %}</p>{% endif %}
+  </div>
+{% endblock %}

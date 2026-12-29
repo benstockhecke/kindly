@@ -1,0 +1,9 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Hello,
+
+someone, probably you, put this address on the waiting list of {{ brand }}. Please confirm it with this link:
+
+{{ confirm }}
+
+Without confirmation the address is deleted after a week. To leave the list at any time:
+
+{{ leave }}{% endblocktranslate %}{% endautoescape %}

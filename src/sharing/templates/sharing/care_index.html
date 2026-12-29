@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% if user.is_relative %}{% translate "People I care for" %}{% else %}{% translate "People" context "menu" %}{% endif %}{% endblock %}
+{% block main_class %}content--wide{% endblock %}
+{% block content %}
+  <h1>{% if user.is_relative %}{% translate "People I care for" %}{% else %}{% translate "People" context "menu" %}{% endif %}</h1>
+  <p class="lead-muted">{% translate "Each person decides what you see and for how long. The values are connections in time, not diagnoses." %}</p>
+  {% if table %}
+    <form method="get" class="care-filter" role="search">
+      <p><label for="care-q">{% translate "Search by name" %}</label> <input type="search" name="q" id="care-q" value="{{ q }}">
+        <label for="care-sort">{% translate "Sort by" %}</label> <select name="sort" id="care-sort">{% for key, label in sorts %}<option value="{{ key }}"{% if key == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        {% if filter %}<input type="hidden" name="filter" value="{{ filter }}">{% endif %}
+        <button type="submit" class="button-secondary button-small">{% translate "Show" %}</button></p>
+      <p class="chips-line">{% for key, label in filters %}<a class="chip{% if key == filter %} chip--on{% endif %}" href="?{% if key %}filter={{ key }}&amp;{% endif %}sort={{ sort }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}"{% if key == filter %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</p>
+    </form>
+    {% if table.rows %}
+      <div class="widget--overview care-table">{% with b=table %}
+        <div class="w-overview-wrap"><table class="w-overview">
+          <thead><tr><th scope="col">{% translate "Person" %}</th><th scope="col">{% translate "Data until" %}</th>{% for c in b.columns %}<th scope="col" class="num" title="{{ c.title }}{% if c.unit %} ({{ c.unit }}){% endif %}">{{ c.name }}</th>{% endfor %}<th scope="col">{% translate "My last look" %}</th><th scope="col">{% translate "Until" %}</th></tr></thead>
+          <tbody>{% for r in b.rows %}<tr>
+            <th scope="row"><a href="{% url 'care:person' r.entry.share.pk %}">{{ r.entry.person.name|default:r.entry.share.label }}</a></th>
+            <td>{% if r.entry.quiet %}<strong>{{ r.entry.last|date:"d.m." }}</strong>{% else %}{{ r.entry.last|date:"d.m."|default:"–" }}{% endif %}</td>
+            {% for cell in r.cells %}<td class="num{% if cell.stale %} w-stale{% endif %}">{% include "home/widgets/_cell.html" %}</td>{% endfor %}
+            <td>{{ r.entry.look|date:"d.m."|default:"–" }}</td>
+            <td>{% if r.entry.share.valid_until %}{{ r.entry.share.valid_until|date:"d.m.Y" }}{% else %}–{% endif %}</td>
+          </tr>{% endfor %}</tbody>
+        </table></div>
+        <ul class="w-cards">{% for r in b.rows %}<li><a href="{% url 'care:person' r.entry.share.pk %}"><strong>{{ r.entry.person.name|default:r.entry.share.label }}</strong></a> <span class="note">{% if r.entry.last %}{% blocktranslate with day=r.entry.last|date:"d.m." %}data until {{ day }}{% endblocktranslate %}{% else %}{% translate "no values yet" %}{% endif %}</span>
+          <dl>{% for cell in r.cells %}{% if cell %}<div><dt>{{ cell.short }}</dt><dd{% if cell.stale %} class="w-stale"{% endif %}>{% include "home/widgets/_cell.html" %}</dd></div>{% endif %}{% endfor %}</dl></li>{% endfor %}</ul>
+        <p class="note">{% for c in b.columns %}<strong>{{ c.name }}</strong>{% if c.unit %} ({{ c.unit }}){% endif %}: {{ c.caption }}. {% endfor %}{% translate "A dash: not shared or no values." %}</p>
+      {% endwith %}</div>
+    {% else %}<p>{% translate "Nobody matches." %} <a href="{% url 'care:index' %}">{% translate "Show all" %}</a></p>{% endif %}
+  {% else %}
+  <div class="share-grid">
+    {% for s in shares %}
+      <a class="person-card" href="{% url 'care:person' s.pk %}">
+        <span class="avatar avatar--person" aria-hidden="true">{{ s.person.initials|default:"?" }}</span>
+        <span>
+          <span class="person-name">{{ s.person.name|default:_("Someone") }}</span>
+          <span class="person-meta">{{ s.domain_labels|join:", " }}</span>
+          <span class="person-meta">{% if s.valid_until %}{% blocktranslate with date=s.valid_until|date:"SHORT_DATE_FORMAT" %}until {{ date }}{% endblocktranslate %}{% else %}{% translate "until ended" %}{% endif %}</span>
+        </span>
+      </a>
+      {% if user.is_relative and "proxy" in s.items %}<form method="post" action="{% url 'care:act' s.pk %}" class="proxy-start">{% csrf_token %}<button type="submit" class="button-secondary button-small">{% blocktranslate with name=s.person.name|default:_("this person") %}Act for {{ name }}{% endblocktranslate %}</button></form>{% endif %}
+    {% empty %}
+      <p>{% translate "Nobody shares data with you yet. When someone shares with your email address, the person appears here." %}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endblock %}

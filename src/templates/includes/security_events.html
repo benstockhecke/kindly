@@ -1,0 +1,23 @@
+{% load i18n %}
+<table>
+  <thead><tr>
+    <th scope="col">{% translate "When" %}</th>
+    {% if show_account %}<th scope="col">{% translate "Account" %}</th>{% endif %}
+    <th scope="col">{% translate "Event" %}</th>
+    <th scope="col">{% translate "Network" %}</th>
+    <th scope="col">{% translate "By" %}</th>
+  </tr></thead>
+  <tbody>
+    {% for e in events %}
+      <tr>
+        <td>{{ e.at|date:"SHORT_DATETIME_FORMAT" }}</td>
+        {% if show_account %}<td>{% if e.user %}<a href="{% url 'administration:user' e.user.pk %}">{{ e.user.email }}</a>{% else %}–{% endif %}</td>{% endif %}
+        <td>{% if e.kind == "login_failed" or e.kind == "mfa_failed" %}<span class="badge badge--soon">{{ e.get_kind_display }}</span>{% else %}{{ e.get_kind_display }}{% endif %}</td>
+        <td>{{ e.ip|default:"–" }}</td>
+        <td>{% if e.actor %}{{ e.actor.email }}{% else %}–{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">{% translate "No entries yet." %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>

@@ -1,0 +1,30 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n %}
+{% block page_actions %}<a class="button" href="{% url 'administration:role_new' %}">{% translate "New role" %}</a>{% endblock %}
+{% block intro %}
+  <p class="page-intro">{% translate "A role bundles rights in the administration. Administration accounts get one or more roles on their account page. Roles never give access to health data." %}</p>
+  {% if dormant %}
+    <div class="callout">
+      <h2>{% blocktranslate count n=dormant_days %}Administration accounts not signed in for {{ n }} day{% plural %}Administration accounts not signed in for {{ n }} days{% endblocktranslate %}</h2>
+      <p>{% translate "Rights nobody uses are a risk. Take away the roles or lock the account if it is no longer needed." %}</p>
+      <ul>{% for a in dormant %}<li><a href="{% url 'administration:user' a.pk %}">{{ a.email }}</a> <span class="small muted">{% if a.last_login %}{% blocktranslate with day=a.last_login|date:"SHORT_DATE_FORMAT" %}last signed in {{ day }}{% endblocktranslate %}{% else %}{% translate "never signed in" %}{% endif %}{% if a.is_superuser %} · {% translate "owner" %}{% endif %}</span></li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+{% endblock %}
+{% block list %}
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{{ admin_nav.here.label }}"><table>
+    <thead><tr><th scope="col">{% translate "Role" %}</th><th scope="col" class="num">{% translate "Accounts" %}</th><th scope="col">{% translate "Areas" %}</th></tr></thead>
+    <tbody>{% for row in rows %}<tr>
+      <td><a href="{% url 'administration:role_edit' row.role.pk %}">{{ row.role.group.name }}</a>{% if row.role.predefined %} <span class="badge">{% translate "predefined" %}</span>{% endif %}</td>
+      <td class="num">{{ row.role.members }}</td>
+      <td>{% for name, labels in row.areas %}{{ name }}{% if not forloop.last %} · {% endif %}{% empty %}<span class="muted">{% translate "no rights" %}</span>{% endfor %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="small muted">{% translate "The rights of each role are on its page; predefined ones can be copied into a role of your own." %}</p>
+
+  <section class="source" aria-labelledby="h-owners">
+    <h2 id="h-owners">{% translate "Owners" %}</h2>
+    <p>{% translate "Owners have every right without a role, and alone they can: assign and change roles, make other owners, manage administration accounts, delete accounts, switch the medical functions and change the members of groups that get them, and decide whether changes of building blocks need a second account." %}</p>
+    <ul>{% for o in owners %}<li><a href="{% url 'administration:user' o.pk %}">{{ o.email }}</a></li>{% endfor %}</ul>
+  </section>
+{% endblock %}

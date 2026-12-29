@@ -1,0 +1,49 @@
+{% extends "administration/_page/list.html" %}
+{% load i18n admin_ui %}
+{% block page_actions %}<a class="button" href="{% url 'administration:invite' %}">{% translate "Invite someone" %}</a> <a class="button button-secondary" href="{% url 'administration:invitation_new' %}">{% translate "New invitation link" %}</a>{% endblock %}
+{% block intro %}
+  <p class="page-intro">{% translate "Nobody can sign up without an invitation. Personally, for one known email address: the account is created and the invitation sent by email, or you get the link to pass on. By link, for one or more people whose address you do not enter here: whoever opens it signs up with their own email address, as often as you allow and until it expires." %}</p>
+{% endblock %}
+{% block list %}
+  <h2>{% translate "Invitation links" %}</h2>
+  {% if links %}
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Invitation links' %}">
+  <table class="invite-links">
+    <thead><tr>
+      <th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "For" %}</th>
+      <th scope="col">{% translate "Used" %}</th><th scope="col">{% translate "Valid until" %}</th>
+      <th scope="col">{% translate "Status" %}</th><th scope="col"><span class="visually-hidden">{% translate "Actions" %}</span></th>
+    </tr></thead>
+    <tbody>
+      {% for item in links %}{% with link=item.link %}
+        <tr id="link-{{ link.pk }}">
+          <td><a href="{% url 'administration:invitation' link.pk %}">{{ link.label }}</a><br><small>{% blocktranslate with who=link.created_by.email|default:"–" when=link.created_at|date:"SHORT_DATE_FORMAT" %}by {{ who }}, {{ when }}{% endblocktranslate %}</small></td>
+          <td>{{ link.get_account_type_display }}</td>
+          <td>{% if link.uses %}<a href="{% url 'administration:invitation' link.pk %}">{{ link.uses }} / {{ link.max_uses }}</a>{% else %}0 / {{ link.max_uses }}{% endif %}</td>
+          <td>{{ link.expires_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+          <td><span class="badge {{ "link:"|add:item.state|badge }}">{% if item.state == "active" %}{% translate "active" %}{% elif item.state == "used_up" %}{% translate "used up" %}{% elif item.state == "expired" %}{% translate "expired" %}{% else %}{% translate "withdrawn" %}{% endif %}</span></td>
+          <td class="row-actions">{% if item.state == "active" %}
+                <form method="post" action="{% url 'administration:invitation_link' link.pk %}">{% csrf_token %}<button type="submit" class="button-secondary button-small">{% translate "Show link" %}</button></form>
+              {% endif %}
+              {% if not link.revoked_at and item.state != "used_up" %}
+                <form method="post" action="{% url 'administration:invitation_revoke' link.pk %}">{% csrf_token %}<button type="submit" class="link-button danger">{% translate "Withdraw" %}</button></form>
+              {% endif %}</td>
+        </tr>
+      {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+    <p class="muted">{% translate "No invitation links yet." %}</p>
+  {% endif %}
+
+  <h2>{% translate "Personal invitations not yet accepted" %}</h2>
+  {% if waiting %}
+    <ul class="plain-list">
+      {% for u in waiting %}<li><a href="{% url 'administration:user' u.pk %}">{{ u.email }}</a> <small>{% blocktranslate with when=u.date_joined|date:"SHORT_DATE_FORMAT" %}invited {{ when }}{% endblocktranslate %}</small></li>{% endfor %}
+    </ul>
+    <p class="small muted">{% translate "On the account page you can send the invitation again or show a fresh link." %}</p>
+  {% else %}
+    <p class="muted">{% translate "None." %}</p>
+  {% endif %}
+{% endblock %}

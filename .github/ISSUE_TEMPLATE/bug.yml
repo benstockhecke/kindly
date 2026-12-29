@@ -1,0 +1,41 @@
+name: Error / Fehler
+description: Something does not work as it should. / Etwas funktioniert nicht, wie es soll.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public. Never post health data, names, addresses, passwords, keys or links from kindly's mails.** Cover them in screenshots.
+
+        **Diese Seite ist öffentlich. Bitte nie Gesundheitsdaten, Namen, Adressen, Passwörter, Schlüssel oder Links aus Mails von kindly eintragen.** Mache sie auf Bildern unkenntlich.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / Was ist passiert, und was hast du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can one see it? / Wie kann man es nachstellen?
+      description: Step by step. With invented values. / Schritt für Schritt. Mit erfundenen Werten.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown by install/check.sh and at /version/. / Steht in install/check.sh und unter /version/.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Output of install/check.sh / Ausgabe von install/check.sh
+      description: Replace your domain first. / Ersetze vorher deine Domain.
+      render: text
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data / Persönliche Daten
+      options:
+        - label: There are no health data, names, keys or links in this report. / In diesem Bericht stehen keine Gesundheitsdaten, Namen, Schlüssel oder Links.
+          required: true

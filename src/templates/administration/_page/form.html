@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load i18n %}{# Pattern "form" (ADR-0152, AP4): a page of its own with breadcrumbs, 40 rem, "Save" and "Cancel" at the bottom left. #}
+{% block main_class %}admin-page admin-page--form{% endblock %}
+{% block content %}
+  <div class="page-title"><h1>{% block heading %}{% endblock %}</h1>{% block subtitle %}{% endblock %}</div>
+  {% block form %}{% endblock %}
+{% endblock %}

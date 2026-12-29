@@ -1,0 +1,83 @@
+{% extends "administration/_page/detail.html" %}
+{% load i18n admin_ui %}
+{% block head_title %}{{ admin_nav.here.label }}{% endblock %}
+{% block heading %}{{ admin_nav.here.label }}{% endblock %}
+{% block page_actions %}{% if can_change %}<a class="button" href="{% url 'administration:deadline_new' %}">{% translate "New deadline" %}</a>{% endif %}{% endblock %}
+{% block detail %}
+  <p class="page-intro">{% blocktranslate %}What {{ brand }} needs to keep running and what runs out. Nothing here is about a person.{% endblocktranslate %}</p>
+
+  <section class="source">
+    <h2>{% translate "Version" %}</h2>
+    <dl class="facts">
+      <dt>{% translate "Running now" %}</dt>
+      <dd><code>{{ release.version }}</code>{% if release.since %} <small>{% blocktranslate with t=release.since|date:"SHORT_DATETIME_FORMAT" %}since {{ t }}{% endblocktranslate %}</small>{% endif %}</dd>
+      {% if release.before %}<dt>{% translate "Before" %}</dt>
+      <dd>{% for r in release.before %}<code>{{ r.version }}</code> <small>({{ r.first_seen|date:"SHORT_DATE_FORMAT" }})</small>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+    </dl>
+  </section>
+
+  <section class="source" id="worker">
+    <h2>{% translate "Import worker" %}</h2>
+    <p>{% if worker.ok %}<span class="badge badge--ok">{% translate "running" %}</span>{% else %}<span class="badge badge--warn">{% translate "no sign of life" %}</span>{% endif %}
+      {% if worker.seen_at %}{% blocktranslate with t=worker.seen_at|date:"SHORT_DATETIME_FORMAT" %}last seen {{ t }}{% endblocktranslate %}{% endif %}</p>
+    <p class="small muted">{% translate "The worker fetches from the data sources, imports files and runs the background jobs. It reports every minute; after five minutes without a sign of life the overview warns." %}</p>
+  </section>
+
+  <section class="source" id="backups">
+    <h2>{% translate "Backups" %}</h2>
+    <dl class="facts">
+      <dt>{% translate "Last backup" %}</dt>
+      <dd>{% if backups.last_ok %}{% if backups.stale %}<span class="badge badge--warn">{% translate "too old" %}</span>{% else %}<span class="badge badge--ok">{% translate "fine" %}</span>{% endif %}
+          {{ backups.last_ok.at|date:"SHORT_DATETIME_FORMAT" }}{% if backups.last_ok.size_bytes %} · {{ backups.last_ok.size_bytes|filesizeformat }}{% endif %}{% if backups.last_ok.version %} · <code>{{ backups.last_ok.version }}</code>{% endif %}
+        {% elif backups.expected %}<span class="badge badge--warn">{% translate "none yet" %}</span>
+        {% else %}{% translate "No backups are expected here." %}{% endif %}</dd>
+      {% if backups.failed_since %}<dt>{% translate "Failed since" %}</dt>
+      <dd><span class="badge badge--warn">{{ backups.failed_since }}</span> {% blocktranslate with t=backups.last_failed.at|date:"SHORT_DATETIME_FORMAT" %}last on {{ t }}{% endblocktranslate %}</dd>{% endif %}
+      <dt>{% translate "Copy off the server" %}</dt>
+      <dd>{% if backups.offsite %}{% if backups.offsite_stale %}<span class="badge badge--soon">{% translate "too old" %}</span> {% endif %}{{ backups.offsite.at|date:"SHORT_DATETIME_FORMAT" }}{% else %}{% translate "not set up" %}{% endif %}</dd>
+    </dl>
+    <p class="small muted">{% translate "deploy/backup.sh notes each run here: when, whether it finished, how large; never its content." %}{% if backups.expected %} {% blocktranslate with h=backups.max_hours %}The overview warns after {{ h }} hours without a backup.{% endblocktranslate %}{% endif %}</p>
+  </section>
+
+  <section class="source" id="certificate">
+    <h2>{% translate "TLS certificate" %}</h2>
+    {% if certificate.not_after %}
+      <p>{% if certificate.warn %}<span class="badge badge--warn">{% translate "renew" %}</span>{% else %}<span class="badge badge--ok">{% translate "fine" %}</span>{% endif %}
+        {% if certificate.short %}{% blocktranslate with t=certificate.not_after|date:"SHORT_DATETIME_FORMAT" %}Valid until {{ t }}.{% endblocktranslate %}</p>
+      <p class="small muted">{% translate "A short-lived certificate of the web server's own authority, as on the test systems: it is renewed several times a day." %}</p>
+        {% else %}{% blocktranslate count days=certificate.days with t=certificate.not_after|date:"SHORT_DATE_FORMAT" %}Valid until {{ t }}, {{ days }} day left.{% plural %}Valid until {{ t }}, {{ days }} days left.{% endblocktranslate %}</p>
+      <p class="small muted">{% translate "The web server renews it by itself 30 days before; if it is still not renewed two weeks before, look at the web server's log." %}</p>{% endif %}
+    {% elif certificate.error %}
+      <p><span class="badge badge--soon">{% translate "not read" %}</span> {% blocktranslate with e=certificate.error %}The web server did not answer ({{ e }}). Tried again in ten minutes.{% endblocktranslate %}</p>
+    {% else %}<p class="muted">{% translate "Not checked here." %}</p>{% endif %}
+  </section>
+
+  <section class="source" id="space">
+    <h2>{% translate "Space" %}</h2>
+    <dl class="facts">
+      <dt>{% translate "Disk" %}</dt>
+      <dd>{% if space.disk_percent is not None %}{% if space.disk_warn %}<span class="badge badge--soon">{{ space.disk_percent }} %</span>{% else %}{{ space.disk_percent }} %{% endif %} {% blocktranslate with free=space.disk_free|filesizeformat total=space.disk_total|filesizeformat %}used, {{ free }} of {{ total }} free{% endblocktranslate %}{% else %}–{% endif %}</dd>
+      <dt>{% translate "Accounts database" %}</dt><dd>{{ space.databases.accounts|filesizeformat|default:"–" }}</dd>
+      <dt>{% translate "Data database" %}</dt><dd>{{ space.databases.data|filesizeformat|default:"–" }} <small>{% translate "with all files" %}</small></dd>
+    </dl>
+  </section>
+
+  <section class="source">
+    <h2>{% translate "Consent" %}</h2>
+    <p>{% blocktranslate with v=consent.version current=consent.current total=consent.total %}{{ current }} of {{ total }} persons have agreed to the current version of the privacy notice ({{ v }}).{% endblocktranslate %}
+      {% if consent.earlier %}{% blocktranslate count n=consent.earlier %}{{ n }} agreed to an earlier one; they are asked again at their next visit.{% plural %}{{ n }} agreed to an earlier one; they are asked again at their next visit.{% endblocktranslate %}{% endif %}
+      {% if consent.never %}{% blocktranslate count n=consent.never %}{{ n }} has not agreed yet (e.g. not signed in yet).{% plural %}{{ n }} have not agreed yet (e.g. not signed in yet).{% endblocktranslate %}{% endif %}</p>
+  </section>
+
+  <section class="source" id="deadlines">
+    <h2>{% translate "Deadlines" %}</h2>
+    <p>{% translate "What runs out and has to be renewed by hand: client secrets at the providers (Microsoft: at most 24 months), the domain, contracts. The overview warns in time." %}</p>
+    {% if deadlines %}<div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Deadlines' %}"><table>
+      <thead><tr><th scope="col">{% translate "What" %}</th><th scope="col">{% translate "Runs out on" %}</th><th scope="col">{% translate "What to do" %}</th>{% if can_change %}<th scope="col"><span class="visually-hidden">{% translate "Actions" %}</span></th>{% endif %}</tr></thead>
+      <tbody>{% for row in deadlines %}<tr><th scope="row">{{ row.deadline.name }}</th>
+        <td>{% if row.over %}<span class="badge badge--warn">{% translate "ran out" %}</span> {% elif row.warn %}<span class="badge {% if row.left < 7 %}badge--warn{% else %}badge--soon{% endif %}">{% blocktranslate count days=row.left %}in {{ days }} day{% plural %}in {{ days }} days{% endblocktranslate %}</span> {% endif %}{{ row.deadline.due|date:"SHORT_DATE_FORMAT" }}</td>
+        <td>{{ row.deadline.note|default:"–" }}</td>
+        {% if can_change %}<td><a href="{% url 'administration:deadline_save' row.deadline.pk %}">{% translate "Change" %}</a></td>{% endif %}</tr>{% endfor %}</tbody>
+    </table></div>{% else %}<p class="muted">{% translate "No deadlines entered yet." %}</p>{% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% load i18n icons %}
+{% if items %}<ul class="plain-list announcement-list">{% for a in items %}
+  <li class="announcement-row announcement--{{ a.kind }}">
+    <p><strong>{% if a.kind == "maintenance" %}{% icon "wrench" %}{% elif a.kind == "important" %}{% icon "triangle-alert" %}{% else %}{% icon "info" %}{% endif %} {{ a.title }}</strong>
+      <br><span class="small muted">{{ a.get_display_display }} · {{ a.get_audience_display }}{% if a.audience == "groups" %}: {% for g in a.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% if a.public %} · {% translate "also on the sign-in page" %}{% endif %}
+        · {{ a.starts_at|date:"SHORT_DATETIME_FORMAT" }} – {% if a.ends_at %}{{ a.ends_at|date:"SHORT_DATETIME_FORMAT" }}{% else %}{% translate "open end" %}{% endif %}
+        {% if a.dismissible %} · {% blocktranslate count n=a.dismissals.count %}closed by {{ n }} person{% plural %}closed by {{ n }} people{% endblocktranslate %}{% endif %}</span></p>
+    <div class="inline-actions">{% if perms.notices.change_announcement %}<a href="{% url 'administration:announcement' a.pk %}">{% translate "Edit" %}</a>{% endif %}
+      <form method="post" action="{% url 'administration:announcement_action' a.pk %}" class="inline-form">{% csrf_token %}
+        {% if perms.notices.change_announcement and a.state != "over" %}<button type="submit" name="action" value="end" class="button-secondary button-small">{% if a.state == "planned" %}{% translate "Call off" %}{% else %}{% translate "End now" %}{% endif %}</button>{% endif %}
+        {% if perms.notices.delete_announcement %}<button type="submit" name="action" value="delete" class="link-button danger">{% translate "Delete" %}</button>{% endif %}
+      </form></div>
+  </li>{% endfor %}</ul>
+{% else %}<p class="muted">{% translate "None." %}</p>{% endif %}

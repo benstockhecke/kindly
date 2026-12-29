@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n icons %}
+{% block head_title %}{% translate "Overview" %}{% endblock %}
+{% block content %}
+  <h1 class="greeting">{{ greeting }}</h1>
+  <p class="lead-muted">{% translate "Nobody shares data with you yet. Three steps until the first person appears here:" %}</p>
+  <ol class="pro-steps">
+    <li><h2>{% translate "Complete your profile" %}</h2>
+      <p>{% translate "Your name, your practice and whether people may find you in the directory when they add you to their address book." %}</p>
+      <p><a class="button-secondary" href="{% url 'personal_settings' %}">{% if listed %}{% translate "Check the profile" %}{% else %}{% translate "Complete the profile" %}{% endif %}</a></p></li>
+    <li><h2>{% translate "Tell people your address" %}</h2>
+      <p>{% blocktranslate with email=user.email %}People share with you in their {{ brand }} under “Sharing”, with the address {{ email }}. You get an email when someone does.{% endblocktranslate %}</p></li>
+    <li><h2>{% translate "This is what you will see" %}</h2>
+      <p>{% translate "Your start page with what is new since your last look and the values your role looks at first; for each person a view with the focus of your role, the courses and, if the person allows it, messages and suggestions for their plan. You only ever see what the person shares." %}</p></li>
+  </ol>
+{% endblock %}

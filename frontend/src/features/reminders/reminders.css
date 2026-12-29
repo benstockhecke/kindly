@@ -1,0 +1,10 @@
+/* The reminders in the app: the actions of a line stand together, as the page's inline form held them. */
+.reminder-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.today-list .reminder-actions {
+  margin-left: auto;
+}

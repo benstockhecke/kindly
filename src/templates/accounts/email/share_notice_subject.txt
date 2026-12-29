@@ -1,0 +1,1 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}{{ sharer }} shares health data with you in {{ brand }}{% endblocktranslate %}{% endautoescape %}

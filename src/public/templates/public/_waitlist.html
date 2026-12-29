@@ -1,0 +1,12 @@
+{% load i18n %}<section class="public-waitlist" aria-labelledby="waitlist-title">
+  <h2 id="waitlist-title">{% translate "Be there when it opens" %}</h2>
+  <p>{% blocktranslate %}{{ brand }} is in a closed beta. Leave your email address and we write to you when there is room, once and without advertising. You confirm it with a link; without that we delete it after a week.{% endblocktranslate %}</p>
+  <form method="post" action="{% url 'public:waitlist' %}" class="public-form">
+    <input type="hidden" name="topic" value="{{ topic }}">
+    <label for="waitlist-email">{% translate "Email address" %}</label>
+    <input type="email" id="waitlist-email" name="email" required autocomplete="email" maxlength="254">
+    <span class="visually-hidden" aria-hidden="true"><label for="waitlist-website">Website</label><input type="text" id="waitlist-website" name="website" tabindex="-1" autocomplete="off"></span>
+    <button type="submit">{% translate "Put me on the list" %}</button>
+  </form>
+  <p class="muted small">{% translate "We keep your address and the topic you came from, nothing else, at most a year. Every mail has a link to leave the list." %}</p>
+</section>

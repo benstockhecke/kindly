@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block head_title %}{% blocktranslate with name=adapter.label %}Upload {{ name }} files{% endblocktranslate %}{% endblock %}
+{% block content %}
+  <h1>{% blocktranslate with name=adapter.label %}Upload {{ name }} files{% endblocktranslate %}</h1>
+  {% if adapter.upload_steps %}
+    <ol class="steps">{% for step in adapter.upload_steps %}<li>{{ step }}</li>{% endfor %}</ol>
+    {% if adapter.upload_help %}<details class="small"><summary>{% translate "Details" %}</summary><p>{{ adapter.upload_help }}</p></details>{% endif %}
+  {% else %}
+    <p>{{ adapter.upload_help }}</p>
+  {% endif %}
+  <p>{% translate "The import runs in the background; its result appears on the data sources page." %}</p>
+  {% if not switched_on %}{# a source of files is switched on by hand (request, 2026-12-12: then its tile is under "+ Enter" #}
+    <form method="post" action="{% url 'sources:connect' adapter.source %}" class="inline-form">{% csrf_token %}
+      <p class="muted small">{% translate "Switch it on to find it under “+ Enter”. Uploading a file switches it on too." %}
+      <button type="submit" class="button-secondary button-small">{% translate "Switch on" %}</button></p>
+    </form>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" data-pieces="{% url 'sources:upload' adapter.source %}">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.device_tz.errors }}
+    {# filled with the person's time zone and folded: only travellers need it (UXP-05) #}
+    <details{% if form.device_tz.errors %} open{% endif %}>
+      <summary>{% blocktranslate with tz=form.device_tz.value %}Time zone of the device: {{ tz }}{% endblocktranslate %}</summary>
+      <p>
+        <label for="id_device_tz">{{ form.device_tz.label }}</label>
+        {{ form.device_tz }}
+        <br><small>{{ form.device_tz.help_text }}</small>
+      </p>
+    </details>
+    {% if form.device_hint %}
+      {{ form.device_hint.errors }}
+      <p>
+        <label for="id_device_hint">{{ form.device_hint.label }}</label>
+        {{ form.device_hint }}
+        <br><small>{{ form.device_hint.help_text }}</small>
+      </p>
+    {% endif %}
+    <p>
+      <label for="id_{{ field }}">{% translate "File" %}</label>
+      <input type="file" name="{{ field }}" id="id_{{ field }}" accept=".zip,.json,.edf,application/zip" required>
+      <br><small>{% blocktranslate %}At most {{ max_gb }} GB. Large files go in parts: if the connection breaks off, the upload goes on where it stopped.{% endblocktranslate %}{% if adapter.size_hint %} {{ adapter.size_hint }}{% endif %}</small>
+    </p>
+    {% if adapter.folder_upload %}
+      <fieldset class="upload-folder" data-folder hidden>
+        <legend>{% translate "Or: choose the folder of the card" %}</legend>
+        <p class="small muted">{% translate "On a computer you can choose the card's folder instead of packing it as a ZIP first." %}</p>
+        <p><label for="id_folder">{% translate "Folder" %}</label>
+          <input type="file" name="folder" id="id_folder" webkitdirectory multiple data-folder-input></p>
+        {% if adapter.skippable %}<p><label class="check"><input type="checkbox" data-skip="{{ adapter.skippable.1 }}" checked> {{ adapter.skippable.0 }}</label></p>{% endif %}
+      </fieldset>
+    {% endif %}
+    <button type="submit">{% translate "Upload" %}</button>
+    <a href="{% url 'sources:index' %}">{% translate "Cancel" %}</a>
+  </form>
+  <div class="upload-progress" data-upload-progress hidden role="status" aria-live="polite">
+    <progress max="1" value="0"></progress>
+    <p data-upload-text></p>
+    <button type="button" class="button-secondary button-small" data-upload-cancel>{% translate "Cancel upload" %}</button>
+  </div>
+  {{ upload_words|json_script:"upload-words" }}
+  <script src="{% static 'js/upload.js' %}" defer></script>
+{% endblock %}

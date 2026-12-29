@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {% blocktranslate %}{{ brand }} administration{% endblocktranslate %}{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin.css' %}">{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}"><h1 id="header-title">{{ brand }} <span class="brand-mode">{% translate "Administration" %}</span></h1></a></div>
+{% endblock %}
+{% block usertools %}
+{% if has_permission %}
+<div id="user-tools">
+  {% translate "Signed in as" %} <strong>{{ user.email }}</strong>.
+  <a href="{% url 'account_change_password' %}">{% translate "Password" %}</a> /
+  <a href="{% url 'mfa_index' %}">{% translate "Two-factor authentication" %}</a> /
+  <a href="{% url 'usersessions_list' %}">{% translate "Sessions" %}</a> /
+  <a href="{% url 'account_logout' %}">{% translate "Sign out" %}</a>
+</div>
+{% endif %}
+{% endblock %}
+{% block nav-global %}{% endblock %}

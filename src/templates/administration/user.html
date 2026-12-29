@@ -1,0 +1,174 @@
+{% extends "administration/_page/detail.html" %}
+{% load i18n admin_ui %}
+{% block head_title %}{{ person.mail_to }}{% endblock %}
+{% block heading %}{{ person.mail_to }}{% if person.login_id %} · {% translate "second role" %}{% endif %}{% endblock %}
+{% block detail %}
+
+  <section class="source">
+    <dl class="facts">
+      <dt>{% translate "Type" %}</dt>
+      <dd>{% if person.is_staff or person.is_superuser %}{% translate "Administration account" %}{% if person.is_superuser %} ({% translate "owner" %}){% endif %}{% elif person.account_type == "professional" %}{% translate "Professional account" %}{% elif person.account_type == "relative" %}{% translate "Relative account" %}{% else %}{% translate "Personal account" %}{% endif %}</dd>
+      <dt>{% translate "Status" %}</dt>
+      <dd><span class="badge {{ "account:"|add:status_key|badge }}">{{ status }}</span></dd>
+      {% if person.first_name %}<dt>{% translate "Name" %}</dt><dd>{{ person.first_name }}</dd>{% endif %}
+      {% if person.account_type == "professional" %}<dt>{% translate "Profession" %}</dt><dd>{{ person.get_profession_display|default:"–" }}{% if person.organisation %}, {{ person.organisation }}{% endif %} ({{ person.get_review_display }})</dd>{% endif %}
+      <dt>{% translate "Came by" %}</dt>
+      <dd>{% if way.0 == "link" %}{% blocktranslate with name=way.1.label %}invitation link “{{ name }}”{% endblocktranslate %} · <a href="{% url 'administration:invitation' way.1.pk %}">{% translate "show link" %}</a>
+          {% elif way.0 == "personal" %}{% blocktranslate with who=way.1.email|default:"–" %}personal invitation by {{ who }}{% endblocktranslate %}
+          {% else %}–{% endif %}</dd>
+      <dt>{% translate "Email address confirmed" %}</dt>
+      <dd>{% if verified %}{% translate "yes" %}{% else %}{% translate "no" %}{% endif %}</dd>
+      <dt>{% translate "Second factor" %}</dt>
+      <dd>{% if factors %}{% for f in factors %}{{ f.get_type_display }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if has_recovery_codes %} · {% translate "recovery codes" %}{% endif %}{% else %}{% translate "none" context "factors" %}{% endif %}</dd>
+      <dt>{% translate "Active sessions" %}</dt>
+      <dd>{{ sessions }}</dd>
+      <dt>{% translate "Last sign-in" %}</dt>
+      <dd>{{ person.last_login|date:"SHORT_DATETIME_FORMAT"|default:"–" }}</dd>
+      <dt>{% translate "Member since" %}</dt>
+      <dd>{{ person.date_joined|date:"SHORT_DATE_FORMAT" }}</dd>
+      {% if not person.is_staff and not person.is_superuser %}{# what only accounts of persons have (AP4) #}
+      <dt>{% translate "View" %}</dt>
+      <dd>{% if person.view_mode == "simple" %}{% translate "simple" %}{% else %}{% translate "detailed" %}{% endif %}</dd>
+      {% if perms.feedback.view_feedback %}<dt>{% translate "Reports" %}</dt>
+      <dd>{% if reports %}<a href="{% url 'administration:feedback' %}?status=all&amp;user={{ person.pk }}">{{ reports }}</a>{% else %}–{% endif %}</dd>{% endif %}
+      {% endif %}
+    </dl>
+  </section>
+
+  {% if user.is_superuser and person.is_staff or user.is_superuser and person.is_superuser %}
+    <h2>{% translate "Roles" %}</h2>
+    {% if roles_changed %}<p class="small muted">{% blocktranslate with day=roles_changed.at|date:"SHORT_DATETIME_FORMAT" who=roles_changed.actor.email|default:"–" %}Roles last changed on {{ day }} by {{ who }}.{% endblocktranslate %}</p>{% endif %}
+    <form method="post" action="{% url 'administration:user_roles' person.pk %}" class="roles-form">{% csrf_token %}
+      <div class="table-scroll" tabindex="0" role="region" aria-label="{% translate 'Roles' %}"><table class="roles-table">
+        <thead><tr><th scope="col">{% translate "Role" %}</th><th scope="col">{% translate "What it may do" %}</th><th scope="col">{% translate "Until (optional)" %}</th></tr></thead>
+        <tbody>
+        {% for role in roles %}
+          <tr><td><input type="checkbox" name="roles" value="{{ role.pk }}" id="role-{{ role.pk }}"{% if role.pk in member_of %} checked{% endif %}> <label for="role-{{ role.pk }}">{{ role.group.name }}</label></td>
+            <td class="small">{% if role.description %}{% if role.predefined %}{% translate role.description %}{% else %}{{ role.description }}{% endif %}{% endif %}</td>
+            <td class="role-until"><label class="visually-hidden" for="until-{{ role.pk }}">{% blocktranslate with name=role.group.name %}{{ name }} until{% endblocktranslate %}</label>
+              <input type="date" id="until-{{ role.pk }}" name="until_{{ role.pk }}" min="{{ today }}" value="{% for k, v in until.items %}{% if k == role.pk %}{{ v }}{% endif %}{% endfor %}"></td></tr>
+        {% endfor %}
+          <tr><td><input type="checkbox" name="all_permissions" value="yes" id="all-permissions"{% if person.is_superuser %} checked{% endif %}> <label for="all-permissions">{% translate "Owner" %}</label></td>
+            <td class="small">{% translate "every right; alone also roles and administration accounts, deleting accounts and the medical functions" %}</td><td></td></tr>
+        </tbody></table></div>
+      <p class="small muted">{% translate "A role with a last day ends after that day by itself, e.g. for a stand-in. Owner cannot be given for a time." %}</p>
+      <button type="submit">{% translate "Save roles" %}</button>
+      <a href="{% url 'administration:roles' %}" class="secondary-link">{% translate "About roles" %}</a>
+  {% endif %}
+
+  {% if notes or can_note %}
+  <section class="source" id="notes">
+    <h2>{% translate "Notes" %}</h2>
+    <p class="small muted">{% translate "Why something was done, e.g. “called back the known number, identity checked”. Never health data: the person gets these notes with their export." %}</p>
+    {% if notes %}<ul class="plain-list">{% for n in notes %}<li><small class="muted">{{ n.at|date:"SHORT_DATETIME_FORMAT" }} · {{ n.author|default:"–" }}</small><br>{{ n.text }}</li>{% endfor %}</ul>{% endif %}
+    {% if can_note %}<form method="post" action="{% url 'administration:account_note' person.pk %}">{% csrf_token %}
+      <label for="note-text">{% translate "New note" %}</label>
+      <textarea id="note-text" name="text" rows="2" maxlength="500" required></textarea>
+      <button type="submit" class="button-secondary">{% translate "Add note" %}</button>
+    </form>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if can.any %}
+  <h2>{% translate "Actions" %}</h2>
+  <p class="secondary-link">{% translate "Every action is recorded in the change history; actions on accounts ask for your password again if you have not entered it in the last few minutes." %}</p>
+
+  {% if can.invite %}
+    <div class="action-row">
+      <p>{% translate "Send a new link to set the password (the old one stops working)." %}</p>
+      <form method="post" action="{% url 'administration:user_action' person.pk 'resend_invitation' %}">{% csrf_token %}
+        <button type="submit" class="button-secondary">{% translate "Resend invitation" %}</button></form>
+    </div>
+    <div class="action-row">
+      <p>{% translate "Or show a fresh link that you pass on yourself, e.g. in a messenger." %}</p>
+      <form method="post" action="{% url 'administration:user_invitation_link' person.pk %}">{% csrf_token %}
+        <button type="submit" class="button-secondary">{% translate "Show invitation link" %}</button></form>
+    </div>
+  {% elif can.invite_locked %}
+    <div class="action-row"><p>{% translate "The invitation cannot be sent again while the account is locked. Unlock it first." %}</p></div>
+  {% endif %}
+
+  {% if can.end_sessions %}
+    <div class="action-row">
+      <p>{% if is_self %}{% translate "Sign out all your other sessions." %}{% else %}{% translate "Sign out all sessions of this account on every device." %}{% endif %}</p>
+      <form method="post" action="{% url 'administration:user_action' person.pk 'end_sessions' %}">{% csrf_token %}
+        <button type="submit" class="button-secondary">{% translate "Sign out sessions" %}</button></form>
+    </div>
+  {% endif %}
+
+  {% if can.lock %}
+    <div class="action-row">
+      <p>{% translate "Lock the account: nobody can sign in with it, its sessions end. The data stays." %}</p>
+      <form method="post" action="{% url 'administration:user_action' person.pk 'lock' %}">{% csrf_token %}
+        <button type="submit" class="link-button danger">{% translate "Lock account" %}</button></form>
+    </div>
+  {% elif can.unlock %}
+    <div class="action-row">
+      <p>{% translate "Unlock the account." %}</p>
+      <form method="post" action="{% url 'administration:user_action' person.pk 'unlock' %}">{% csrf_token %}
+        <button type="submit" class="button-secondary">{% translate "Unlock account" %}</button></form>
+    </div>
+  {% endif %}
+
+
+
+  {% if can.password_reset %}
+    <div class="action-row">
+      <p>{% translate "Password forgotten and the email link does not help: send the link for a new password to the account's address. Nobody in the administration sees or sets the password. All sessions of the account end. Only after checking the person's identity (in person or by calling back a known number)." %}</p>
+      <form method="post" action="{% url 'administration:user_action' person.pk 'send_password_reset' %}">{% csrf_token %}
+        <input type="checkbox" name="confirm" value="yes" id="confirm-reset"><label for="confirm-reset">{% translate "I have checked the identity" %}</label>
+        <button type="submit" class="link-button danger">{% translate "Send link for a new password" %}</button></form>
+    </div>
+  {% endif %}
+
+  {% if can.remove_factor %}
+    <div class="action-row">
+      <p>{% translate "Lost phone and recovery codes: remove the second factor. Only after checking the person's identity the same way as for the invitation (in person or by calling back a known number, never on the strength of an email alone)." %}</p>
+      <form method="post" action="{% url 'administration:user_action' person.pk 'remove_second_factor' %}">{% csrf_token %}
+        <input type="checkbox" name="confirm" value="yes" id="confirm-factor"><label for="confirm-factor">{% translate "I have checked the identity" %}</label>
+        <button type="submit" class="link-button danger">{% translate "Remove second factor" %}</button></form>
+    </div>
+  {% endif %}
+
+
+  {% if can.withdraw %}
+    <div class="action-row">
+      <p>{% translate "Withdraw the approval of this professional account: it no longer sees any data shared with it, at once, and its sessions end. The account itself stays and can sign in." %}</p>
+      <form method="post" action="{% url 'administration:professional_decide' person.pk %}">{% csrf_token %}<input type="hidden" name="back" value="user">
+        <input type="checkbox" name="confirm" value="yes" id="confirm-withdraw"><label for="confirm-withdraw">{% translate "Confirm" %}</label>
+        <button type="submit" name="decision" value="withdraw" class="link-button danger">{% translate "Withdraw approval" %}</button></form>
+    </div>
+  {% endif %}
+
+  {% if can.finish_deletion %}
+    <div class="action-row">
+      <p>{% translate "The deletion of this account was asked for but did not finish. It is finished at the next housekeeping run; you can finish it now. This cannot be undone." %}</p>
+      <form method="post" action="{% url 'administration:user_action' person.pk 'finish_deletion' %}">{% csrf_token %}
+        <input type="checkbox" name="confirm" value="yes" id="confirm-finish"><label for="confirm-finish">{% translate "Delete for good" %}</label>
+        <button type="submit" class="link-button danger">{% translate "Finish the deletion now" %}</button></form>
+    </div>
+  {% endif %}
+
+  {% if can.delete %}
+    <div class="action-row">
+      <p>{% translate "Delete the account and all its data, including imported data and files. This cannot be undone." %}</p>
+      <form method="post" action="{% url 'administration:user_action' person.pk 'delete' %}">{% csrf_token %}
+        <input type="checkbox" name="confirm" value="yes" id="confirm-delete"><label for="confirm-delete">{% translate "Delete for good" %}</label>
+        <button type="submit" class="link-button danger">{% translate "Delete account" %}</button></form>
+    </div>
+  {% endif %}
+  {% endif %}
+
+  <h2>{% translate "Security log" %}</h2>
+  {% include "includes/security_events.html" with events=events show_account=False %}
+  <p class="secondary-link"><a href="{% url 'administration:security_log' %}?q={{ person.email|urlencode }}">{% translate "All entries of this account" %}</a></p>
+
+  {% if history %}
+    <h2>{% translate "Change history" %}</h2>
+    <ul>
+      {% for entry in history %}
+        <li>{{ entry.0.action_time|date:"SHORT_DATETIME_FORMAT" }} · {{ entry.0.user.email }} · {{ entry.1 }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}

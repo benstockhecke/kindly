@@ -1,0 +1,8 @@
+{% extends "administration/_page/form.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "New group" %}{% endblock %}
+{% block heading %}{% translate "New group" %}{% endblock %}
+{% block form %}
+  <form method="post">{% csrf_token %}{{ form.as_p }}
+    <div class="form-actions"><button type="submit">{% translate "Create" %}</button> <a href="{% url 'administration:groups' %}">{% translate "Cancel" %}</a></div></form>
+{% endblock %}

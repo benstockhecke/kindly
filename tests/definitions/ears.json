@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "type": "theme",
+  "key": "ears",
+  "version": 1,
+  "group": "body",
+  "icon": "ear",
+  "modules": [
+    "tinnitus",
+    "diary",
+    "visit"
+  ],
+  "name": {
+    "de": "Ohren (Beispiel)",
+    "de-formal": "Ohren (Beispiel)",
+    "en": "Ears (example)"
+  },
+  "description": {
+    "de": "Ohrgeräusche im Tagebuch, der Bericht für deinen Termin.",
+    "de-formal": "Ohrgeräusche im Tagebuch, der Bericht für Ihren Termin.",
+    "en": "Ear noise in the diary, the report for your appointment."
+  },
+  "for_whom": {
+    "de": "bei Ohrgeräuschen",
+    "de-formal": "bei Ohrgeräuschen",
+    "en": "for ear noise"
+  },
+  "presets": {
+    "tinnitus": {
+      "questions": []
+    }
+  }
+}
