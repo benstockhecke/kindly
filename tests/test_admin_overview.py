@@ -25,6 +25,12 @@ def worker_alive():
         WorkerStatus.objects.update_or_create(pk=1, defaults={"seen_at": timezone.now()})
 
 
+@pytest.fixture(autouse=True)
+def room_on_the_disk(settings):
+    """How full the disk of the machine is that runs the tests must not add an open point."""
+    settings.KINDLY_DISK_WARN_PERCENT = 101
+
+
 @pytest.fixture
 def owner(make_user, totp_for):
     return signed_in_admin(make_user, totp_for, "owner@example.com", superuser=True)
