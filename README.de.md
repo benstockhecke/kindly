@@ -6,6 +6,8 @@ und was du selbst einträgst, und zeigt es in einfacher Sprache. Freundlich zu s
 
 *English: [README.md](README.md)*
 
+![Die Startseite einer erfundenen Person: Schlaf, Ruhepuls, Herzfrequenzvariabilität und Schritte mit ihrem üblichen Bereich](docs/img/readme/start.png)
+
 > kindly ist **kein Medizinprodukt**. Es stellt keine Diagnosen, behandelt nicht und ersetzt keine Ärztin und
 > keinen Arzt. Wofür es gedacht ist und wofür nicht: [docs/zweckbestimmung.md](docs/zweckbestimmung.md).
 
@@ -26,6 +28,63 @@ und was du selbst einträgst, und zeigt es in einfacher Sprache. Freundlich zu s
   Gerät. kindly spricht nur dann mit einem anderen Dienst, wenn du selbst einen verbindest. Die eine Ausnahme
   beschreibt die Installationsanleitung: Neue Passwörter werden gegen bekannte, gestohlene Passwörter geprüft,
   ohne dass das Passwort oder sein ganzer Fingerabdruck das Gerät verlässt.
+
+## Ein Blick hinein
+
+Alle Personen und Werte auf diesen Bildern sind erfunden.
+
+### Für dich: mehrere Quellen, ein Bild
+
+Eine Uhr, eine Trainings-App und dein eigenes Tagebuch, gemeinsam ausgewertet. kindly sucht jeden Tag nach Werten, die sich zusammen bewegen, sagt, wie sicher das ist, und was es nicht heißt: Ein Zusammenhang ist keine Ursache.
+
+![Entdeckte Zusammenhänge zwischen Einschlafzeit, Schlaf, Ruhepuls und Stimmung, jeweils mit kleinem Diagramm](docs/img/readme/zusammenhaenge.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/readme/schlaf-stimmung.png" alt="Stimmung und Schlafdauer als Punktwolke"></td>
+    <td width="50%"><img src="docs/img/readme/trainings.png" alt="Trainings aus zwei Quellen mit der Trainingsbelastung"></td>
+  </tr>
+  <tr>
+    <td>Selbst erkunden: die Stimmung aus dem Tagebuch gegen den Schlaf aus der Uhr</td>
+    <td>Training: Kraft aus der App, Läufe aus der Uhr, eine Belastung</td>
+  </tr>
+</table>
+
+### Auf dem Handy
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/img/readme/handy-home.png" alt="Startseite auf dem Handy"></td>
+    <td width="33%"><img src="docs/img/readme/handy-tagebuch.png" alt="Tagebuch mit Reglern auf dem Handy"></td>
+    <td width="33%"><img src="docs/img/readme/handy-enter.png" alt="Seite zum Eintragen auf dem Handy"></td>
+  </tr>
+  <tr>
+    <td>Wie es heute steht</td>
+    <td>Das Tagebuch: Jeder Schritt eines Reglers hat ein Beispiel</td>
+    <td>Alles zum Eintragen an einem Ort</td>
+  </tr>
+</table>
+
+### Für Menschen, die dich begleiten
+
+Eine Trainerin, ein Therapeut oder jemand aus der Familie bekommt ein eigenes Konto und sieht nur die Bereiche, die du teilst. Du kannst das jederzeit beenden.
+
+![Die Sicht eines Trainers auf eine Person, die Training, Bewegung und Schlaf teilt](docs/img/readme/fachkonto.png)
+
+### Für den, der es betreibt
+
+Die Verwaltung kümmert sich um Konten, Bausteine und Betrieb. Gesundheitsdaten sieht sie nicht.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/readme/verwaltung.png" alt="Übersicht der Verwaltung: Nichts braucht Aufmerksamkeit"></td>
+    <td width="50%"><img src="docs/img/readme/medizinische-funktionen.png" alt="Die Liste der medizinischen Funktionen, alle ausgeschaltet"></td>
+  </tr>
+  <tr>
+    <td>Was zu tun ist und wie es dem System geht</td>
+    <td>Medizinnahe Funktionen sind eigene Teile und aus, bis du anders entscheidest</td>
+  </tr>
+</table>
 
 ## Dokumentation
 

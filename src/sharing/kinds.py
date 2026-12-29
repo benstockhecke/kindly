@@ -24,7 +24,7 @@ from statistics import mean
 
 from django.utils import formats
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, pgettext_lazy
 
 from health.value_kinds import (
     AMOUNT,
@@ -69,7 +69,7 @@ SHORT = {
     "kindly:stress.avg": gettext_lazy("Stress"),
     "kindly:body_battery.max": gettext_lazy("Body Battery"),
     MEAL_DAYS: gettext_lazy("Meals logged"),
-    SESSIONS: gettext_lazy("Sessions"),
+    SESSIONS: pgettext_lazy("training", "Sessions"),
     MINUTES: gettext_lazy("Minutes"),
     LOAD_WEEK: gettext_lazy("Training load"),
 }

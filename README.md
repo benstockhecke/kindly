@@ -6,6 +6,8 @@ you enter yourself, and shows it in plain language. Friendly to yourself.
 
 *Deutsch: [README.de.md](README.de.md)*
 
+![The start page of an invented person: sleep, resting pulse, heart rate variability and steps with their usual range](docs/img/readme/start.png)
+
 > kindly is **not a medical device**. It does not diagnose, treat or replace a doctor. What it is meant for
 > and what not: [docs/zweckbestimmung.md](docs/zweckbestimmung.md) (German).
 
@@ -26,6 +28,63 @@ you enter yourself, and shows it in plain language. Friendly to yourself.
   in the installation guide.
 
 The interface is currently **German**. English is being worked on.
+
+## A look inside
+
+All people and values in these pictures are invented. The interface is German for now.
+
+### For yourself: several sources, one picture
+
+A watch, a training app and your own diary, evaluated together. Every day kindly looks for values that move together, says how sure that is, and says what it does not mean: a relation is no cause.
+
+![Discovered relations between bedtime, sleep, resting pulse and mood, each with a small chart](docs/img/readme/zusammenhaenge.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/readme/schlaf-stimmung.png" alt="Mood against hours of sleep as a scatter chart"></td>
+    <td width="50%"><img src="docs/img/readme/trainings.png" alt="Trainings from two sources with the training load"></td>
+  </tr>
+  <tr>
+    <td>Explore on your own: mood from the diary against sleep from the watch</td>
+    <td>Training: strength from the app, runs from the watch, one load</td>
+  </tr>
+</table>
+
+### On the phone
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/img/readme/handy-home.png" alt="Start page on a phone"></td>
+    <td width="33%"><img src="docs/img/readme/handy-tagebuch.png" alt="Diary with sliders on a phone"></td>
+    <td width="33%"><img src="docs/img/readme/handy-enter.png" alt="Page for entering values on a phone"></td>
+  </tr>
+  <tr>
+    <td>How today is</td>
+    <td>The diary: every step of a slider has an example</td>
+    <td>Everything to enter in one place</td>
+  </tr>
+</table>
+
+### For those who accompany you
+
+A trainer, a therapist or a relative gets an account of their own and sees only the areas you share. You can end that at any time.
+
+![A trainer's view of a person who shares training, movement and sleep](docs/img/readme/fachkonto.png)
+
+### For whoever runs it
+
+The administration looks after accounts, building blocks and operation. It does not see health data.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/readme/verwaltung.png" alt="Overview of the administration: nothing needs attention"></td>
+    <td width="50%"><img src="docs/img/readme/medizinische-funktionen.png" alt="The list of medical functions, all switched off"></td>
+  </tr>
+  <tr>
+    <td>What needs attention, and how the system is</td>
+    <td>Functions close to medicine are separate and off until you decide otherwise</td>
+  </tr>
+</table>
 
 ## Documentation
 

@@ -38352,3 +38352,91 @@ msgstr "fehlt: wo es läuft und welche Anbieter beteiligt sind (Server, Mail)"
 
 msgid "Version 1.0. A new password now also disconnects an outside assistant you had connected; connect it again under the assistant's settings."
 msgstr "Version 1.0. Ein neues Passwort trennt jetzt auch einen externen Assistenten, den du verbunden hattest. Du verbindest ihn in den Einstellungen des Assistenten neu."
+
+msgctxt "training"
+msgid "Sessions"
+msgstr "Einheiten"
+
+msgctxt "sport"
+msgid "Running"
+msgstr "Laufen"
+
+msgctxt "sport"
+msgid "Treadmill"
+msgstr "Laufband"
+
+msgctxt "sport"
+msgid "Trail running"
+msgstr "Trailrunning"
+
+msgctxt "sport"
+msgid "Cycling"
+msgstr "Radfahren"
+
+msgctxt "sport"
+msgid "Road cycling"
+msgstr "Rennrad"
+
+msgctxt "sport"
+msgid "Mountain biking"
+msgstr "Mountainbike"
+
+msgctxt "sport"
+msgid "Indoor cycling"
+msgstr "Indoor-Rad"
+
+msgctxt "sport"
+msgid "Walking"
+msgstr "Gehen"
+
+msgctxt "sport"
+msgid "Hiking"
+msgstr "Wandern"
+
+msgctxt "sport"
+msgid "Strength training"
+msgstr "Krafttraining"
+
+msgctxt "sport"
+msgid "Swimming"
+msgstr "Schwimmen"
+
+msgctxt "sport"
+msgid "Pool swimming"
+msgstr "Bahnenschwimmen"
+
+msgctxt "sport"
+msgid "Open water swimming"
+msgstr "Freiwasserschwimmen"
+
+msgctxt "sport"
+msgid "Rowing"
+msgstr "Rudern"
+
+msgctxt "sport"
+msgid "Indoor rowing"
+msgstr "Rudergerät"
+
+msgctxt "sport"
+msgid "Elliptical trainer"
+msgstr "Crosstrainer"
+
+msgctxt "sport"
+msgid "Cardio"
+msgstr "Cardio"
+
+msgctxt "sport"
+msgid "Interval training"
+msgstr "Intervalltraining"
+
+msgctxt "sport"
+msgid "Yoga"
+msgstr "Yoga"
+
+msgctxt "sport"
+msgid "Pilates"
+msgstr "Pilates"
+
+msgctxt "sport"
+msgid "Breathing exercise"
+msgstr "Atemübung"

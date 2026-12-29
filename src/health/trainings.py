@@ -9,11 +9,41 @@ from __future__ import annotations
 
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import pgettext_lazy
 
 from .linking import KINDS
 from .models import catalogue
 
 SHOWN = 100  # as the page did
+# The sources' own words for a kind of training, as people say them.
+ACTIVITIES = {
+    "running": pgettext_lazy("sport", "Running"),
+    "treadmill_running": pgettext_lazy("sport", "Treadmill"),
+    "trail_running": pgettext_lazy("sport", "Trail running"),
+    "cycling": pgettext_lazy("sport", "Cycling"),
+    "road_biking": pgettext_lazy("sport", "Road cycling"),
+    "mountain_biking": pgettext_lazy("sport", "Mountain biking"),
+    "indoor_cycling": pgettext_lazy("sport", "Indoor cycling"),
+    "walking": pgettext_lazy("sport", "Walking"),
+    "hiking": pgettext_lazy("sport", "Hiking"),
+    "strength_training": pgettext_lazy("sport", "Strength training"),
+    "swimming": pgettext_lazy("sport", "Swimming"),
+    "lap_swimming": pgettext_lazy("sport", "Pool swimming"),
+    "open_water_swimming": pgettext_lazy("sport", "Open water swimming"),
+    "rowing": pgettext_lazy("sport", "Rowing"),
+    "indoor_rowing": pgettext_lazy("sport", "Indoor rowing"),
+    "elliptical": pgettext_lazy("sport", "Elliptical trainer"),
+    "indoor_cardio": pgettext_lazy("sport", "Cardio"),
+    "hiit": pgettext_lazy("sport", "Interval training"),
+    "yoga": pgettext_lazy("sport", "Yoga"),
+    "pilates": pgettext_lazy("sport", "Pilates"),
+    "breathwork": pgettext_lazy("sport", "Breathing exercise"),
+}
+
+
+def activity_name(key: str) -> str:
+    """A kind kindly has no word for stays the source's, readable: "table_tennis" -> "table tennis"."""
+    return str(ACTIVITIES[key]) if key in ACTIVITIES else key.replace("_", " ")
 
 
 def _words(tsb: float, pause: bool = False) -> str:
@@ -65,7 +95,7 @@ def listing(request) -> dict:
             parts.append(
                 {
                     "source": source_label(e.source),
-                    "activity": e.detail.get("activity", "") or "",
+                    "activity": activity_name(e.detail.get("activity", "") or ""),
                     "values": [_quantity(o, concepts) for o in {o.concept_id: o for o in values}.values()],
                 }
             )

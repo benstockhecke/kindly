@@ -829,9 +829,9 @@ label.chip--check:has(input:focus-visible) { outline: 2px solid var(--accent); o
 .month-day--outside .month-date, .month-day--outside .month-values { color: var(--muted); }  /* no opacity: 3.5:1 was too little (B13) */
 .month-day--today { outline: 2px solid var(--accent); outline-offset: -2px; }
 .month-week { background: var(--bg) !important; border-left-width: 3px !important; }
-.month-values { margin: 0; display: grid; gap: 0.1rem; }
+.month-values { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
 .month-values > div { display: flex; justify-content: space-between; gap: 0.35rem; font-size: 0.8rem; line-height: 1.3; }
-.month-values dt { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.month-values dt { min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .month-values dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
 .month-cover { display: block; font-size: 0.8125rem; color: var(--muted); }
 .month-none { font-size: 0.8125rem; }

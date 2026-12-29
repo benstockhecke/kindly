@@ -585,3 +585,23 @@ def test_the_start_page_needs_a_fixed_number_of_queries_per_person(make_user):
         if n + 1 in (5, 20):
             counts[n + 1] = queries()
     assert (counts[20] - counts[5]) / 15 <= 8, counts
+
+
+def test_training_sessions_are_not_called_signed_in_devices():
+    """ "Sessions" also means the places one is signed in: a trainer read "Angemeldete Geräte: 3 von 7"."""
+    from django.utils import translation
+
+    from sharing.kinds import SESSIONS, SHORT
+
+    with translation.override("de"):
+        assert str(SHORT[SESSIONS]) == "Einheiten"
+
+
+def test_kinds_of_training_are_said_in_words():
+    from django.utils import translation
+
+    from health.trainings import activity_name
+
+    with translation.override("de"):
+        assert activity_name("strength_training") == "Krafttraining" and activity_name("running") == "Laufen"
+        assert activity_name("table_tennis") == "table tennis" and activity_name("") == ""
