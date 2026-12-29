@@ -13,6 +13,8 @@ die `CLAUDE.md` im Wurzelordner.
 | `tests/` | Die Tests des Servers (pytest). Die der Oberfläche liegen unter `frontend/tests/`. |
 | `docker/` | Die Images: Anwendung, Datenbank, Caddy. |
 | `install/` | Installer und Betriebsskripte. |
+| `ci/` | Prüfungen im Browser (Barrierefreiheit, Gestaltung), erfundene Personen, Prüfung der Dokumentation, Lizenzliste. |
+| `.github/` | Automatische Prüfungen, Bau der Versionen, Vorlagen für Meldungen. |
 | `docs/adr/` | Architekturentscheidungen. Der heutige Aufbau: ADR-0162. |
 
 Grundsätze, die Tests durchsetzen:
@@ -48,6 +50,18 @@ eingebauten Postfach unter `/mailpit/`. Ein erstes Konto:
     cd frontend && npm ci && npm run check                     # Oberfläche: Typen, Stil, Tests
 
 Die Tests arbeiten mit einer eigenen Datenbank und eigenen Schlüsseln.
+
+    python3 ci/checks.py       # Dokumentation: Verweise, Einstellungen; Voreinstellungen einer neuen Installation
+
+## Vom Zweig zur Version
+
+Entwickelt wird auf GitHub (ADR-0194).
+
+1. Ein Zweig je Thema, dann ein Pull Request. Die Prüfungen laufen von selbst.
+2. Sind sie grün und hat jemand vom Projekt zugestimmt, kommt der Zweig nach `main`.
+3. Eine Version ist ein Tag `vX.Y.Z`. Vorher kommt ein Eintrag in `src/home/news.py` dazu, in Worten für
+   Menschen, die kindly benutzen. GitHub prüft noch einmal alles, baut die Images und legt das Release an.
+4. **Sicherheitslücken** werden verdeckt behoben (Security → Advisories) und erst mit der Version öffentlich.
 
 ## Regeln
 

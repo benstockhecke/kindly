@@ -29,6 +29,13 @@ build/
 .claude/settings.local.json
 *.mo
 
+# Kept by an operator, not kindly's to give away: questionnaires under licence, logos of other brands (ADR-0193)
+src/questionnaires/licensed.py
+src/static/sources/logos/
+
+# Notes for assistants that concern one machine only
+CLAUDE.local.md
+
 # A copied SD card (health data): never commit, never in images
 /ResMedSDOriginal/
 

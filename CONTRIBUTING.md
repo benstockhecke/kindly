@@ -10,8 +10,7 @@ themselves. It is written for people, not for experts: please keep that in mind 
 - **Ask first for larger changes.** Open an issue and describe what you want to change and why. Decisions
   about the architecture are written down as short records in `docs/adr/` (in German).
 - **Dependencies:** only with a reason, and only under a permissive licence (MIT, BSD, Apache-2.0, MPL-2.0,
-  PSF, LGPL). No GPL or AGPL dependencies, although kindly itself is AGPL: the maintainers want to stay able
-  to change kindly's own licence.
+  PSF, LGPL). No GPL or AGPL dependencies, although kindly itself is AGPL.
 
 ## How the project is built
 
@@ -28,6 +27,7 @@ themselves. It is written for people, not for experts: please keep that in mind 
     docker compose up -d --build          # the development stack on https://localhost
     docker compose run --rm --build test  # all server tests
     cd frontend && npm ci && npm run check   # the interface: types, style, tests
+    python3 ci/checks.py                 # links and settings in the documentation, safe defaults
 
 Style is checked by tests: Ruff for Python, Biome for TypeScript. Never format by hand.
 
@@ -38,9 +38,9 @@ Style is checked by tests: Ruff for Python, Biome for TypeScript. Never format b
 - By sending a pull request you agree that your contribution is licensed under the AGPL-3.0-or-later, like
   the rest of kindly.
 
-- **How it gets in:** this repository receives one commit per version from the maintainers' own repository. An
-  accepted pull request is taken over there, with your name in the commit, and appears here with the next
-  version; the pull request is then closed, not merged. That is no refusal.
+- **How it gets in:** all checks have to pass, then a maintainer looks at it and merges it. It reaches the people
+  who run kindly with the next version.
+- **What you write is public at once**, commit messages too. Describe the need, not somebody's life.
 
 ## Conduct
 

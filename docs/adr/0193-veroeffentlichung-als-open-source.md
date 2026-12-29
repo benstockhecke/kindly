@@ -2,6 +2,7 @@
 
 - Status: Angenommen (bis zur Veröffentlichung ohne Folgen änderbar)
 - Datum: 2026-12-22
+- Geändert durch: ADR-0194 (Abschnitte 2 und 3: entwickelt wird jetzt im öffentlichen Repository)
 
 ## Kontext
 

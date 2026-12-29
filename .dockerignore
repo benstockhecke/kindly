@@ -1,0 +1,22 @@
+.git
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+secrets
+.env
+docs
+# the catalogue of data kinds: tests/test_datenarten.py compares it with the models (ADR-0116)
+!docs/recht/datenarten.md
+# the switches of functions with a likely medical purpose: tests/test_legal_wording.py checks them (Zielgruppen)
+!docs/zweckbestimmung.md
+# the architecture decisions keep their form: tests/test_adr.py
+!docs/adr
+# the handbook follows the code: tests/test_docs.py
+!docs/handbuch
+
+
+
+# the app's packages and local builds: the image builds its own (ADR-0162)
+frontend/node_modules
+src/static/app

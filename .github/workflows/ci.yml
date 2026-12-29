@@ -50,8 +50,35 @@ jobs:
         run: docker run --rm -v "$PWD:/mnt:ro" koalaman/shellcheck:v0.12.0 -x -P install -S warning install/*.sh
       - name: No secrets
         run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo --config /repo/.gitleaks.toml --redact --no-banner
+      - name: Documentation and safe defaults
+        run: python3 ci/checks.py
       - name: Compose files are valid
         run: |
           docker compose config -q
           KINDLY_VERSION=v0 KINDLY_HOSTS=localhost KINDLY_DEFAULT_SNI=localhost \
             docker compose -f compose.yaml -f compose.release.yaml config -q
+
+  browser:
+    # accessibility (axe-core, WCAG 2.2 AA; ADR-0071) and design (ADR-0110) with an invented account
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      COMPOSE_PROJECT_NAME: kindly-ci
+      KINDLY_HOSTS: caddy
+      KINDLY_SITE_ADDRESSES: caddy
+      KINDLY_DEFAULT_SNI: caddy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start
+        run: docker compose up -d --build --quiet-pull --wait web worker caddy
+      - name: Invented account
+        run: docker compose exec -T web python manage.py shell < ci/a11y/setup.py
+      - name: Accessibility
+        run: |
+          ci/a11y/run.sh https://caddy kindly-ci_edge >/dev/null 2>&1 || true  # first round: starts the daily analyses
+          sleep 30
+          ci/a11y/run.sh https://caddy kindly-ci_edge
+      - name: Design
+        run: ci/design/run.sh https://caddy kindly-ci_edge

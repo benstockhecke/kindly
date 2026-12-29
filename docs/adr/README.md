@@ -207,3 +207,4 @@ Eine ADR hält eine Entscheidung fest: Kontext, Entscheidung, Alternativen, Folg
 | [0191](0191-zeitberater-und-gesundheitsberater.md) | Ein externer Zeitberater fragt kindly; kindly hat ein Veto, Ben entscheidet | Angenommen | 2026-12-16 |
 | [0192](0192-assistent-volle-kalenderrechte-stopp-fotos.md) | Volle Kalenderrechte des Assistenten, Stopp und Fotos im Chat | Angenommen | 2026-12-17 |
 | [0193](0193-veroeffentlichung-als-open-source.md) | Veröffentlichung als Open Source: AGPL, ohne Historie, erzeugter öffentlicher Stand | Angenommen | 2026-12-22 |
+| [0194](0194-entwicklung-auf-github.md) | Entwickelt wird auf GitHub | Angenommen | 2026-12-29 |
